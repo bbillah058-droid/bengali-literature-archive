@@ -3343,6 +3343,406 @@
       line-height: 1.5;
     }
 
+  
+    /* =====================================================================
+       ADVANCED RENAME, ICON & IMAGE MANAGEMENT MODAL
+       ===================================================================== */
+    .modal-box.cat-settings-modal {
+      max-width: 560px;
+      width: 100%;
+      padding: 0;
+      border-top: none;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .cat-settings-header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .cat-settings-header h3 {
+      color: #ffffff;
+      margin: 0;
+      font-size: 1.08rem;
+      font-family: var(--font-serif-bn);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .cat-settings-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .cat-settings-close-btn:hover {
+      background: rgba(239, 68, 68, 0.85);
+    }
+
+    .cat-settings-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Live Preview Card */
+    .cat-live-preview-wrap {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-live-preview-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-live-preview-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 22px;
+      min-width: 170px;
+      max-width: 240px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .cat-live-preview-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-light), var(--accent));
+    }
+
+    .cat-preview-media-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      background: var(--soft-pill);
+      border-radius: 14px;
+      font-size: 1.65rem;
+      margin-bottom: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-color);
+      transition: width 0.16s ease, height 0.16s ease, border-radius 0.16s ease;
+    }
+
+    .cat-preview-media-box.shape-circle { border-radius: 50%; }
+    .cat-preview-media-box.shape-square { border-radius: 6px; }
+    .cat-preview-media-box.shape-rounded { border-radius: 14px; }
+
+    .cat-preview-media-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.12s ease, object-position 0.12s ease;
+    }
+
+    .cat-preview-name {
+      display: block;
+      font-family: var(--font-serif-bn);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      overflow-wrap: anywhere;
+    }
+
+    .cat-preview-mode-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+    }
+
+    /* Mode Switcher */
+    .cat-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--soft-pill);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--input-border);
+    }
+
+    .cat-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .cat-mode-btn.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Settings Tabs */
+    .cat-settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cat-stab-btn {
+      border: 1.5px solid var(--input-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .cat-stab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+    }
+
+    .cat-stab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      padding: 14px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .cat-stab-panel.active {
+      display: flex;
+    }
+
+    /* Emoji Collection Tabs */
+    .emoji-cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .emoji-cat-pill {
+      border: 1px solid var(--input-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .emoji-cat-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .emoji-library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    /* Image Control Sliders & Presets */
+    .img-control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .img-slider-group {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .img-slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .img-slider-label strong {
+      color: var(--primary);
+    }
+
+    .img-slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary-light);
+      cursor: pointer;
+    }
+
+    .preset-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip-btn {
+      border: 1px solid var(--input-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip-btn:hover,
+    .preset-chip-btn.active {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+    }
+
+    .cat-settings-status-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px dashed var(--input-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .cat-settings-footer {
+      padding: 12px 18px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cat-settings-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-reset-btn {
+      background: var(--soft-pill);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .cat-reset-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Card shape support */
+    .category-icon.shape-circle { border-radius: 50%; }
+    .category-icon.shape-square { border-radius: 6px; }
+    .category-icon.shape-rounded { border-radius: 13px; }
+    .category-icon img {
+      transform-origin: center center;
+    }
+
+    @media (max-width: 520px) {
+      .modal-box.cat-settings-modal {
+        max-height: 94vh;
+        border-radius: 18px;
+      }
+      .cat-settings-body { padding: 12px; }
+      .cat-settings-footer { padding: 10px 12px; }
+      .img-control-grid { grid-template-columns: 1fr; }
+      .cat-settings-tabs { gap: 4px; }
+      .cat-stab-btn { font-size: 0.78rem; padding: 7px 4px; }
+      .cat-mode-btn { font-size: 0.78rem; padding: 8px 6px; }
+    }
+
   </style>
 </head>
 <body>
@@ -3406,6 +3806,8 @@
 
   <input type="file" id="restoreFileInput" accept=".json,application/json" style="display: none;" onchange="handleRestoreFileSelected(event)">
   <input type="file" id="iconGalleryFileInput" accept="image/*" style="display: none;" onchange="handleIconGalleryFileSelected(event)">
+  <input type="file" id="catCustomIconFileInput" accept=".svg,.png,image/svg+xml,image/png,image/webp,image/jpeg" style="display: none;" onchange="handleCatCustomIconUpload(event)">
+  <input type="file" id="catCustomImageFileInput" accept="image/*" style="display: none;" onchange="handleCatCustomImageUpload(event)">
 
   <div class="container">
 
@@ -3844,43 +4246,182 @@
   </div>
 
   <div id="rootCategoryIconModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rootCategoryIconTitle" onclick="closeRootCategoryIconModal()">
-    <div class="modal-box edit-modal" onclick="event.stopPropagation()">
-      <h3 id="rootCategoryIconTitle">🖼️ বিভাগের আইকন বা ছবি</h3>
-      <p class="modal-desc">ইমোজি, গ্যালারির ছবি বা অনলাইন ছবির লিংক সেট করুন অথবা ভুল আইকন/ছবি ডিলিট করুন:</p>
+    <div class="modal-box cat-settings-modal" onclick="event.stopPropagation()">
+      <div class="cat-settings-header">
+        <h3 id="rootCategoryIconTitle">⚙️ ক্যাটাগরি সেটিংস</h3>
+        <button type="button" class="cat-settings-close-btn" onclick="closeRootCategoryIconModal()" aria-label="বন্ধ করুন">✕</button>
+      </div>
 
-      <div class="emoji-picker-box" style="margin-top: 12px; margin-bottom: 8px;">
-        <div class="emoji-picker-top">
-          <span class="field-options-title" style="margin-bottom: 0;">🎨 বর্তমান আইকন / ছবি</span>
-          <span id="rootCatIconPreview" class="emoji-preview-badge">📚 নির্বাচিত: 📚</span>
+      <div class="cat-settings-body">
+        <!-- Live Preview Card -->
+        <div class="cat-live-preview-wrap">
+          <div class="cat-live-preview-label">
+            <span>👁️ লাইভ প্রিভিউ</span>
+            <span id="catPreviewModeTag" class="cat-preview-mode-tag">Emoji/Icon Mode</span>
+          </div>
+          <div class="cat-live-preview-card">
+            <div id="catPreviewMediaBox" class="cat-preview-media-box shape-rounded">📚</div>
+            <span id="catPreviewNameText" class="cat-preview-name">বিভাগের নাম</span>
+          </div>
         </div>
-        <div id="rootCatEmojiChips" class="emoji-chips-row"></div>
-        <div class="emoji-custom-row">
-          <input type="text" id="rootCatCustomEmoji" class="emoji-custom-input" maxlength="8" placeholder="ইমোজি..." aria-label="কাস্টম ইমোজি">
-          <button type="button" class="emoji-auto-btn" onclick="resetRootCatAutoIcon()">
-            ✨ স্বয়ংক্রিয় আইকন
+
+        <!-- Separate Mode Toggle: Emoji/Icon Mode vs Custom Image Mode -->
+        <div class="cat-mode-switch" role="group" aria-label="প্রদর্শনের মোড নির্বাচন">
+          <button type="button" id="catModeIconBtn" class="cat-mode-btn active" onclick="setCatSettingsMode('icon')">
+            😀 ইমোজি/আইকন মোড
+          </button>
+          <button type="button" id="catModeImageBtn" class="cat-mode-btn" onclick="setCatSettingsMode('image')">
+            🖼️ কাস্টম ছবি মোড
           </button>
         </div>
-        <div class="media-source-panel">
-          <div class="media-action-row">
-            <button type="button" class="media-gallery-btn" onclick="openIconGalleryFor('root')">
-              🖼️ Gallery থেকে ছবি নিন
+
+        <!-- Section Tabs -->
+        <div class="cat-settings-tabs" role="tablist">
+          <button type="button" id="catTabRenameBtn" class="cat-stab-btn active" onclick="switchCatSettingsTab('rename')">
+            ✏️ নাম পরিবর্তন
+          </button>
+          <button type="button" id="catTabIconBtn" class="cat-stab-btn" onclick="switchCatSettingsTab('icon')">
+            🎨 আইকন লাইব্রেরি
+          </button>
+          <button type="button" id="catTabImageBtn" class="cat-stab-btn" onclick="switchCatSettingsTab('image')">
+            🖼️ ছবি সেটিংস
+          </button>
+        </div>
+
+        <!-- Tab 1: Rename -->
+        <div id="catPanelRename" class="cat-stab-panel active">
+          <div class="field-block" style="margin-bottom: 4px;">
+            <label class="field-label">বর্তমান নাম</label>
+            <div id="catSettingsCurrentName" style="padding: 9px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--border-color); font-weight: 700; color: var(--text-strong);">—</div>
+          </div>
+          <div class="field-block" style="margin-bottom: 0;">
+            <label class="field-label" for="catSettingsNameInput">নতুন Display নাম</label>
+            <input type="text" id="catSettingsNameInput" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="যেমন: বাংলা কবিতা..." oninput="updateCatSettingsLivePreview()">
+          </div>
+          <div class="cat-settings-status-note">
+            🔒 <strong>ডেটা সুরক্ষা:</strong> শুধু Display নাম পরিবর্তন হবে। পুরোনো লেখা, প্রিয় তালিকা (Favourite) এবং Database ID/Primary Key সম্পূর্ণ অক্ষত থাকবে।
+          </div>
+        </div>
+
+        <!-- Tab 2: Advanced Icon Management -->
+        <div id="catPanelIcon" class="cat-stab-panel">
+          <div class="emoji-cat-tabs" id="catEmojiCollectionTabs"></div>
+          <div class="emoji-library-grid" id="rootCatEmojiChips"></div>
+
+          <div class="emoji-custom-row">
+            <input type="text" id="rootCatCustomEmoji" class="emoji-custom-input" maxlength="8" placeholder="ইমোজি..." aria-label="নিজের পছন্দমতো ইমোজি" oninput="handleRootCatCustomEmojiInput()">
+            <button type="button" class="media-gallery-btn" onclick="openCatCustomIconPicker()">
+              ⬆️ SVG/PNG আইকন আপলোড
             </button>
-            <button type="button" class="media-delete-btn" onclick="deleteSelectedIconFor('root')">
-              🗑️ আইকন/ছবি ডিলিট
+            <button type="button" class="emoji-auto-btn" onclick="resetRootCatAutoIcon()">
+              ↺ ডিফল্ট আইকন
             </button>
           </div>
+          <div id="catIconUploadHint" class="cat-settings-status-note">
+            SVG বা PNG আইকন আপলোড করলে স্বচ্ছ ব্যাকগ্রাউন্ড ও শার্প মান বজায় থাকে।
+          </div>
+        </div>
+
+        <!-- Tab 3: Advanced Image Management -->
+        <div id="catPanelImage" class="cat-stab-panel">
+          <div class="media-action-row">
+            <button type="button" class="media-gallery-btn" onclick="openCatCustomImagePicker()">
+              🖼️ Gallery থেকে ছবি Upload/Replace
+            </button>
+            <button type="button" class="media-delete-btn" onclick="deleteCatSettingsImage()">
+              🗑️ ছবি Delete
+            </button>
+            <button type="button" class="emoji-auto-btn" onclick="restoreDefaultCatImage()">
+              ↺ Default Image
+            </button>
+          </div>
+
           <div class="media-url-row">
             <input type="url" id="rootCatUrlInput" placeholder="Online ছবির লিংক দিন (https://...)" aria-label="অনলাইন ছবির লিংক">
-            <button type="button" class="media-apply-btn" onclick="applyOnlineIconUrlFor('root')">
-              🌐 Online ছবি সেট
+            <button type="button" class="media-apply-btn" onclick="applyCatSettingsImageUrl()">
+              🌐 URL সেট করুন
             </button>
+          </div>
+
+          <div class="img-control-grid">
+            <div class="img-slider-group">
+              <div class="img-slider-label">
+                <span>🔍 Crop / Zoom</span>
+                <strong id="catImgZoomVal">১০০%</strong>
+              </div>
+              <input type="range" id="catImgZoomSlider" min="100" max="220" step="5" value="100" oninput="onCatImgControlChange()">
+            </div>
+
+            <div class="img-slider-group">
+              <div class="img-slider-label">
+                <span>📏 Display Size</span>
+                <strong id="catImgSizeVal">৫৬ px</strong>
+              </div>
+              <input type="range" id="catImgSizeSlider" min="44" max="84" step="2" value="56" oninput="onCatImgControlChange()">
+            </div>
+
+            <div class="img-slider-group">
+              <div class="img-slider-label">
+                <span>↔️ Position X</span>
+                <strong id="catImgPosXVal">৫০%</strong>
+              </div>
+              <input type="range" id="catImgPosXSlider" min="0" max="100" step="2" value="50" oninput="onCatImgControlChange()">
+            </div>
+
+            <div class="img-slider-group">
+              <div class="img-slider-label">
+                <span>↕️ Position Y</span>
+                <strong id="catImgPosYVal">৫০%</strong>
+              </div>
+              <input type="range" id="catImgPosYSlider" min="0" max="100" step="2" value="50" oninput="onCatImgControlChange()">
+            </div>
+          </div>
+
+          <div>
+            <div class="field-options-title" style="margin-bottom: 6px;">📍 দ্রুত পজিশন</div>
+            <div class="preset-chip-row">
+              <button type="button" class="preset-chip-btn" onclick="setCatImgPosPreset(50, 50)">মাঝে</button>
+              <button type="button" class="preset-chip-btn" onclick="setCatImgPosPreset(50, 0)">উপরে</button>
+              <button type="button" class="preset-chip-btn" onclick="setCatImgPosPreset(50, 100)">নিচে</button>
+              <button type="button" class="preset-chip-btn" onclick="setCatImgPosPreset(0, 50)">বামে</button>
+              <button type="button" class="preset-chip-btn" onclick="setCatImgPosPreset(100, 50)">ডানে</button>
+            </div>
+          </div>
+
+          <div class="img-control-grid">
+            <div>
+              <div class="field-options-title" style="margin-bottom: 6px;">🖼️ Image Fit</div>
+              <div class="preset-chip-row">
+                <button type="button" id="catFitCoverBtn" class="preset-chip-btn active" onclick="setCatImgFit('cover')">Cover</button>
+                <button type="button" id="catFitContainBtn" class="preset-chip-btn" onclick="setCatImgFit('contain')">Contain</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-options-title" style="margin-bottom: 6px;">🔷 আকৃতি (Shape)</div>
+              <div class="preset-chip-row">
+                <button type="button" id="catShapeRoundedBtn" class="preset-chip-btn active" onclick="setCatImgShape('rounded')">গোলাকার</button>
+                <button type="button" id="catShapeCircleBtn" class="preset-chip-btn" onclick="setCatImgShape('circle')">বৃত্তাকার</button>
+                <button type="button" id="catShapeSquareBtn" class="preset-chip-btn" onclick="setCatImgShape('square')">চৌকো</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="catImageStatusNote" class="cat-settings-status-note">
+            ভুল বা Broken Image URL হলে স্বয়ংক্রিয়ভাবে ক্যাটাগরির ইমোজি আইকনে ফিরে যাবে।
           </div>
         </div>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="home-pill-btn" onclick="closeRootCategoryIconModal()">বাতিল</button>
-        <button type="button" class="action-btn" style="padding: 8px 16px; font-size: 0.88rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%);" onclick="saveRootCategoryIcon()">সেভ করুন</button>
+      <div class="cat-settings-footer">
+        <button type="button" class="cat-reset-btn" onclick="resetAllCatSettingsToDefault()">
+          ↺ Default-এ ফিরুন
+        </button>
+        <div class="cat-settings-footer-right">
+          <button type="button" class="home-pill-btn" onclick="closeRootCategoryIconModal()">বাতিল</button>
+          <button type="button" class="action-btn" style="padding: 8px 18px; font-size: 0.88rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%);" onclick="saveRootCategoryIcon()">
+            💾 Save Changes
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -4555,19 +5096,40 @@
 
     function validateConfigEntry(rawCfg) {
       if (!isPlainObject(rawCfg)) {
-        return { hasTitle: false, hasAuthor: false, hasEra: false, kind: "standard" };
+        return { hasTitle: false, hasAuthor: false, hasEra: false, kind: "standard", mediaMode: "icon" };
       }
       const kind = (rawCfg.kind === "topic_root" || rawCfg.kind === "topic_group" || rawCfg.kind === "topic_leaf")
         ? rawCfg.kind
         : "standard";
       const customIcon = sanitizeIconValue(rawCfg.icon);
+      const rawImage = toSafeString(rawCfg.image).trim();
+      const safeImage = isSafeImageSource(rawImage) ? rawImage : '';
+      const displayName = toSafeString(rawCfg.displayName).trim().slice(0, 80);
+      const mediaMode = rawCfg.mediaMode === 'image' ? 'image' : (rawCfg.mediaMode === 'icon' ? 'icon' : (safeImage ? 'image' : 'icon'));
+      const imageFit = rawCfg.imageFit === 'contain' ? 'contain' : 'cover';
+      const imageShape = (rawCfg.imageShape === 'circle' || rawCfg.imageShape === 'square') ? rawCfg.imageShape : 'rounded';
+      const clampNum = (v, min, max, fallback) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, Math.round(n)));
+      };
+
       const out = {
         hasTitle: Boolean(rawCfg.hasTitle),
         hasAuthor: Boolean(rawCfg.hasAuthor),
         hasEra: Boolean(rawCfg.hasEra),
-        kind
+        kind,
+        mediaMode
       };
+      if (displayName) out.displayName = displayName;
       if (customIcon) out.icon = customIcon;
+      if (safeImage) out.image = safeImage;
+      if (rawCfg.imageFit !== undefined) out.imageFit = imageFit;
+      if (rawCfg.imageShape !== undefined) out.imageShape = imageShape;
+      if (rawCfg.imagePosX !== undefined) out.imagePosX = clampNum(rawCfg.imagePosX, 0, 100, 50);
+      if (rawCfg.imagePosY !== undefined) out.imagePosY = clampNum(rawCfg.imagePosY, 0, 100, 50);
+      if (rawCfg.imageZoom !== undefined) out.imageZoom = clampNum(rawCfg.imageZoom, 100, 220, 100);
+      if (rawCfg.imageSize !== undefined) out.imageSize = clampNum(rawCfg.imageSize, 44, 84, 56);
       return out;
     }
 
@@ -5700,45 +6262,329 @@
       persistIconChangeImmediately('rename', renameSubNodeSelectedIcon);
     }
 
+    const EMOJI_COLLECTIONS = {
+      "ইসলামিক": ["🕌", "🌙", "☪️", "📿", "🤲", "📖", "🕋", "✨", "🕊️", "🌟", "🪔", "🌺"],
+      "সাহিত্য": ["✒️", "📜", "📖", "📚", "🖋️", "📝", "💬", "🧩", "🎭", "🏺", "📰", "🔖"],
+      "সংগীত": ["🎵", "🎶", "🎼", "🎤", "🎧", "🎸", "🎻", "🥁", "🎺", "🪕", "🎹", "🔔"],
+      "প্রকৃতি": ["🌿", "🌸", "🌺", "🌹", "🍀", "🌳", "🌊", "⛅", "🌙", "⭐", "🦋", "🕊️"],
+      "শিক্ষা": ["🎓", "📚", "🧠", "💡", "🔬", "🧪", "📐", "✏️", "🗺️", "🌍", "📊", "🏅"],
+      "সাধারণ": ["🏠", "⭐", "❤️", "🔥", "💎", "🎯", "🛡️", "🗂️", "📁", "🏷️", "🎨", "🕉️", "☸️", "✝️"]
+    };
+
+    const SUPABASE_CATEGORY_TABLE = "category_settings";
+    const SUPABASE_MEDIA_BUCKET = "category-media";
+
+    let activeEmojiCollection = "ইসলামিক";
+    let catSettingsDraft = null;
+
+    function getCategoryDisplayName(catKey) {
+      const cfg = categoryConfig[catKey];
+      if (cfg && typeof cfg.displayName === 'string' && cfg.displayName.trim()) {
+        return cfg.displayName.trim();
+      }
+      return catKey;
+    }
+
+    function buildCategoryIconBoxAttrs(cfg) {
+      const safeShape = (cfg && (cfg.imageShape === 'circle' || cfg.imageShape === 'square')) ? cfg.imageShape : 'rounded';
+      const size = (cfg && Number.isFinite(Number(cfg.imageSize))) ? Math.min(84, Math.max(44, Number(cfg.imageSize))) : 48;
+      const useImage = Boolean(cfg && cfg.mediaMode === 'image' && cfg.image && isSafeImageSource(cfg.image));
+      const styleStr = useImage ? `width:${size}px;height:${size}px;` : '';
+      return { className: `category-icon shape-${safeShape}`, styleStr, useImage };
+    }
+
+    function buildCategoryMediaInnerHTML(catKey, cfg, altLabel) {
+      const displayLabel = altLabel || getCategoryDisplayName(catKey);
+      const fallbackEmoji = sanitizeIconValue((cfg && cfg.icon) || getAutoCategoryIcon(catKey)) || "📚";
+      const safeFallbackForAttr = isSafeImageSource(fallbackEmoji) ? "📚" : fallbackEmoji;
+
+      if (cfg && cfg.mediaMode === 'image' && cfg.image && isSafeImageSource(cfg.image)) {
+        const fit = cfg.imageFit === 'contain' ? 'contain' : 'cover';
+        const posX = Number.isFinite(Number(cfg.imagePosX)) ? Math.min(100, Math.max(0, Number(cfg.imagePosX))) : 50;
+        const posY = Number.isFinite(Number(cfg.imagePosY)) ? Math.min(100, Math.max(0, Number(cfg.imagePosY))) : 50;
+        const zoom = Number.isFinite(Number(cfg.imageZoom)) ? Math.min(220, Math.max(100, Number(cfg.imageZoom))) : 100;
+        const scale = (zoom / 100).toFixed(2);
+        return `<img src="${escapeHTML(cfg.image)}" alt="${escapeHTML(displayLabel)}" loading="lazy" style="object-fit:${fit};object-position:${posX}% ${posY}%;transform:scale(${scale});" onerror="this.onerror=null;this.replaceWith(document.createTextNode('${escapeHTML(safeFallbackForAttr)}'));">`;
+      }
+      return buildIconHTML(fallbackEmoji, displayLabel);
+    }
+
+    function buildCategoryInlineMediaHTML(catKey, cfg) {
+      const displayLabel = getCategoryDisplayName(catKey);
+      if (cfg && cfg.mediaMode === 'image' && cfg.image && isSafeImageSource(cfg.image)) {
+        const posX = Number.isFinite(Number(cfg.imagePosX)) ? Math.min(100, Math.max(0, Number(cfg.imagePosX))) : 50;
+        const posY = Number.isFinite(Number(cfg.imagePosY)) ? Math.min(100, Math.max(0, Number(cfg.imagePosY))) : 50;
+        const fit = cfg.imageFit === 'contain' ? 'contain' : 'cover';
+        return `<span class="inline-icon-badge"><img src="${escapeHTML(cfg.image)}" alt="${escapeHTML(displayLabel)}" loading="lazy" style="object-fit:${fit};object-position:${posX}% ${posY}%;" onerror="this.onerror=null;this.replaceWith(document.createTextNode('🖼️'));"></span>`;
+      }
+      return buildInlineIconBadgeHTML(getCategoryIcon(catKey, cfg && cfg.icon), displayLabel);
+    }
+
+    async function tryUploadMediaToSupabaseStorage(file, folder = "icons") {
+      if (!sbClient || !sbClient.storage || !file) return null;
+      try {
+        const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') : 'png';
+        const safePath = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext || 'png'}`;
+        const { error } = await sbClient.storage.from(SUPABASE_MEDIA_BUCKET).upload(safePath, file, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: file.type || undefined
+        });
+        if (error) return null;
+        const { data } = sbClient.storage.from(SUPABASE_MEDIA_BUCKET).getPublicUrl(safePath);
+        return (data && data.publicUrl && isHttpImageUrl(data.publicUrl)) ? data.publicUrl : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function syncCategorySettingsToSupabase(catKey, cfg) {
+      if (!sbClient) return { ok: false, skipped: true };
+      try {
+        const payload = {
+          category_key: catKey,
+          display_name: cfg.displayName || null,
+          media_mode: cfg.mediaMode || 'icon',
+          icon_value: cfg.icon || null,
+          image_url: cfg.image || null,
+          settings_json: {
+            imageFit: cfg.imageFit || 'cover',
+            imagePosX: cfg.imagePosX ?? 50,
+            imagePosY: cfg.imagePosY ?? 50,
+            imageZoom: cfg.imageZoom ?? 100,
+            imageSize: cfg.imageSize ?? 56,
+            imageShape: cfg.imageShape || 'rounded',
+            hasTitle: Boolean(cfg.hasTitle),
+            hasAuthor: Boolean(cfg.hasAuthor),
+            hasEra: Boolean(cfg.hasEra),
+            kind: cfg.kind || 'standard'
+          },
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sbClient
+          .from(SUPABASE_CATEGORY_TABLE)
+          .upsert(payload, { onConflict: 'category_key' });
+        if (error) return { ok: false, skipped: true, reason: error.message };
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, skipped: true };
+      }
+    }
+
+    async function loadCategorySettingsFromSupabaseOnStartup() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient
+          .from(SUPABASE_CATEGORY_TABLE)
+          .select("category_key, display_name, media_mode, icon_value, image_url, settings_json");
+        if (error || !Array.isArray(data) || data.length === 0) return;
+        let changed = false;
+        data.forEach(row => {
+          const key = toSafeString(row.category_key).trim();
+          if (!key) return;
+          const prev = categoryConfig[key] || { hasTitle: false, hasAuthor: false, hasEra: false, kind: 'standard' };
+          const s = isPlainObject(row.settings_json) ? row.settings_json : {};
+          categoryConfig[key] = validateConfigEntry({
+            ...prev,
+            ...s,
+            displayName: row.display_name || prev.displayName || '',
+            mediaMode: row.media_mode || prev.mediaMode || 'icon',
+            icon: row.icon_value || prev.icon || '',
+            image: row.image_url || prev.image || ''
+          });
+          changed = true;
+        });
+        if (changed) {
+          safeSetStorage(STORAGE_KEYS.config, JSON.stringify(categoryConfig));
+          reRenderCurrentActiveView();
+        }
+      } catch (err) {
+        // Gracefully ignore when optional category_settings table is not yet created
+      }
+    }
+
+    function readSvgOrPngIconFile(file) {
+      return new Promise((resolve, reject) => {
+        const lowerName = (file.name || '').toLowerCase();
+        const isSvg = file.type === 'image/svg+xml' || lowerName.endsWith('.svg');
+        const isPng = file.type === 'image/png' || lowerName.endsWith('.png');
+        if (isSvg) {
+          if (file.size > 200 * 1024) {
+            reject(new Error('svg_too_large'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const raw = toSafeString(reader.result);
+            if (!isDataImageUrl(raw)) {
+              // Convert text/xml svg to safe base64 if needed
+              const idx = raw.indexOf(',');
+              if (idx !== -1 && raw.slice(0, idx).includes('svg')) {
+                try {
+                  const b64 = btoa(unescape(encodeURIComponent(decodeURIComponent(raw.slice(idx + 1)))));
+                  const converted = `data:image/svg+xml;base64,${b64}`;
+                  if (isDataImageUrl(converted)) { resolve(converted); return; }
+                } catch (e) {}
+              }
+              reject(new Error('invalid_svg'));
+              return;
+            }
+            resolve(raw);
+          };
+          reader.onerror = () => reject(new Error('read_err'));
+          reader.readAsDataURL(file);
+          return;
+        }
+        if (isPng) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxSize = 128;
+              let w = img.width || maxSize;
+              let h = img.height || maxSize;
+              if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const pngUrl = canvas.toDataURL('image/png');
+              if (isDataImageUrl(pngUrl)) resolve(pngUrl);
+              else reject(new Error('png_err'));
+            };
+            img.onerror = () => reject(new Error('img_err'));
+            img.src = toSafeString(reader.result);
+          };
+          reader.onerror = () => reject(new Error('read_err'));
+          reader.readAsDataURL(file);
+          return;
+        }
+        compressImageFileToDataUrl(file, 128, 0.85).then(resolve).catch(reject);
+      });
+    }
+
     function openRootCategoryIconModal(catName) {
       if (!isMember || !Object.prototype.hasOwnProperty.call(archiveItems, catName)) return;
       editingIconCategory = catName;
       const cfg = getCatConfig(catName);
-      rootCatSelectedIcon = getCategoryIcon(catName, cfg.icon);
-      document.getElementById('rootCategoryIconTitle').textContent = `🖼️ "${catName}" — আইকন বা ছবি`;
+
+      catSettingsDraft = {
+        displayName: (cfg.displayName && cfg.displayName.trim()) ? cfg.displayName.trim() : catName,
+        mediaMode: (cfg.mediaMode === 'image' && cfg.image && isSafeImageSource(cfg.image)) ? 'image' : (cfg.mediaMode || 'icon'),
+        icon: sanitizeIconValue(cfg.icon) || getAutoCategoryIcon(catName),
+        image: (cfg.image && isSafeImageSource(cfg.image)) ? cfg.image : '',
+        imageFit: cfg.imageFit === 'contain' ? 'contain' : 'cover',
+        imagePosX: Number.isFinite(Number(cfg.imagePosX)) ? Math.min(100, Math.max(0, Number(cfg.imagePosX))) : 50,
+        imagePosY: Number.isFinite(Number(cfg.imagePosY)) ? Math.min(100, Math.max(0, Number(cfg.imagePosY))) : 50,
+        imageZoom: Number.isFinite(Number(cfg.imageZoom)) ? Math.min(220, Math.max(100, Number(cfg.imageZoom))) : 100,
+        imageSize: Number.isFinite(Number(cfg.imageSize)) ? Math.min(84, Math.max(44, Number(cfg.imageSize))) : 56,
+        imageShape: (cfg.imageShape === 'circle' || cfg.imageShape === 'square') ? cfg.imageShape : 'rounded'
+      };
+      rootCatSelectedIcon = catSettingsDraft.icon;
+
+      document.getElementById('rootCategoryIconTitle').textContent = `⚙️ "${catSettingsDraft.displayName}" — সেটিংস`;
+      document.getElementById('catSettingsCurrentName').textContent = catSettingsDraft.displayName;
+      document.getElementById('catSettingsNameInput').value = catSettingsDraft.displayName;
+      document.getElementById('rootCatUrlInput').value = isHttpImageUrl(catSettingsDraft.image) ? catSettingsDraft.image : '';
+      document.getElementById('rootCatCustomEmoji').value = isSafeImageSource(catSettingsDraft.icon) ? '' : catSettingsDraft.icon;
+
+      document.getElementById('catImgZoomSlider').value = String(catSettingsDraft.imageZoom);
+      document.getElementById('catImgSizeSlider').value = String(catSettingsDraft.imageSize);
+      document.getElementById('catImgPosXSlider').value = String(catSettingsDraft.imagePosX);
+      document.getElementById('catImgPosYSlider').value = String(catSettingsDraft.imagePosY);
+
+      renderCatEmojiCollectionTabs();
       updateRootCatIconUI();
+      syncCatSettingsModeUI();
+      syncCatImgOptionButtons();
+      switchCatSettingsTab('rename');
+      updateCatSettingsLivePreview();
       document.getElementById('rootCategoryIconModal').style.display = 'flex';
     }
 
     function closeRootCategoryIconModal() {
       document.getElementById('rootCategoryIconModal').style.display = 'none';
       editingIconCategory = "";
+      catSettingsDraft = null;
+    }
+
+    function switchCatSettingsTab(tab) {
+      const tabs = ['rename', 'icon', 'image'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`catTab${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        const panel = document.getElementById(`catPanel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (btn) btn.classList.toggle('active', t === tab);
+        if (panel) panel.classList.toggle('active', t === tab);
+      });
+    }
+
+    function setCatSettingsMode(mode) {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.mediaMode = mode === 'image' ? 'image' : 'icon';
+      syncCatSettingsModeUI();
+      updateCatSettingsLivePreview();
+      if (mode === 'image' && !catSettingsDraft.image) {
+        switchCatSettingsTab('image');
+        showToast("ℹ️ ছবি মোড নির্বাচিত হয়েছে — Gallery বা Online URL দিয়ে ছবি যুক্ত করুন।");
+      } else if (mode === 'icon') {
+        switchCatSettingsTab('icon');
+      }
+    }
+
+    function syncCatSettingsModeUI() {
+      if (!catSettingsDraft) return;
+      const isImg = catSettingsDraft.mediaMode === 'image';
+      document.getElementById('catModeIconBtn').classList.toggle('active', !isImg);
+      document.getElementById('catModeImageBtn').classList.toggle('active', isImg);
+      document.getElementById('catPreviewModeTag').textContent = isImg ? 'Custom Image Mode' : 'Emoji/Icon Mode';
+    }
+
+    function renderCatEmojiCollectionTabs() {
+      const wrap = document.getElementById('catEmojiCollectionTabs');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      Object.keys(EMOJI_COLLECTIONS).forEach(colName => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-cat-pill' + (activeEmojiCollection === colName ? ' active' : '');
+        btn.textContent = colName;
+        btn.onclick = () => {
+          activeEmojiCollection = colName;
+          renderCatEmojiCollectionTabs();
+          updateRootCatIconUI();
+        };
+        wrap.appendChild(btn);
+      });
     }
 
     function updateRootCatIconUI() {
-      const customInput = document.getElementById('rootCatCustomEmoji');
-      const urlInput = document.getElementById('rootCatUrlInput');
-      const isImg = isSafeImageSource(rootCatSelectedIcon);
-
-      setIconPreviewBadge('rootCatIconPreview', rootCatSelectedIcon, "নির্বাচিত");
-
-      if (customInput) customInput.value = isImg ? '' : rootCatSelectedIcon;
-      if (urlInput) {
-        if (isHttpImageUrl(rootCatSelectedIcon)) {
-          urlInput.value = rootCatSelectedIcon;
-        } else if (isDataImageUrl(rootCatSelectedIcon)) {
-          urlInput.value = '';
-          urlInput.placeholder = 'গ্যালারি থেকে ছবি নেওয়া হয়েছে (বা নতুন লিংক দিন)';
-        } else {
-          urlInput.placeholder = 'Online ছবির লিংক দিন (https://...)';
-        }
-      }
-
-      buildEmojiChipRow('rootCatEmojiChips', isImg ? '' : rootCatSelectedIcon, (emo) => {
-        rootCatSelectedIcon = emo;
-        if (urlInput) urlInput.value = '';
-        updateRootCatIconUI();
-        persistIconChangeImmediately('root', emo);
+      const container = document.getElementById('rootCatEmojiChips');
+      if (!container) return;
+      container.innerHTML = '';
+      const currentIcon = catSettingsDraft ? catSettingsDraft.icon : rootCatSelectedIcon;
+      const list = EMOJI_COLLECTIONS[activeEmojiCollection] || PRESET_EMOJIS;
+      list.forEach(emo => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-chip-btn' + (currentIcon === emo ? ' selected' : '');
+        btn.textContent = emo;
+        btn.title = `${emo} নির্বাচন করুন`;
+        btn.onclick = () => {
+          rootCatSelectedIcon = emo;
+          if (catSettingsDraft) {
+            catSettingsDraft.icon = emo;
+            catSettingsDraft.mediaMode = 'icon';
+          }
+          const customInp = document.getElementById('rootCatCustomEmoji');
+          if (customInp) customInp.value = emo;
+          syncCatSettingsModeUI();
+          updateRootCatIconUI();
+          updateCatSettingsLivePreview();
+        };
+        container.appendChild(btn);
       });
     }
 
@@ -5746,41 +6592,291 @@
       const customInput = document.getElementById('rootCatCustomEmoji');
       if (!customInput) return;
       const val = customInput.value.trim();
-      if (val) rootCatSelectedIcon = val;
-      setIconPreviewBadge('rootCatIconPreview', rootCatSelectedIcon, "নির্বাচিত");
-      buildEmojiChipRow('rootCatEmojiChips', isSafeImageSource(rootCatSelectedIcon) ? '' : rootCatSelectedIcon, (emo) => {
-        rootCatSelectedIcon = emo;
+      if (val) {
+        rootCatSelectedIcon = sanitizeIconValue(val);
+        if (catSettingsDraft) {
+          catSettingsDraft.icon = rootCatSelectedIcon;
+          catSettingsDraft.mediaMode = 'icon';
+        }
+        syncCatSettingsModeUI();
         updateRootCatIconUI();
-      });
+        updateCatSettingsLivePreview();
+      }
     }
 
     function resetRootCatAutoIcon() {
-      rootCatSelectedIcon = getAutoCategoryIcon(editingIconCategory || "বিভাগ");
-      const urlInput = document.getElementById('rootCatUrlInput');
-      if (urlInput) urlInput.value = '';
+      const fallback = getAutoCategoryIcon(editingIconCategory || "বিভাগ");
+      rootCatSelectedIcon = fallback;
+      if (catSettingsDraft) {
+        catSettingsDraft.icon = fallback;
+        catSettingsDraft.mediaMode = 'icon';
+      }
+      const customInp = document.getElementById('rootCatCustomEmoji');
+      if (customInp) customInp.value = fallback;
+      syncCatSettingsModeUI();
       updateRootCatIconUI();
-      persistIconChangeImmediately('root', rootCatSelectedIcon);
+      updateCatSettingsLivePreview();
+      showToast("↺ ডিফল্ট ইমোজি আইকন ফিরিয়ে আনা হয়েছে।");
     }
 
-    function saveRootCategoryIcon() {
-      if (!isMember || !editingIconCategory) return;
-      const catName = editingIconCategory;
-      const cfg = getCatConfig(catName);
-      const customEmo = document.getElementById('rootCatCustomEmoji').value.trim();
-      const urlVal = document.getElementById('rootCatUrlInput').value.trim();
+    function openCatCustomIconPicker() {
+      if (!isMember) return;
+      const inp = document.getElementById('catCustomIconFileInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
 
-      let chosenIcon = "";
-      if (customEmo) chosenIcon = sanitizeIconValue(customEmo);
-      else if (urlVal && isSafeImageSource(urlVal)) chosenIcon = sanitizeIconValue(urlVal);
-      else chosenIcon = sanitizeIconValue(rootCatSelectedIcon);
+    async function handleCatCustomIconUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file || !catSettingsDraft) return;
+      if (file.size > MAX_GALLERY_IMAGE_BYTES) {
+        showToast("❌ ফাইলটি অনেক বড়! ছোট SVG বা PNG বেছে নিন।", true);
+        return;
+      }
+      try {
+        const storageUrl = await tryUploadMediaToSupabaseStorage(file, "icons");
+        const finalUrl = storageUrl || await readSvgOrPngIconFile(file);
+        rootCatSelectedIcon = finalUrl;
+        catSettingsDraft.icon = finalUrl;
+        catSettingsDraft.mediaMode = 'icon';
+        document.getElementById('rootCatCustomEmoji').value = '';
+        syncCatSettingsModeUI();
+        updateCatSettingsLivePreview();
+        showToast(storageUrl ? "☁️ কাস্টম আইকন Supabase Storage-এ আপলোড হয়েছে!" : "✅ কাস্টম SVG/PNG আইকন যুক্ত হয়েছে!");
+      } catch (err) {
+        console.error(err);
+        showToast("❌ আইকন ফাইলটি প্রক্রিয়াকরণ করা যায়নি!", true);
+      }
+    }
 
-      cfg.icon = chosenIcon || getAutoCategoryIcon(catName);
+    function openCatCustomImagePicker() {
+      if (!isMember) return;
+      const inp = document.getElementById('catCustomImageFileInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
 
-      saveData();
+    async function handleCatCustomImageUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file || !catSettingsDraft) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast("❌ অনুগ্রহ করে একটি বৈধ ছবি নির্বাচন করুন!", true);
+        return;
+      }
+      if (file.size > MAX_GALLERY_IMAGE_BYTES) {
+        showToast("❌ ছবিটি অনেক বড় (৮ MB-এর বেশি)।", true);
+        return;
+      }
+      try {
+        const storageUrl = await tryUploadMediaToSupabaseStorage(file, "images");
+        const finalUrl = storageUrl || await compressImageFileToDataUrl(file, 320, 0.82);
+        catSettingsDraft.image = finalUrl;
+        catSettingsDraft.mediaMode = 'image';
+        document.getElementById('rootCatUrlInput').value = isHttpImageUrl(finalUrl) ? finalUrl : '';
+        syncCatSettingsModeUI();
+        updateCatSettingsLivePreview();
+        showToast(storageUrl ? "☁️ ছবি Supabase Storage-এ আপলোড হয়েছে!" : "🖼️ গ্যালারি থেকে ছবি যুক্ত হয়েছে!");
+      } catch (err) {
+        console.error(err);
+        showToast("❌ ছবিটি লোড বা প্রক্রিয়াকরণ করা যায়নি!", true);
+      }
+    }
+
+    function applyCatSettingsImageUrl() {
+      if (!catSettingsDraft) return;
+      const inputEl = document.getElementById('rootCatUrlInput');
+      let urlVal = inputEl ? inputEl.value.trim() : '';
+      if (!urlVal) {
+        showToast("⚠️ অনুগ্রহ করে ছবির URL দিন!", true);
+        return;
+      }
+      if (!/^https?:\/\//i.test(urlVal) && !urlVal.startsWith('data:image/')) {
+        urlVal = 'https://' + urlVal;
+        if (inputEl) inputEl.value = urlVal;
+      }
+      if (!isSafeImageSource(urlVal)) {
+        showToast("❌ সঠিক http:// বা https:// ছবির লিংক দিন!", true);
+        return;
+      }
+      catSettingsDraft.image = urlVal;
+      catSettingsDraft.mediaMode = 'image';
+      syncCatSettingsModeUI();
+      updateCatSettingsLivePreview();
+      showToast("🌐 Online ছবি সেট করা হয়েছে (Save Changes চাপলে স্থায়ী হবে)।");
+    }
+
+    function deleteCatSettingsImage() {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.image = '';
+      catSettingsDraft.mediaMode = 'icon';
+      const urlEl = document.getElementById('rootCatUrlInput');
+      if (urlEl) urlEl.value = '';
+      syncCatSettingsModeUI();
+      updateCatSettingsLivePreview();
+      showToast("🗑️ ছবি মুছে ফেলা হয়েছে ও Icon Mode-এ ফেরত নেওয়া হয়েছে।");
+    }
+
+    function restoreDefaultCatImage() {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.imageFit = 'cover';
+      catSettingsDraft.imagePosX = 50;
+      catSettingsDraft.imagePosY = 50;
+      catSettingsDraft.imageZoom = 100;
+      catSettingsDraft.imageSize = 56;
+      catSettingsDraft.imageShape = 'rounded';
+      document.getElementById('catImgZoomSlider').value = '100';
+      document.getElementById('catImgSizeSlider').value = '56';
+      document.getElementById('catImgPosXSlider').value = '50';
+      document.getElementById('catImgPosYSlider').value = '50';
+      syncCatImgOptionButtons();
+      updateCatSettingsLivePreview();
+      showToast("↺ ছবির Crop, Position ও Size ডিফল্টে ফিরানো হয়েছে।");
+    }
+
+    function onCatImgControlChange() {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.imageZoom = Number(document.getElementById('catImgZoomSlider').value) || 100;
+      catSettingsDraft.imageSize = Number(document.getElementById('catImgSizeSlider').value) || 56;
+      catSettingsDraft.imagePosX = Number(document.getElementById('catImgPosXSlider').value) || 50;
+      catSettingsDraft.imagePosY = Number(document.getElementById('catImgPosYSlider').value) || 50;
+      updateCatSettingsLivePreview();
+    }
+
+    function setCatImgPosPreset(x, y) {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.imagePosX = x;
+      catSettingsDraft.imagePosY = y;
+      document.getElementById('catImgPosXSlider').value = String(x);
+      document.getElementById('catImgPosYSlider').value = String(y);
+      updateCatSettingsLivePreview();
+    }
+
+    function setCatImgFit(fit) {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.imageFit = fit === 'contain' ? 'contain' : 'cover';
+      syncCatImgOptionButtons();
+      updateCatSettingsLivePreview();
+    }
+
+    function setCatImgShape(shape) {
+      if (!catSettingsDraft) return;
+      catSettingsDraft.imageShape = (shape === 'circle' || shape === 'square') ? shape : 'rounded';
+      syncCatImgOptionButtons();
+      updateCatSettingsLivePreview();
+    }
+
+    function syncCatImgOptionButtons() {
+      if (!catSettingsDraft) return;
+      document.getElementById('catFitCoverBtn').classList.toggle('active', catSettingsDraft.imageFit === 'cover');
+      document.getElementById('catFitContainBtn').classList.toggle('active', catSettingsDraft.imageFit === 'contain');
+      document.getElementById('catShapeRoundedBtn').classList.toggle('active', catSettingsDraft.imageShape === 'rounded');
+      document.getElementById('catShapeCircleBtn').classList.toggle('active', catSettingsDraft.imageShape === 'circle');
+      document.getElementById('catShapeSquareBtn').classList.toggle('active', catSettingsDraft.imageShape === 'square');
+    }
+
+    function updateCatSettingsLivePreview() {
+      if (!catSettingsDraft) return;
+      const nameInput = document.getElementById('catSettingsNameInput');
+      const liveName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : (editingIconCategory || 'বিভাগ');
+      document.getElementById('catPreviewNameText').textContent = liveName;
+
+      document.getElementById('catImgZoomVal').textContent = `${toBanglaNumber(catSettingsDraft.imageZoom)}%`;
+      document.getElementById('catImgSizeVal').textContent = `${toBanglaNumber(catSettingsDraft.imageSize)} px`;
+      document.getElementById('catImgPosXVal').textContent = `${toBanglaNumber(catSettingsDraft.imagePosX)}%`;
+      document.getElementById('catImgPosYVal').textContent = `${toBanglaNumber(catSettingsDraft.imagePosY)}%`;
+
+      const box = document.getElementById('catPreviewMediaBox');
+      if (!box) return;
+      box.className = `cat-preview-media-box shape-${catSettingsDraft.imageShape}`;
+      box.style.width = `${catSettingsDraft.imageSize}px`;
+      box.style.height = `${catSettingsDraft.imageSize}px`;
+
+      if (catSettingsDraft.mediaMode === 'image' && catSettingsDraft.image && isSafeImageSource(catSettingsDraft.image)) {
+        const scale = (catSettingsDraft.imageZoom / 100).toFixed(2);
+        const fallbackEmo = isSafeImageSource(catSettingsDraft.icon) ? '📚' : (catSettingsDraft.icon || '📚');
+        box.innerHTML = `<img src="${escapeHTML(catSettingsDraft.image)}" alt="${escapeHTML(liveName)}" style="object-fit:${catSettingsDraft.imageFit};object-position:${catSettingsDraft.imagePosX}% ${catSettingsDraft.imagePosY}%;transform:scale(${scale});" onerror="this.onerror=null;this.replaceWith(document.createTextNode('${escapeHTML(fallbackEmo)}'));const n=document.getElementById('catImageStatusNote');if(n)n.textContent='⚠️ ছবির লিংকটি লোড হয়নি — স্বয়ংক্রিয়ভাবে Fallback আইকন দেখানো হচ্ছে।';">`;
+      } else {
+        box.style.fontSize = `${Math.round(catSettingsDraft.imageSize * 0.48)}px`;
+        box.innerHTML = buildIconHTML(catSettingsDraft.icon || getAutoCategoryIcon(editingIconCategory), liveName);
+      }
+    }
+
+    function resetAllCatSettingsToDefault() {
+      if (!editingIconCategory || !catSettingsDraft) return;
+      const defaultEmo = getAutoCategoryIcon(editingIconCategory);
+      catSettingsDraft = {
+        displayName: editingIconCategory,
+        mediaMode: 'icon',
+        icon: defaultEmo,
+        image: '',
+        imageFit: 'cover',
+        imagePosX: 50,
+        imagePosY: 50,
+        imageZoom: 100,
+        imageSize: 56,
+        imageShape: 'rounded'
+      };
+      rootCatSelectedIcon = defaultEmo;
+      document.getElementById('catSettingsNameInput').value = editingIconCategory;
+      document.getElementById('rootCatCustomEmoji').value = defaultEmo;
+      document.getElementById('rootCatUrlInput').value = '';
+      document.getElementById('catImgZoomSlider').value = '100';
+      document.getElementById('catImgSizeSlider').value = '56';
+      document.getElementById('catImgPosXSlider').value = '50';
+      document.getElementById('catImgPosYSlider').value = '50';
+      syncCatSettingsModeUI();
+      syncCatImgOptionButtons();
+      updateRootCatIconUI();
+      updateCatSettingsLivePreview();
+      showToast("↺ সব সেটিংস ডিফল্টে ফিরানো হয়েছে — সংরক্ষণের জন্য Save Changes চাপুন।");
+    }
+
+    async function saveRootCategoryIcon() {
+      if (!isMember || !editingIconCategory || !catSettingsDraft) return;
+      const catKey = editingIconCategory;
+      const cfg = getCatConfig(catKey);
+      const newDisplayName = document.getElementById('catSettingsNameInput').value.trim();
+      if (!newDisplayName) {
+        showToast("❌ ক্যাটাগরির নাম ফাঁকা রাখা যাবে না!", true);
+        switchCatSettingsTab('rename');
+        return;
+      }
+
+      if (catSettingsDraft.mediaMode === 'image' && !catSettingsDraft.image) {
+        showToast("⚠️ Custom Image Mode চালু আছে, তাই একটি ছবি দিন অথবা Icon Mode নির্বাচন করুন।", true);
+        switchCatSettingsTab('image');
+        return;
+      }
+
+      cfg.displayName = newDisplayName === catKey ? '' : newDisplayName;
+      cfg.mediaMode = catSettingsDraft.mediaMode;
+      cfg.icon = sanitizeIconValue(catSettingsDraft.icon) || getAutoCategoryIcon(catKey);
+      if (catSettingsDraft.image && isSafeImageSource(catSettingsDraft.image)) {
+        cfg.image = catSettingsDraft.image;
+      } else {
+        delete cfg.image;
+      }
+      cfg.imageFit = catSettingsDraft.imageFit;
+      cfg.imagePosX = catSettingsDraft.imagePosX;
+      cfg.imagePosY = catSettingsDraft.imagePosY;
+      cfg.imageZoom = catSettingsDraft.imageZoom;
+      cfg.imageSize = catSettingsDraft.imageSize;
+      cfg.imageShape = catSettingsDraft.imageShape;
+
+      const savedLocal = saveData();
+      const sbRes = await syncCategorySettingsToSupabase(catKey, cfg);
+
       closeRootCategoryIconModal();
-      renderCategories();
-      if (activeView === 'category' && currentCategory === catName) renderCategorySubView();
-      showToast(`"${catName}" বিভাগের আইকন/ছবি সেভ হয়েছে।`);
+      reRenderCurrentActiveView();
+
+      if (!savedLocal) return;
+      showToast(
+        sbRes.ok
+          ? `✅ "${newDisplayName}" সেটিংস স্থানীয় ও Supabase-এ সংরক্ষিত হয়েছে!`
+          : `✅ "${newDisplayName}" সফলভাবে সংরক্ষিত হয়েছে!`
+      );
     }
 
     document.getElementById('newSubNodeName').addEventListener('input', (e) => {
@@ -5797,10 +6893,8 @@
     document.getElementById('favSearchInput').addEventListener('input', handleFavSearchInput);
     document.getElementById('createSubNodeCustomEmoji').addEventListener('input', handleCreateSubNodeCustomEmojiInput);
     document.getElementById('renameSubNodeCustomEmoji').addEventListener('input', handleRenameSubNodeCustomEmojiInput);
-    document.getElementById('rootCatCustomEmoji').addEventListener('input', handleRootCatCustomEmojiInput);
     document.getElementById('createSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('create'));
     document.getElementById('renameSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('rename'));
-    document.getElementById('rootCatUrlInput').addEventListener('input', () => handleLiveIconUrlInput('root'));
 
     function getTopicLeafFieldsConfig() {
       const rootVal = archiveItems[currentCategory];
@@ -5835,7 +6929,7 @@
     }
 
     function getDisplayCategoryLabel(catName = currentCategory, subGroup = currentSubGroup, subTopic = currentSubTopic) {
-      const parts = [catName];
+      const parts = [getCategoryDisplayName(catName)];
       if (subGroup) parts.push(subGroup);
       if (subTopic) parts.push(subTopic);
       return parts.join(" › ");
@@ -6228,7 +7322,7 @@
         }
       };
 
-      addStep(currentCategory, !currentSubGroup, () => {
+      addStep(getCategoryDisplayName(currentCategory), !currentSubGroup, () => {
         currentSubGroup = '';
         currentSubTopic = '';
         activeDeleteSubNode = null;
@@ -6264,7 +7358,7 @@
         subSection.style.display = 'none';
         leafSection.style.display = 'block';
         const rootCfg = getCatConfig(currentCategory);
-        titleEl.innerHTML = `${buildInlineIconBadgeHTML(getCategoryIcon(currentCategory, rootCfg.icon), currentCategory)} <span>${escapeHTML(currentCategory)}</span>`;
+        titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
         renderBreadcrumb();
         setupCategoryFormFields(currentCategory);
         renderItems();
@@ -6276,7 +7370,7 @@
 
       if (!currentSubGroup) {
         const rootCfg = getCatConfig(currentCategory);
-        titleEl.innerHTML = `${buildInlineIconBadgeHTML(getCategoryIcon(currentCategory, rootCfg.icon), currentCategory)} <span>${escapeHTML(currentCategory)}</span>`;
+        titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
         subCreateBox.style.display = isMember ? 'block' : 'none';
         subOptionsBox.style.display = 'block';
         document.getElementById('subNodeCreateHeading').textContent = `➕ নতুন ${currentCategory} বাটন তৈরি করুন`;
@@ -7572,8 +8666,9 @@
       const allCategories = Object.keys(archiveItems);
       const categories = (normQuery || compactQuery)
         ? allCategories.filter(cat => {
-            const normCat = normalizeSearchQuery(cat);
-            const compCat = compactSearchString(cat);
+            const dispCat = getCategoryDisplayName(cat);
+            const normCat = normalizeSearchQuery(cat + ' ' + dispCat);
+            const compCat = compactSearchString(cat + dispCat);
             if (normCat.includes(normQuery) || compCat.includes(compactQuery)) return true;
 
             const val = archiveItems[cat];
@@ -7608,7 +8703,8 @@
         const cfg = getCatConfig(cat);
         const isTopicRoot = isTopicTreeNode(archiveItems[cat]);
         const isShowingDelete = isMember && activeDeleteCategory === cat;
-        const iconToShow = getCategoryIcon(cat, cfg.icon);
+        const displayName = getCategoryDisplayName(cat);
+        const mediaAttrs = buildCategoryIconBoxAttrs(cfg);
 
         const btn = document.createElement('div');
         btn.className = 'category-btn' + (isTopicRoot ? ' topic-tree-cat' : '') + (isShowingDelete ? ' show-delete' : '');
@@ -7622,13 +8718,13 @@
         const memberToolsHTML = isMember
           ? `<div class="cat-member-tools">
                ${!isTopicRoot ? `<button type="button" class="cat-fields-btn">⚙️ ঘর</button>` : ''}
-               <button type="button" class="cat-rename-btn">🖼️ আইকন/ছবি</button>
+               <button type="button" class="cat-rename-btn">✏️ সেটিংস</button>
              </div>`
           : '';
 
         btn.innerHTML = `
-          <div class="category-icon">${buildIconHTML(iconToShow, cat)}</div>
-          <span class="category-name">${escapeHTML(cat)}</span>
+          <div class="${mediaAttrs.className}" style="${mediaAttrs.styleStr}">${buildCategoryMediaInnerHTML(cat, cfg, displayName)}</div>
+          <span class="category-name">${escapeHTML(displayName)}</span>
           ${countBadgeHTML}
           ${memberToolsHTML}
           <div class="category-delete-bar">
@@ -9357,7 +10453,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'filter-tab-btn fav-tab' + (favSelectedCategory === catName ? ' active' : '');
-        btn.textContent = `${catName} (${toBanglaNumber(cnt)})`;
+        btn.textContent = `${getCategoryDisplayName(catName)} (${toBanglaNumber(cnt)})`;
         btn.addEventListener('click', () => selectFavCategoryFilter(catName));
         bar.appendChild(btn);
       });
@@ -9464,6 +10560,7 @@
     updateOfflineIndicator();
     initSupabaseAuthSession();
     syncFromSupabaseOnStartup();
+    loadCategorySettingsFromSupabaseOnStartup();
     subscribeToSupabaseRealtime();
   </script>
 </body>
