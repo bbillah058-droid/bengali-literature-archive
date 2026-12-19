@@ -3754,7 +3754,7 @@
     </div>
 
     <div class="header-actions">
-      <button id="memberToggleBtn" type="button" class="member-toggle" onclick="handleMemberClick()">
+      <button id="memberToggleBtn" type="button" class="member-toggle" style="display: none;" onclick="handleMemberClick()">
         🔒 Member Access
       </button>
 
@@ -3794,11 +3794,13 @@
             </button>
           </div>
 
-          <div class="dropdown-divider"></div>
-          <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
-            <span id="memberMenuText">🔑 Member Access</span>
-            <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
-          </button>
+          <div id="mainMemberMenuSection" style="display: none;">
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
+              <span id="memberMenuText">🔑 Member Access</span>
+              <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3948,11 +3950,13 @@
                     <span id="menuEraStatus" class="mode-pill">বন্ধ</span>
                   </button>
                 </div>
-                <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
-                  <span id="catMemberMenuText">🔑 Member Access</span>
-                  <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
-                </button>
+                <div id="catMemberMenuSection" style="display: none;">
+                  <div class="dropdown-divider"></div>
+                  <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
+                    <span id="catMemberMenuText">🔑 Member Access</span>
+                    <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -4130,11 +4134,13 @@
                   <span id="favThemeMenuText">🌙 Night Mode</span>
                   <span id="favThemeBadge" class="mode-pill">Day</span>
                 </button>
-                <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
-                  <span id="favMemberMenuText">🔑 Member Access</span>
-                  <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
-                </button>
+                <div id="favMemberMenuSection" style="display: none;">
+                  <div class="dropdown-divider"></div>
+                  <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); handleMemberClick();">
+                    <span id="favMemberMenuText">🔑 Member Access</span>
+                    <span class="mode-pill" style="color: var(--primary);">অ্যাক্সেস</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -5506,7 +5512,17 @@
     let erLeftOpen = window.innerWidth > 900;
     let erRightOpen = window.innerWidth > 900;
 
+    const isMemberPortal = new URLSearchParams(window.location.search).get('member') === '1';
     let isMember = false;
+
+    function applyMemberPortalVisibility() {
+      const toggleBtn = document.getElementById('memberToggleBtn');
+      if (toggleBtn) toggleBtn.style.display = isMemberPortal ? '' : 'none';
+      ['mainMemberMenuSection', 'catMemberMenuSection', 'favMemberMenuSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isMemberPortal ? 'block' : 'none';
+      });
+    }
     let activeView = "main";
     let currentCategory = "";
     let currentSubGroup = "";
@@ -8376,7 +8392,7 @@
       try {
         const { data } = await sbClient.auth.getSession();
         supabaseSession = data ? data.session : null;
-        isMember = Boolean(supabaseSession && supabaseSession.user);
+        isMember = isMemberPortal && Boolean(supabaseSession && supabaseSession.user);
         updateMemberUI();
       } catch (err) {
         console.warn("Supabase session check failed:", err);
@@ -8384,7 +8400,7 @@
       try {
         sbClient.auth.onAuthStateChange((_event, session) => {
           supabaseSession = session || null;
-          isMember = Boolean(supabaseSession && supabaseSession.user);
+          isMember = isMemberPortal && Boolean(supabaseSession && supabaseSession.user);
           updateMemberUI();
         });
       } catch (err) {
@@ -8393,6 +8409,7 @@
     }
 
     async function handleMemberClick() {
+      if (!isMemberPortal) return;
       if (isMember) {
         try {
           if (sbClient && sbClient.auth) {
@@ -8411,6 +8428,7 @@
     }
 
     function openLoginModal() {
+      if (!isMemberPortal) return;
       document.getElementById('loginModal').style.display = 'flex';
       const emailInput = document.getElementById('memberEmailInput');
       const passInput = document.getElementById('accessCodeInput');
@@ -8448,6 +8466,7 @@
     }
 
     async function verifyMemberCode() {
+      if (!isMemberPortal) return;
       const emailEl = document.getElementById('memberEmailInput');
       const passEl = document.getElementById('accessCodeInput');
       const errEl = document.getElementById('loginError');
@@ -8505,6 +8524,7 @@
     }
 
     function updateMemberUI() {
+      applyMemberPortalVisibility();
       const btn = document.getElementById('memberToggleBtn');
       const addCatBox = document.getElementById('addCategoryBox');
       const deleteHint = document.getElementById('memberDeleteHint');
