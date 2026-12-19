@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -1733,6 +1734,67 @@
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
     }
 
+    .literature-preview-wrap {
+      margin: 4px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .literature-text.is-preview {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .literature-text.is-preview::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background: linear-gradient(to bottom, transparent, var(--quote-bg));
+      pointer-events: none;
+    }
+
+    .read-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans-bn);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      background: rgba(37, 99, 235, 0.09);
+      border: 1.5px solid rgba(37, 99, 235, 0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .read-more-btn:hover {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+    }
+
+    .read-more-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 600px) {
+      .read-more-btn {
+        font-size: 0.84rem;
+        padding: 6px 12px;
+      }
+    }
+
     .excerpt-note-box {
       background: var(--quote-bg);
       border-left: 3px solid var(--accent);
@@ -1772,36 +1834,6 @@
       background-color: rgba(37, 99, 235, 0.14);
       border-color: rgba(37, 99, 235, 0.38);
       color: var(--primary);
-    }
-
-    .pagination-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-      padding: 12px 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pagination-bar.visible {
-      display: flex;
-    }
-
-    .pagination-info {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .pagination-btns {
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .page-nav-btn {
@@ -2998,6 +3030,10 @@
     .er-text-canvas p {
       margin-bottom: var(--er-para-gap, 1.15em);
     }
+    .er-text-canvas .er-stanza-break {
+      height: 0.9em;
+      display: block;
+    }
     .er-text-canvas .er-chapter-heading {
       font-family: var(--font-serif-bn);
       font-size: 1.18em;
@@ -3666,13 +3702,6 @@
 
         <div id="itemsList"></div>
 
-        <div id="paginationBar" class="pagination-bar">
-          <span id="paginationInfoText" class="pagination-info">পৃষ্ঠা ১ / ১</span>
-          <div class="pagination-btns">
-            <button type="button" id="prevPageBtn" class="page-nav-btn" onclick="changePage(-1)">← আগের পাতা</button>
-            <button type="button" id="nextPageBtn" class="page-nav-btn" onclick="changePage(1)">পরের পাতা →</button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -3731,13 +3760,6 @@
 
       <div id="favPageItemsList"></div>
 
-      <div id="favPaginationBar" class="pagination-bar">
-        <span id="favPaginationInfoText" class="pagination-info">পৃষ্ঠা ১ / ১</span>
-        <div class="pagination-btns">
-          <button type="button" id="favPrevPageBtn" class="page-nav-btn" onclick="changeFavPage(-1)">← আগের পাতা</button>
-          <button type="button" id="favNextPageBtn" class="page-nav-btn" onclick="changeFavPage(1)">পরের পাতা →</button>
-        </div>
-      </div>
     </div>
 
   </div>
@@ -4297,7 +4319,6 @@
     const LONG_PRESS_DURATION = 600;
     const LONG_TEXT_CHAR_THRESHOLD = 130;
     const LONG_TEXT_LINE_THRESHOLD = 4;
-    const ITEMS_PER_PAGE = 8;
     const BACKUP_SCHEMA_TYPE = "sahitya_archive_local_backup";
     const BACKUP_SCHEMA_VERSION = 2;
     const MAX_BACKUP_FILE_BYTES = 10 * 1024 * 1024;
@@ -4929,9 +4950,7 @@
     let currentCategory = "";
     let currentSubGroup = "";
     let currentSubTopic = "";
-    let currentPageNum = 1;
     let favSelectedCategory = "all";
-    let favCurrentPageNum = 1;
     let activeDeleteCategory = null;
     let activeDeleteSubNode = null;
     let editingFieldsCategory = "";
@@ -6513,7 +6532,6 @@
             if (longPressed) { longPressed = false; return; }
             if (isMember && activeDeleteSubNode === topicName) return;
             currentSubTopic = topicName;
-            currentPageNum = 1;
             activeDeleteSubNode = null;
             renderCategorySubView();
           });
@@ -7045,9 +7063,7 @@
       currentCategory = "";
       currentSubGroup = "";
       currentSubTopic = "";
-      currentPageNum = 1;
       favSelectedCategory = "all";
-      favCurrentPageNum = 1;
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
 
@@ -7702,7 +7718,6 @@
       currentCategory = catName;
       currentSubGroup = "";
       currentSubTopic = "";
-      currentPageNum = 1;
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('mainPage').style.display = 'none';
@@ -7727,7 +7742,6 @@
       currentSubGroup = "";
       currentSubTopic = "";
       favSelectedCategory = "all";
-      favCurrentPageNum = 1;
       document.getElementById('mainPage').style.display = 'none';
       document.getElementById('categoryPage').style.display = 'none';
       document.getElementById('favouritePage').style.display = 'block';
@@ -7792,7 +7806,6 @@
       currentCategory = "";
       currentSubGroup = "";
       currentSubTopic = "";
-      currentPageNum = 1;
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('categoryPage').style.display = 'none';
@@ -7950,7 +7963,6 @@
       };
 
       targetList.unshift(newItemObj);
-      currentPageNum = 1;
       document.getElementById('newItemTitle').value = '';
       document.getElementById('newItemAuthor').value = '';
       document.getElementById('newItemEra').value = '';
@@ -8200,6 +8212,86 @@
       return clean.length >= LONG_TEXT_CHAR_THRESHOLD || lineCount >= LONG_TEXT_LINE_THRESHOLD;
     }
 
+    function buildPreviewText(rawText) {
+      const normalized = toSafeString(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+      if (!isLongLiterature(normalized)) {
+        return { text: normalized, isTruncated: false };
+      }
+
+      const lines = normalized.split('\n');
+      const maxPreviewLines = LONG_TEXT_LINE_THRESHOLD;
+      const maxPreviewChars = LONG_TEXT_CHAR_THRESHOLD;
+      const outLines = [];
+      let nonEmptyCount = 0;
+      let charCount = 0;
+      let truncated = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+
+        if (!trimmed) {
+          if (outLines.length > 0 && outLines[outLines.length - 1] !== '') {
+            if (nonEmptyCount >= 2) {
+              truncated = true;
+              break;
+            }
+            outLines.push('');
+          }
+          continue;
+        }
+
+        if (nonEmptyCount >= maxPreviewLines) {
+          truncated = true;
+          break;
+        }
+
+        const addedLen = (outLines.length > 0 ? 1 : 0) + trimmed.length;
+        if (charCount + addedLen > maxPreviewChars) {
+          const remaining = maxPreviewChars - charCount - (outLines.length > 0 ? 1 : 0);
+          if (remaining >= 24) {
+            let slice = trimmed.slice(0, remaining);
+            const lastSpace = slice.lastIndexOf(' ');
+            if (lastSpace > 14) slice = slice.slice(0, lastSpace);
+            slice = slice.replace(/[,;:।!?\-–—\s]+$/, '');
+            if (slice) outLines.push(slice + '…');
+          } else if (outLines.length > 0) {
+            while (outLines.length > 0 && outLines[outLines.length - 1] === '') outLines.pop();
+            if (outLines.length > 0) {
+              const lastIdx = outLines.length - 1;
+              outLines[lastIdx] = outLines[lastIdx].replace(/[,;:।!?\-–—\s]+$/, '') + '…';
+            }
+          } else {
+            let slice = trimmed.slice(0, maxPreviewChars);
+            const lastSpace = slice.lastIndexOf(' ');
+            if (lastSpace > 14) slice = slice.slice(0, lastSpace);
+            outLines.push(slice.replace(/[,;:।!?\-–—\s]+$/, '') + '…');
+          }
+          truncated = true;
+          break;
+        }
+
+        outLines.push(trimmed);
+        nonEmptyCount++;
+        charCount += addedLen;
+      }
+
+      while (outLines.length > 0 && outLines[outLines.length - 1] === '') {
+        outLines.pop();
+      }
+
+      if (truncated && outLines.length > 0) {
+        const lastIdx = outLines.length - 1;
+        if (!outLines[lastIdx].endsWith('…') && !outLines[lastIdx].endsWith('...')) {
+          outLines[lastIdx] = outLines[lastIdx].replace(/[,;:।!?\-–—\s]+$/, '') + '…';
+        }
+      }
+
+      return {
+        text: outLines.join('\n'),
+        isTruncated: truncated
+      };
+    }
+
     // =========================================================================
     // PROFESSIONAL E-READER LOGIC (DUAL MODE, TOC, HISTORY, SEARCH, NOTES)
     // =========================================================================
@@ -8423,18 +8515,32 @@
     }
 
     function formatRichTextHTML(rawText) {
-      const blocks = String(rawText || '').split(/\n{1,}/);
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
       let chapterIdx = 0;
-      return blocks.map(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return '';
+      let prevWasBlank = true;
+      const htmlParts = [];
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) {
+          if (!prevWasBlank && htmlParts.length > 0) {
+            htmlParts.push('<div class="er-stanza-break" aria-hidden="true"></div>');
+            prevWasBlank = true;
+          }
+          continue;
+        }
+        prevWasBlank = false;
         if (isChapterLine(trimmed)) {
           chapterIdx++;
           const cleanHeading = trimmed.replace(/^#{1,3}\s+/, '');
-          return `<div class="er-chapter-heading" data-er-chapter="${chapterIdx}">${applyHighlightsAndSearchToHTML(cleanHeading)}</div>`;
+          htmlParts.push(`<div class="er-chapter-heading" data-er-chapter="${chapterIdx}">${applyHighlightsAndSearchToHTML(cleanHeading)}</div>`);
+        } else {
+          htmlParts.push(`<p>${applyHighlightsAndSearchToHTML(trimmed)}</p>`);
         }
-        return `<p>${applyHighlightsAndSearchToHTML(trimmed)}</p>`;
-      }).join('');
+      }
+      if (htmlParts.length > 0 && htmlParts[htmlParts.length - 1].includes('er-stanza-break')) {
+        htmlParts.pop();
+      }
+      return htmlParts.join('');
     }
 
     function renderERTextContent() {
@@ -9022,14 +9128,34 @@
         contentDiv.appendChild(titleHeading);
       }
 
+      const previewInfo = buildPreviewText(item.text);
       const textDiv = document.createElement('div');
-      textDiv.className = 'literature-text';
-      textDiv.textContent = item.text;
-      textDiv.title = "ক্লিক করে E-Reader-এ পড়ুন";
+      textDiv.className = 'literature-text' + (previewInfo.isTruncated ? ' is-preview' : '');
+      textDiv.textContent = previewInfo.isTruncated ? previewInfo.text : item.text;
+      textDiv.title = previewInfo.isTruncated ? "সম্পূর্ণ লেখাটি E-Reader-এ পড়ুন" : "ক্লিক করে E-Reader-এ পড়ুন";
       textDiv.addEventListener('click', () => {
         openReaderModal(item, catBadgeText, itemIndex, totalCount);
       });
-      contentDiv.appendChild(textDiv);
+
+      if (previewInfo.isTruncated) {
+        const previewWrap = document.createElement('div');
+        previewWrap.className = 'literature-preview-wrap';
+        previewWrap.appendChild(textDiv);
+
+        const readMoreBtn = document.createElement('button');
+        readMoreBtn.type = 'button';
+        readMoreBtn.className = 'read-more-btn';
+        readMoreBtn.textContent = '📖 সম্পূর্ণ পড়ুন →';
+        readMoreBtn.setAttribute('aria-label', 'সম্পূর্ণ লেখাটি E-Reader-এ পড়ুন');
+        readMoreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReaderModal(item, catBadgeText, itemIndex, totalCount);
+        });
+        previewWrap.appendChild(readMoreBtn);
+        contentDiv.appendChild(previewWrap);
+      } else {
+        contentDiv.appendChild(textDiv);
+      }
 
       if (Array.isArray(item.notes) && item.notes.length > 0) {
         item.notes.forEach(note => {
@@ -9104,7 +9230,6 @@
 
     function handleSearchInput() {
       toggleSearchClearBtn();
-      currentPageNum = 1;
       renderItems();
     }
 
@@ -9113,29 +9238,16 @@
       if (!input) return;
       input.value = '';
       toggleSearchClearBtn();
-      currentPageNum = 1;
       renderItems();
       input.focus();
     }
 
-    function changePage(delta) {
-      currentPageNum += delta;
-      renderItems();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     function renderItems() {
       const listContainer = document.getElementById('itemsList');
-      const paginationBar = document.getElementById('paginationBar');
-      const paginationInfo = document.getElementById('paginationInfoText');
-      const prevBtn = document.getElementById('prevPageBtn');
-      const nextBtn = document.getElementById('nextPageBtn');
-
       listContainer.innerHTML = '';
 
       const rawItems = getActiveItemsList();
       if (!Array.isArray(rawItems)) {
-        paginationBar.classList.remove('visible');
         syncSmartScrollIndicator();
         return;
       }
@@ -9168,7 +9280,6 @@
       });
 
       if (filtered.length === 0) {
-        paginationBar.classList.remove('visible');
         listContainer.innerHTML = isSearching
           ? `<div class="empty-state">🔍 "${escapeHTML(rawQuery)}" লিখে কোনো লেখা পাওয়া যায়নি।</div>`
           : `<div class="empty-state">এই বিভাগে এখনো কোনো লেখা সংরক্ষিত হয়নি। উপরে প্রথম লেখাটি যুক্ত করুন!</div>`;
@@ -9176,15 +9287,9 @@
         return;
       }
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-      if (currentPageNum > totalPages) currentPageNum = totalPages;
-      if (currentPageNum < 1) currentPageNum = 1;
-
-      const startIdx = (currentPageNum - 1) * ITEMS_PER_PAGE;
-      const pageEntries = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
       const catLabel = getDisplayCategoryLabel(currentCategory, currentSubGroup, currentSubTopic);
 
-      pageEntries.forEach(({ item, originalIndex }) => {
+      filtered.forEach(({ item, originalIndex }) => {
         const serialNum = toBanglaNumber(originalIndex + 1);
         const card = buildLiteratureCardElement(item, serialNum, catLabel, {
           showCatBadge: false,
@@ -9198,14 +9303,6 @@
         listContainer.appendChild(card);
       });
 
-      if (filtered.length > ITEMS_PER_PAGE) {
-        paginationBar.classList.add('visible');
-        paginationInfo.textContent = `পৃষ্ঠা ${toBanglaNumber(currentPageNum)} / ${toBanglaNumber(totalPages)} (মোট ${toBanglaNumber(filtered.length)} টি)`;
-        prevBtn.disabled = currentPageNum <= 1;
-        nextBtn.disabled = currentPageNum >= totalPages;
-      } else {
-        paginationBar.classList.remove('visible');
-      }
       syncSmartScrollIndicator();
     }
 
@@ -9218,7 +9315,6 @@
 
     function handleFavSearchInput() {
       toggleFavSearchClearBtn();
-      favCurrentPageNum = 1;
       renderFavouritePage();
     }
 
@@ -9227,21 +9323,13 @@
       if (!input) return;
       input.value = '';
       toggleFavSearchClearBtn();
-      favCurrentPageNum = 1;
       renderFavouritePage();
       input.focus();
     }
 
     function selectFavCategoryFilter(catKey) {
       favSelectedCategory = catKey;
-      favCurrentPageNum = 1;
       renderFavouritePage();
-    }
-
-    function changeFavPage(delta) {
-      favCurrentPageNum += delta;
-      renderFavouritePage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderFavouriteCategoryFilters(allFavEntries) {
@@ -9282,10 +9370,6 @@
       renderFavouriteCategoryFilters(allFavEntries);
 
       const listEl = document.getElementById('favPageItemsList');
-      const paginationBar = document.getElementById('favPaginationBar');
-      const paginationInfo = document.getElementById('favPaginationInfoText');
-      const prevBtn = document.getElementById('favPrevPageBtn');
-      const nextBtn = document.getElementById('favNextPageBtn');
       const countTextEl = document.getElementById('favResultCountText');
       const filterSummaryEl = document.getElementById('favFilterSummaryText');
 
@@ -9325,7 +9409,6 @@
       }
 
       if (filtered.length === 0) {
-        paginationBar.classList.remove('visible');
         listEl.innerHTML = allFavEntries.length === 0
           ? `<div class="empty-state">⭐ আপনার প্রিয় তালিকায় এখনো কোনো লেখা যুক্ত করা হয়নি। যেকোনো লেখার নিচে <strong>☆ প্রিয়</strong> বাটনে চাপুন।</div>`
           : `<div class="empty-state">🔍 এই ফিল্টার বা সার্চে কোনো প্রিয় লেখা পাওয়া যায়নি।</div>`;
@@ -9333,34 +9416,19 @@
         return;
       }
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-      if (favCurrentPageNum > totalPages) favCurrentPageNum = totalPages;
-      if (favCurrentPageNum < 1) favCurrentPageNum = 1;
-
-      const startIdx = (favCurrentPageNum - 1) * ITEMS_PER_PAGE;
-      const pageEntries = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
-
-      pageEntries.forEach((entry, idx) => {
-        const serialNum = toBanglaNumber(startIdx + idx + 1);
+      filtered.forEach((entry, idx) => {
+        const serialNum = toBanglaNumber(idx + 1);
         const card = buildLiteratureCardElement(entry.item, serialNum, entry.displayCategory, {
           showCatBadge: true,
           showDeleteBtn: false,
           showEditBtn: false,
           isFavPage: true,
-          itemIndex: startIdx + idx,
+          itemIndex: idx,
           totalCount: filtered.length
         });
         listEl.appendChild(card);
       });
 
-      if (filtered.length > ITEMS_PER_PAGE) {
-        paginationBar.classList.add('visible');
-        paginationInfo.textContent = `পৃষ্ঠা ${toBanglaNumber(favCurrentPageNum)} / ${toBanglaNumber(totalPages)} (মোট ${toBanglaNumber(filtered.length)} টি)`;
-        prevBtn.disabled = favCurrentPageNum <= 1;
-        nextBtn.disabled = favCurrentPageNum >= totalPages;
-      } else {
-        paginationBar.classList.remove('visible');
-      }
       syncSmartScrollIndicator();
     }
 
