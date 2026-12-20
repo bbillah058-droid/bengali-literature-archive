@@ -1154,7 +1154,8 @@
       transition: all 0.18s ease;
     }
 
-    .custom-check input[type="checkbox"] {
+    .custom-check input[type="checkbox"],
+    .custom-check input[type="radio"] {
       width: 16px;
       height: 16px;
       accent-color: var(--primary-light);
@@ -4004,6 +4005,20 @@
           </div>
         </div>
 
+        <div id="subNodeTypeBox" class="field-options-box">
+          <div class="field-options-title">এই বাটনটি কী ধরনের হবে?</div>
+          <div class="checkbox-row">
+            <label class="custom-check">
+              <input type="radio" name="subNodeType" id="subNodeTypeFolder" value="folder" checked onchange="syncSubNodeTypeUI()">
+              <span>🗂️ শাখা / ফোল্ডার (আরও স্তর যোগ করা যাবে)</span>
+            </label>
+            <label class="custom-check">
+              <input type="radio" name="subNodeType" id="subNodeTypeLeaf" value="leaf" onchange="syncSubNodeTypeUI()">
+              <span>📄 শেষ স্তর (লেখা সংরক্ষণ ও দেখার পাতা)</span>
+            </label>
+          </div>
+        </div>
+
         <div id="subNodeFieldOptionsBox" class="field-options-box" style="display: none;">
           <div class="field-options-title">এই বিষয়ে সংরক্ষণের সময় কোন ঘরগুলো রাখবেন?</div>
           <div class="checkbox-row">
@@ -4032,9 +4047,19 @@
           <button type="button" id="subNodeSearchClearBtn" class="search-clear-btn" onclick="clearSubNodeSearch()" title="খোঁজা মুছুন" aria-label="খোঁজা মুছুন">✕</button>
         </div>
         <div id="subNodesGrid" class="category-grid"></div>
+        <div id="emptyFolderLeafConvertBar" style="display: none; margin-top: 14px; text-align: center;">
+          <button type="button" class="cat-fields-btn" style="padding: 9px 15px; font-size: 0.86rem; border-radius: 12px;" onclick="convertCurrentFolderToLeaf()">
+            📄 এই শাখাকে শেষ স্তর হিসেবে নির্ধারণ করুন (লেখা সংরক্ষণ ও দেখুন)
+          </button>
+        </div>
       </div>
 
       <div id="leafContentSection">
+        <div id="emptyLeafFolderConvertBar" style="display: none; margin-bottom: 12px; text-align: right;">
+          <button type="button" class="cat-fields-btn" style="padding: 7px 13px; font-size: 0.82rem; border-radius: 10px;" onclick="convertCurrentLeafToFolder()">
+            🗂️ এখানে আরও স্তর যোগ করুন (শাখায় রূপান্তর)
+          </button>
+        </div>
         <div id="addItemBox" class="form-box">
           <div class="form-header">
             <h3>✍️ আপনিও সাহিত্য সংরক্ষণে অংশ নিন</h3>
@@ -4189,7 +4214,7 @@
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="topicTreeModalTitle">🗂️ বিষয়ভিত্তিক বাটন তৈরি করুন</h3>
       <p class="modal-desc">
-        যেমন: <strong>ধর্ম</strong> বাটন তৈরি করলে এর ভেতরে শুধু ধর্মের নাম (মুসলিম, হিন্দু ইত্যাদি) থাকবে, তার ভেতরে বিষয়ের নাম (গজল, মারফতি গান ইত্যাদি) যুক্ত করা যাবে, এবং সর্বশেষে সেখানে লেখা ও দেখার পাতা আসবে।
+        মূল বাটন তৈরির পর এর ভেতরে প্রয়োজন অনুসারে ২, ৩, ৪, ৫ বা তারও বেশি স্তরের শাখা তৈরি করতে পারবেন। একই বিভাগের বিভিন্ন শাখায় ভিন্ন ভিন্ন স্তর রাখা যাবে এবং যেকোনো শাখাকে শেষ স্তর হিসেবে নির্ধারণ করা যাবে।
       </p>
 
       <div class="field-block" style="margin-top: 12px; margin-bottom: 8px;">
@@ -5184,49 +5209,41 @@
       return safeSetStorage(STORAGE_KEYS.favourites, JSON.stringify(Array.from(idSet)));
     }
 
+    function traverseTreeLeaves(itemsObj, callback) {
+      const walk = (node, catName, pathArr, depth = 0) => {
+        if (depth > 60) return;
+        if (Array.isArray(node)) {
+          callback(node, catName, pathArr);
+          return;
+        }
+        if (isTopicTreeNode(node)) {
+          for (const [childName, childVal] of Object.entries(node.children)) {
+            walk(childVal, catName, [...pathArr, childName], depth + 1);
+          }
+        }
+      };
+      for (const [catName, val] of Object.entries(itemsObj || {})) {
+        walk(val, catName, [], 0);
+      }
+    }
+
     function applyLocalFavouritesToItems(itemsObj, favSet) {
-      const applyToList = (list) => {
-        if (!Array.isArray(list)) return;
+      traverseTreeLeaves(itemsObj, (list) => {
         list.forEach(item => {
           if (item && item.id) {
             item.isFavourite = favSet.has(item.id);
           }
         });
-      };
-
-      Object.values(itemsObj || {}).forEach(val => {
-        if (isTopicTreeNode(val)) {
-          Object.values(val.children).forEach(grp => {
-            if (isTopicTreeNode(grp)) {
-              Object.values(grp.children).forEach(leafArr => applyToList(leafArr));
-            }
-          });
-        } else {
-          applyToList(val);
-        }
       });
     }
 
     function syncLocalFavouriteSetFromItems(itemsObj, favSet) {
-      const collectFromList = (list) => {
-        if (!Array.isArray(list)) return;
+      traverseTreeLeaves(itemsObj, (list) => {
         list.forEach(item => {
           if (!item || !item.id) return;
           if (item.isFavourite) favSet.add(item.id);
           else favSet.delete(item.id);
         });
-      };
-
-      Object.values(itemsObj || {}).forEach(val => {
-        if (isTopicTreeNode(val)) {
-          Object.values(val.children).forEach(grp => {
-            if (isTopicTreeNode(grp)) {
-              Object.values(grp.children).forEach(leafArr => collectFromList(leafArr));
-            }
-          });
-        } else {
-          collectFromList(val);
-        }
       });
       saveLocalFavouriteIds(favSet);
     }
@@ -5254,40 +5271,41 @@
         if (!catName) continue;
 
         if (isTopicTreeNode(rawList)) {
-          const cleanChildren = {};
-          for (const [rawChildName, rawChildVal] of Object.entries(rawList.children)) {
-            const childName = toSafeString(rawChildName).trim();
-            if (!childName) continue;
-            if (isTopicTreeNode(rawChildVal)) {
-              const grandChildren = {};
-              for (const [rawGrandName, rawGrandList] of Object.entries(rawChildVal.children)) {
-                const grandName = toSafeString(rawGrandName).trim();
-                if (!grandName) continue;
-                const leafEntries = [];
-                if (Array.isArray(rawGrandList)) {
-                  for (const entry of rawGrandList) {
-                    const cleanEntry = validateEntry(entry);
-                    if (cleanEntry) leafEntries.push(cleanEntry);
-                    else hadCorruptData = true;
-                  }
-                }
-                grandChildren[grandName] = leafEntries;
-              }
-              const grpObj = {
-                kind: 'topic_group',
-                hasTitle: Boolean(rawChildVal.hasTitle),
-                hasAuthor: Boolean(rawChildVal.hasAuthor),
-                hasEra: Boolean(rawChildVal.hasEra),
-                children: grandChildren
-              };
-              const grpIcon = sanitizeIconValue(rawChildVal.icon);
-              if (grpIcon) grpObj.icon = grpIcon;
-              cleanChildren[childName] = grpObj;
-            } else {
-              cleanChildren[childName] = { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
+          const normalizeTreeNode = (node, depth = 0) => {
+            if (depth > 60) {
+              hadCorruptData = true;
+              return { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
             }
-          }
-          finalItems[catName] = { kind: 'topic_root', children: cleanChildren };
+            const cleanChildren = {};
+            for (const [rawChildName, rawChildVal] of Object.entries(node.children || {})) {
+              const childName = toSafeString(rawChildName).trim();
+              if (!childName) continue;
+              if (isTopicTreeNode(rawChildVal)) {
+                cleanChildren[childName] = normalizeTreeNode(rawChildVal, depth + 1);
+              } else if (Array.isArray(rawChildVal)) {
+                const leafEntries = [];
+                for (const entry of rawChildVal) {
+                  const cleanEntry = validateEntry(entry);
+                  if (cleanEntry) leafEntries.push(cleanEntry);
+                  else hadCorruptData = true;
+                }
+                cleanChildren[childName] = leafEntries;
+              } else {
+                cleanChildren[childName] = { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
+              }
+            }
+            const nodeObj = {
+              kind: depth === 0 ? 'topic_root' : 'topic_group',
+              children: cleanChildren
+            };
+            if (depth > 0 || node.hasTitle !== undefined) nodeObj.hasTitle = Boolean(node.hasTitle);
+            if (depth > 0 || node.hasAuthor !== undefined) nodeObj.hasAuthor = Boolean(node.hasAuthor);
+            if (depth > 0 || node.hasEra !== undefined) nodeObj.hasEra = Boolean(node.hasEra);
+            const nodeIcon = sanitizeIconValue(node.icon);
+            if (nodeIcon) nodeObj.icon = nodeIcon;
+            return nodeObj;
+          };
+          finalItems[catName] = normalizeTreeNode(rawList, 0);
           continue;
         }
 
@@ -5525,8 +5543,7 @@
     }
     let activeView = "main";
     let currentCategory = "";
-    let currentSubGroup = "";
-    let currentSubTopic = "";
+    let currentPath = [];
     let favSelectedCategory = "all";
     let activeDeleteCategory = null;
     let activeDeleteSubNode = null;
@@ -5619,6 +5636,11 @@
         const regionVal = toSafeString(row.region).trim();
         const sourceVal = toSafeString(row.source).trim();
         const rowId = row.id !== undefined && row.id !== null ? row.id : null;
+
+        const rootSegment = catVal.includes(' - ') ? catVal.split(' - ')[0].trim() : catVal;
+        if (rootSegment !== catVal && isTopicTreeNode(mergedItems[rootSegment])) {
+          return;
+        }
 
         if (!Object.prototype.hasOwnProperty.call(mergedItems, catVal)) {
           mergedItems[catVal] = [];
@@ -6004,26 +6026,31 @@
       }
 
       if (mode === 'rename' && renameTargetContext && currentCategory) {
-        const rootVal = archiveItems[currentCategory];
-        if (!isTopicTreeNode(rootVal)) return false;
-        const { level, oldName } = renameTargetContext;
-        if (level === 'group') {
-          const grpNode = rootVal.children[oldName];
-          if (grpNode && isTopicTreeNode(grpNode)) {
-            grpNode.icon = chosenIcon;
-            saveData();
-            renderCategorySubView();
-            return true;
-          }
-        } else if (level === 'topic') {
-          const cfgKey = `${currentCategory}::${currentSubGroup}::${oldName}`;
-          const prevCfg = categoryConfig[cfgKey] || {
+        const parentNode = getNodeAtPath(currentCategory, currentPath);
+        if (!isTopicTreeNode(parentNode)) return false;
+        const { nodeKind, oldName } = renameTargetContext;
+        const childKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
+        const targetNode = parentNode.children[oldName];
+        if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
+          targetNode.icon = chosenIcon;
+          const prevCfg = categoryConfig[childKey] || {
+            hasTitle: Boolean(targetNode.hasTitle),
+            hasAuthor: Boolean(targetNode.hasAuthor),
+            hasEra: Boolean(targetNode.hasEra),
+            kind: 'topic_group'
+          };
+          categoryConfig[childKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_group' };
+          saveData();
+          renderCategorySubView();
+          return true;
+        } else if (nodeKind === 'leaf' && Array.isArray(targetNode)) {
+          const prevCfg = categoryConfig[childKey] || {
             hasTitle: true,
             hasAuthor: true,
             hasEra: false,
             kind: 'topic_leaf'
           };
-          categoryConfig[cfgKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_leaf' };
+          categoryConfig[childKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_leaf' };
           saveData();
           renderCategorySubView();
           return true;
@@ -6912,43 +6939,145 @@
     document.getElementById('createSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('create'));
     document.getElementById('renameSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('rename'));
 
-    function getTopicLeafFieldsConfig() {
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return getCatConfig(currentCategory);
-      const grpNode = currentSubGroup ? rootVal.children[currentSubGroup] : null;
-      const grpHasTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
-      const grpHasAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
-      const grpHasEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
+    function getNodePathKey(catName = currentCategory, pathArr = currentPath) {
+      return [catName, ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean).join('::');
+    }
 
-      if (currentSubTopic && categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`]) {
-        const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`];
-        return {
-          hasTitle: typeof topicCfg.hasTitle === 'boolean' ? topicCfg.hasTitle : grpHasTitle,
-          hasAuthor: typeof topicCfg.hasAuthor === 'boolean' ? topicCfg.hasAuthor : grpHasAuthor,
-          hasEra: typeof topicCfg.hasEra === 'boolean' ? topicCfg.hasEra : grpHasEra
-        };
+    function getNodeAtPath(catName = currentCategory, pathArr = currentPath) {
+      let node = archiveItems[catName];
+      if (!node) return null;
+      const parts = Array.isArray(pathArr) ? pathArr : [];
+      for (const seg of parts) {
+        if (!isTopicTreeNode(node) || !Object.prototype.hasOwnProperty.call(node.children, seg)) {
+          return null;
+        }
+        node = node.children[seg];
       }
-      return { hasTitle: grpHasTitle, hasAuthor: grpHasAuthor, hasEra: grpHasEra };
+      return node;
+    }
+
+    function getDbCategoryString(catName = currentCategory, pathArr = currentPath) {
+      return [catName, ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean).join(' - ');
+    }
+
+    function getNodeFieldsConfig(catName = currentCategory, pathArr = currentPath) {
+      const rootVal = archiveItems[catName];
+      if (!isTopicTreeNode(rootVal)) return getCatConfig(catName);
+
+      let hasTitle = true;
+      let hasAuthor = true;
+      let hasEra = false;
+
+      let cursor = rootVal;
+      let accPath = [];
+      for (const seg of (Array.isArray(pathArr) ? pathArr : [])) {
+        accPath = [...accPath, seg];
+        const pathKey = getNodePathKey(catName, accPath);
+        const childNode = isTopicTreeNode(cursor) ? cursor.children[seg] : null;
+        if (childNode && isTopicTreeNode(childNode)) {
+          if (typeof childNode.hasTitle === 'boolean') hasTitle = childNode.hasTitle;
+          if (typeof childNode.hasAuthor === 'boolean') hasAuthor = childNode.hasAuthor;
+          if (typeof childNode.hasEra === 'boolean') hasEra = childNode.hasEra;
+        }
+        const cfg = categoryConfig[pathKey];
+        if (cfg) {
+          if (typeof cfg.hasTitle === 'boolean') hasTitle = cfg.hasTitle;
+          if (typeof cfg.hasAuthor === 'boolean') hasAuthor = cfg.hasAuthor;
+          if (typeof cfg.hasEra === 'boolean') hasEra = cfg.hasEra;
+        }
+        cursor = childNode;
+      }
+
+      return { hasTitle, hasAuthor, hasEra };
+    }
+
+    function getTopicLeafFieldsConfig() {
+      return getNodeFieldsConfig(currentCategory, currentPath);
     }
 
     function getActiveItemsList() {
-      const rootVal = archiveItems[currentCategory];
-      if (!rootVal) return null;
-      if (isTopicTreeNode(rootVal)) {
-        if (!currentSubGroup || !currentSubTopic) return null;
-        const grpNode = rootVal.children[currentSubGroup];
-        if (!grpNode || !isTopicTreeNode(grpNode)) return null;
-        const leafArr = grpNode.children[currentSubTopic];
-        return Array.isArray(leafArr) ? leafArr : null;
-      }
-      return Array.isArray(rootVal) ? rootVal : null;
+      const node = getNodeAtPath(currentCategory, currentPath);
+      return Array.isArray(node) ? node : null;
     }
 
-    function getDisplayCategoryLabel(catName = currentCategory, subGroup = currentSubGroup, subTopic = currentSubTopic) {
-      const parts = [getCategoryDisplayName(catName)];
-      if (subGroup) parts.push(subGroup);
-      if (subTopic) parts.push(subTopic);
+    function getDisplayCategoryLabel(catName = currentCategory, pathArr = currentPath) {
+      const parts = [getCategoryDisplayName(catName), ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean);
       return parts.join(" › ");
+    }
+
+    function collectSupabaseDbIds(node, out = []) {
+      if (Array.isArray(node)) {
+        node.forEach(entry => {
+          if (entry && entry.dbId !== null && entry.dbId !== undefined) out.push(entry.dbId);
+        });
+      } else if (isTopicTreeNode(node)) {
+        Object.values(node.children).forEach(child => collectSupabaseDbIds(child, out));
+      }
+      return out;
+    }
+
+    function countTreeItems(node) {
+      if (Array.isArray(node)) return node.length;
+      if (isTopicTreeNode(node)) {
+        let total = 0;
+        for (const child of Object.values(node.children)) {
+          total += countTreeItems(child);
+        }
+        return total;
+      }
+      return 0;
+    }
+
+    function deleteDescendantConfigs(prefixKey) {
+      const prefix = `${prefixKey}::`;
+      for (const k of Object.keys(categoryConfig)) {
+        if (k === prefixKey || k.startsWith(prefix)) {
+          delete categoryConfig[k];
+        }
+      }
+    }
+
+    function renameConfigPrefix(oldPrefix, newPrefix) {
+      if (oldPrefix === newPrefix) return;
+      const prefix = `${oldPrefix}::`;
+      const keysToMove = Object.keys(categoryConfig).filter(k => k === oldPrefix || k.startsWith(prefix));
+      keysToMove.forEach(k => {
+        const suffix = k.slice(oldPrefix.length);
+        const nextKey = `${newPrefix}${suffix}`;
+        categoryConfig[nextKey] = categoryConfig[k];
+        delete categoryConfig[k];
+      });
+    }
+
+    function nodeMatchesQuery(nodeName, nodeVal, normQuery, compactQuery) {
+      if (!normQuery && !compactQuery) return true;
+      if (normalizeSearchQuery(nodeName).includes(normQuery) || compactSearchString(nodeName).includes(compactQuery)) {
+        return true;
+      }
+      if (isTopicTreeNode(nodeVal)) {
+        for (const [childName, childVal] of Object.entries(nodeVal.children)) {
+          if (nodeMatchesQuery(childName, childVal, normQuery, compactQuery)) return true;
+        }
+      }
+      return false;
+    }
+
+    function syncSubNodeTypeUI() {
+      const isLeaf = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
+      const btn = document.getElementById('subNodeCreateBtn');
+      const nameInp = document.getElementById('newSubNodeName');
+      const nameLabel = document.getElementById('subNodeNameLabel');
+      const optBox = document.getElementById('subNodeFieldOptionsBox');
+      if (optBox) optBox.style.display = 'block';
+      if (isLeaf) {
+        if (btn) btn.textContent = 'শেষ স্তরের বাটন তৈরি করুন';
+        if (nameLabel) nameLabel.textContent = 'শেষ স্তরের বাটনের নাম';
+        if (nameInp) nameInp.placeholder = 'যেমন: গজল, মারফতি গান, সংক্ষিপ্ত আলোচনা...';
+      } else {
+        if (btn) btn.textContent = 'শাখা / ফোল্ডার তৈরি করুন';
+        if (nameLabel) nameLabel.textContent = 'নতুন শাখার নাম';
+        if (nameInp) nameInp.placeholder = 'যেমন: মুসলিম, হিন্দু, গান, ভক্তিমূলক...';
+      }
     }
 
     function openTopicTreeModal() {
@@ -6980,26 +7109,24 @@
       saveData();
       closeTopicTreeModal();
       renderCategories();
-      showToast(`"${name}" বিষয়ভিত্তিক বাটন তৈরি হয়েছে! এর ভেতরে ধর্ম ও বিষয় যোগ করতে পারবেন।`);
+      showToast(`"${name}" বিষয়ভিত্তিক বাটন তৈরি হয়েছে! এর ভেতরে প্রয়োজনমতো যেকোনো স্তরের শাখা বা শেষ স্তর যোগ করতে পারবেন।`);
     }
 
-    function openRenameSubNodeModal(level, oldName) {
+    function openRenameSubNodeModal(nodeKind, oldName) {
       if (!isMember) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, oldName)) return;
 
-      renameTargetContext = { level, oldName };
+      renameTargetContext = { nodeKind, oldName };
       document.getElementById('renameSubNodeTitle').textContent = `✏️ "${oldName}" — নাম ও আইকন/ছবি পরিবর্তন`;
       const input = document.getElementById('renameSubNodeInput');
       input.value = oldName;
 
-      if (level === 'group') {
-        const grpNode = rootVal.children[oldName];
-        renameSubNodeSelectedIcon = getCategoryIcon(oldName, grpNode && grpNode.icon);
-      } else {
-        const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${oldName}`];
-        renameSubNodeSelectedIcon = getCategoryIcon(oldName, topicCfg && topicCfg.icon);
-      }
+      const childNode = parentNode.children[oldName];
+      const childCfgKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
+      const childCfg = categoryConfig[childCfgKey];
+      const existingIcon = (childCfg && childCfg.icon) || (isTopicTreeNode(childNode) && childNode.icon) || '';
+      renameSubNodeSelectedIcon = getCategoryIcon(oldName, existingIcon);
 
       updateRenameSubNodeEmojiUI();
       document.getElementById('renameSubNodeModal').style.display = 'flex';
@@ -7014,8 +7141,8 @@
 
     function saveRenamedSubNode() {
       if (!isMember || !renameTargetContext) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode)) return;
 
       const newName = document.getElementById('renameSubNodeInput').value.trim();
       const customEmo = document.getElementById('renameSubNodeCustomEmoji').value.trim();
@@ -7027,54 +7154,54 @@
       else chosenIcon = sanitizeIconValue(renameSubNodeSelectedIcon);
       chosenIcon = chosenIcon || getAutoCategoryIcon(newName || "বিষয়");
 
-      const { level, oldName } = renameTargetContext;
+      const { nodeKind, oldName } = renameTargetContext;
 
       if (!newName) {
         showToast("নাম ফাঁকা রাখা যাবে না!", true);
         return;
       }
 
-      if (level === 'group') {
-        if (newName !== oldName && Object.prototype.hasOwnProperty.call(rootVal.children, newName)) {
-          showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
-          return;
-        }
-        const grpNode = rootVal.children[oldName];
-        if (grpNode && isTopicTreeNode(grpNode)) grpNode.icon = chosenIcon;
-        const rebuilt = {};
-        for (const [k, v] of Object.entries(rootVal.children)) {
-          if (k === oldName) rebuilt[newName] = grpNode;
-          else rebuilt[k] = v;
-        }
-        rootVal.children = rebuilt;
-        if (currentSubGroup === oldName) currentSubGroup = newName;
-      } else if (level === 'topic') {
-        const grpNode = rootVal.children[currentSubGroup];
-        if (!grpNode || !isTopicTreeNode(grpNode)) return;
-        if (newName !== oldName && Object.prototype.hasOwnProperty.call(grpNode.children, newName)) {
-          showToast("এই নামে ইতিমধ্যে একটি বিষয় আছে!", true);
-          return;
-        }
-        const leafList = grpNode.children[oldName];
-        const rebuiltTopics = {};
-        for (const [k, v] of Object.entries(grpNode.children)) {
-          if (k === oldName) rebuiltTopics[newName] = leafList;
-          else rebuiltTopics[k] = v;
-        }
-        grpNode.children = rebuiltTopics;
-
-        const oldCfgKey = `${currentCategory}::${currentSubGroup}::${oldName}`;
-        const newCfgKey = `${currentCategory}::${currentSubGroup}::${newName}`;
-        const existingCfg = categoryConfig[oldCfgKey] || {
-          hasTitle: typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true,
-          hasAuthor: typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true,
-          hasEra: typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false,
-          kind: "topic_leaf"
-        };
-        if (oldCfgKey !== newCfgKey) delete categoryConfig[oldCfgKey];
-        categoryConfig[newCfgKey] = { ...existingCfg, icon: chosenIcon, kind: "topic_leaf" };
-        if (currentSubTopic === oldName) currentSubTopic = newName;
+      if (newName !== oldName && Object.prototype.hasOwnProperty.call(parentNode.children, newName)) {
+        showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
+        return;
       }
+
+      const targetNode = parentNode.children[oldName];
+      if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
+        targetNode.icon = chosenIcon;
+      }
+
+      const rebuilt = {};
+      for (const [k, v] of Object.entries(parentNode.children)) {
+        if (k === oldName) rebuilt[newName] = targetNode;
+        else rebuilt[k] = v;
+      }
+      parentNode.children = rebuilt;
+
+      const oldCfgKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
+      const newCfgKey = getNodePathKey(currentCategory, [...currentPath, newName]);
+      if (oldCfgKey !== newCfgKey) {
+        renameConfigPrefix(oldCfgKey, newCfgKey);
+      }
+
+      const prevCfg = categoryConfig[newCfgKey] || (nodeKind === 'folder'
+        ? {
+            hasTitle: Boolean(targetNode && targetNode.hasTitle),
+            hasAuthor: Boolean(targetNode && targetNode.hasAuthor),
+            hasEra: Boolean(targetNode && targetNode.hasEra),
+            kind: "topic_group"
+          }
+        : {
+            hasTitle: true,
+            hasAuthor: true,
+            hasEra: false,
+            kind: "topic_leaf"
+          });
+      categoryConfig[newCfgKey] = {
+        ...prevCfg,
+        icon: chosenIcon,
+        kind: nodeKind === 'folder' ? "topic_group" : "topic_leaf"
+      };
 
       saveData();
       closeRenameSubNodeModal();
@@ -7083,37 +7210,18 @@
       showToast(`"${newName}" সেভ হয়েছে।`);
     }
 
-    function openSubNodeFieldConfigModal(level, name) {
+    function openSubNodeFieldConfigModal(nodeKind, name) {
       if (!isMember) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, name)) return;
 
-      subNodeFieldConfigContext = { level, name };
-      let hasTitle = true;
-      let hasAuthor = true;
-      let hasEra = false;
-
-      if (level === 'group') {
-        const grpNode = rootVal.children[name];
-        hasTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
-        hasAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
-        hasEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
-      } else if (level === 'topic') {
-        const grpNode = rootVal.children[currentSubGroup];
-        const cfgKey = `${currentCategory}::${currentSubGroup}::${name}`;
-        const existingCfg = categoryConfig[cfgKey];
-        const fallbackTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
-        const fallbackAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
-        const fallbackEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
-        hasTitle = existingCfg && typeof existingCfg.hasTitle === 'boolean' ? existingCfg.hasTitle : fallbackTitle;
-        hasAuthor = existingCfg && typeof existingCfg.hasAuthor === 'boolean' ? existingCfg.hasAuthor : fallbackAuthor;
-        hasEra = existingCfg && typeof existingCfg.hasEra === 'boolean' ? existingCfg.hasEra : fallbackEra;
-      }
+      subNodeFieldConfigContext = { nodeKind, name };
+      const inherited = getNodeFieldsConfig(currentCategory, [...currentPath, name]);
 
       document.getElementById('subNodeFieldConfigTitle').textContent = `⚙️ "${name}" — ঘর সেটিংস`;
-      document.getElementById('editSubNodeHasTitle').checked = hasTitle;
-      document.getElementById('editSubNodeHasAuthor').checked = hasAuthor;
-      document.getElementById('editSubNodeHasEra').checked = hasEra;
+      document.getElementById('editSubNodeHasTitle').checked = Boolean(inherited.hasTitle);
+      document.getElementById('editSubNodeHasAuthor').checked = Boolean(inherited.hasAuthor);
+      document.getElementById('editSubNodeHasEra').checked = Boolean(inherited.hasEra);
       document.getElementById('subNodeFieldConfigModal').style.display = 'flex';
       document.getElementById('editSubNodeHasTitle').focus();
     }
@@ -7125,28 +7233,26 @@
 
     function saveSubNodeFieldConfig() {
       if (!isMember || !subNodeFieldConfigContext) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode)) return;
 
       const hasTitle = document.getElementById('editSubNodeHasTitle').checked;
       const hasAuthor = document.getElementById('editSubNodeHasAuthor').checked;
       const hasEra = document.getElementById('editSubNodeHasEra').checked;
-      const { level, name } = subNodeFieldConfigContext;
+      const { nodeKind, name } = subNodeFieldConfigContext;
 
-      if (level === 'group') {
-        const grpNode = rootVal.children[name];
-        if (grpNode && isTopicTreeNode(grpNode)) {
-          grpNode.hasTitle = hasTitle;
-          grpNode.hasAuthor = hasAuthor;
-          grpNode.hasEra = hasEra;
-        }
-      } else if (level === 'topic') {
-        const cfgKey = `${currentCategory}::${currentSubGroup}::${name}`;
-        const prevIcon = categoryConfig[cfgKey] && categoryConfig[cfgKey].icon;
-        const nextCfg = { hasTitle, hasAuthor, hasEra, kind: "topic_leaf" };
-        if (prevIcon) nextCfg.icon = prevIcon;
-        categoryConfig[cfgKey] = nextCfg;
+      const targetNode = parentNode.children[name];
+      const cfgKey = getNodePathKey(currentCategory, [...currentPath, name]);
+      const prevCfg = categoryConfig[cfgKey] || {};
+
+      if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
+        targetNode.hasTitle = hasTitle;
+        targetNode.hasAuthor = hasAuthor;
+        targetNode.hasEra = hasEra;
       }
+
+      const nextCfg = { ...prevCfg, hasTitle, hasAuthor, hasEra, kind: nodeKind === 'folder' ? "topic_group" : "topic_leaf" };
+      categoryConfig[cfgKey] = nextCfg;
 
       saveData();
       closeSubNodeFieldConfigModal();
@@ -7156,13 +7262,20 @@
 
     function addSubNode() {
       if (!isMember) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode)) return;
 
       const input = document.getElementById('newSubNodeName');
       const name = input.value.trim();
+      const isLeaf = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
+
       if (!name) {
-        showToast(!currentSubGroup ? "অনুগ্রহ করে ধর্মের নাম লিখুন!" : "অনুগ্রহ করে বিষয়ের নাম লিখুন!", true);
+        showToast(isLeaf ? "অনুগ্রহ করে শেষ স্তরের বাটনের নাম লিখুন!" : "অনুগ্রহ করে নতুন শাখার নাম লিখুন!", true);
+        return;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(parentNode.children, name)) {
+        showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
         return;
       }
 
@@ -7174,119 +7287,140 @@
       else chosenIcon = sanitizeIconValue(createSubNodeSelectedIcon);
       chosenIcon = chosenIcon || getAutoCategoryIcon(name);
 
-      if (!currentSubGroup) {
-        if (Object.prototype.hasOwnProperty.call(rootVal.children, name)) {
-          showToast("এই নামে ইতিমধ্যে একটি ধর্মের বাটন আছে!", true);
-          return;
-        }
-        const grpTitle = document.getElementById('subNodeHasTitle').checked;
-        const grpAuthor = document.getElementById('subNodeHasAuthor').checked;
-        const grpEra = document.getElementById('subNodeHasEra').checked;
-        rootVal.children[name] = {
-          kind: "topic_group",
+      const hasTitle = document.getElementById('subNodeHasTitle').checked;
+      const hasAuthor = document.getElementById('subNodeHasAuthor').checked;
+      const hasEra = document.getElementById('subNodeHasEra').checked;
+      const childCfgKey = getNodePathKey(currentCategory, [...currentPath, name]);
+
+      if (isLeaf) {
+        parentNode.children[name] = [];
+        categoryConfig[childCfgKey] = {
           icon: chosenIcon,
-          hasTitle: grpTitle,
-          hasAuthor: grpAuthor,
-          hasEra: grpEra,
-          children: {}
-        };
-        input.value = '';
-        const urlInp = document.getElementById('createSubNodeUrlInput');
-        if (urlInp) urlInp.value = '';
-        createSubNodeIsManualIcon = false;
-        createSubNodeSelectedIcon = "🎵";
-        updateCreateSubNodeEmojiUI();
-        saveData();
-        renderCategorySubView();
-        showToast(`"${name}" বাটন যুক্ত হয়েছে।`);
-      } else if (!currentSubTopic) {
-        const grpNode = rootVal.children[currentSubGroup];
-        if (!grpNode || !isTopicTreeNode(grpNode)) return;
-        if (Object.prototype.hasOwnProperty.call(grpNode.children, name)) {
-          showToast("এই নামে ইতিমধ্যে একটি বিষয় আছে!", true);
-          return;
-        }
-        const topicTitle = document.getElementById('subNodeHasTitle').checked;
-        const topicAuthor = document.getElementById('subNodeHasAuthor').checked;
-        const topicEra = document.getElementById('subNodeHasEra').checked;
-        grpNode.children[name] = [];
-        categoryConfig[`${currentCategory}::${currentSubGroup}::${name}`] = {
-          icon: chosenIcon,
-          hasTitle: topicTitle,
-          hasAuthor: topicAuthor,
-          hasEra: topicEra,
+          hasTitle,
+          hasAuthor,
+          hasEra,
           kind: "topic_leaf"
         };
-        input.value = '';
-        const urlInp = document.getElementById('createSubNodeUrlInput');
-        if (urlInp) urlInp.value = '';
-        createSubNodeIsManualIcon = false;
-        createSubNodeSelectedIcon = "🎵";
-        updateCreateSubNodeEmojiUI();
-        saveData();
-        renderCategorySubView();
-        showToast(`"${name}" বিষয় যুক্ত হয়েছে।`);
+      } else {
+        parentNode.children[name] = {
+          kind: "topic_group",
+          icon: chosenIcon,
+          hasTitle,
+          hasAuthor,
+          hasEra,
+          children: {}
+        };
+        categoryConfig[childCfgKey] = {
+          icon: chosenIcon,
+          hasTitle,
+          hasAuthor,
+          hasEra,
+          kind: "topic_group"
+        };
       }
+
+      input.value = '';
+      const urlInp = document.getElementById('createSubNodeUrlInput');
+      if (urlInp) urlInp.value = '';
+      createSubNodeIsManualIcon = false;
+      createSubNodeSelectedIcon = isLeaf ? "🎵" : "🌙";
+      updateCreateSubNodeEmojiUI();
+      saveData();
+      renderCategorySubView();
+      showToast(isLeaf ? `"${name}" শেষ স্তর (লেখা সংরক্ষণ পাতা) তৈরি হয়েছে।` : `"${name}" শাখা তৈরি হয়েছে।`);
+    }
+
+    function convertCurrentFolderToLeaf() {
+      if (!isMember || currentPath.length === 0) return;
+      const currentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(currentNode)) return;
+      if (Object.keys(currentNode.children).length > 0) {
+        showToast("শুধুমাত্র খালি শাখাকে শেষ স্তরে রূপান্তর করা যাবে।", true);
+        return;
+      }
+      const parentPath = currentPath.slice(0, -1);
+      const nodeName = currentPath[currentPath.length - 1];
+      const parentNode = getNodeAtPath(currentCategory, parentPath);
+      if (!isTopicTreeNode(parentNode)) return;
+
+      parentNode.children[nodeName] = [];
+      const cfgKey = getNodePathKey(currentCategory, currentPath);
+      const prevCfg = categoryConfig[cfgKey] || {};
+      categoryConfig[cfgKey] = {
+        ...prevCfg,
+        icon: prevCfg.icon || currentNode.icon || getAutoCategoryIcon(nodeName),
+        hasTitle: typeof prevCfg.hasTitle === 'boolean' ? prevCfg.hasTitle : Boolean(currentNode.hasTitle),
+        hasAuthor: typeof prevCfg.hasAuthor === 'boolean' ? prevCfg.hasAuthor : Boolean(currentNode.hasAuthor),
+        hasEra: typeof prevCfg.hasEra === 'boolean' ? prevCfg.hasEra : Boolean(currentNode.hasEra),
+        kind: "topic_leaf"
+      };
+      saveData();
+      renderCategorySubView();
+      showToast(`"${nodeName}" এখন শেষ স্তর — এখানে লেখা সংরক্ষণ ও পড়তে পারবেন।`);
+    }
+
+    function convertCurrentLeafToFolder() {
+      if (!isMember || currentPath.length === 0) return;
+      const currentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!Array.isArray(currentNode)) return;
+      if (currentNode.length > 0) {
+        showToast("লেখা থাকা অবস্থায় শাখায় রূপান্তর করা যাবে না।", true);
+        return;
+      }
+      const parentPath = currentPath.slice(0, -1);
+      const nodeName = currentPath[currentPath.length - 1];
+      const parentNode = getNodeAtPath(currentCategory, parentPath);
+      if (!isTopicTreeNode(parentNode)) return;
+
+      const cfgKey = getNodePathKey(currentCategory, currentPath);
+      const prevCfg = categoryConfig[cfgKey] || {};
+      parentNode.children[nodeName] = {
+        kind: "topic_group",
+        icon: prevCfg.icon || getAutoCategoryIcon(nodeName),
+        hasTitle: typeof prevCfg.hasTitle === 'boolean' ? prevCfg.hasTitle : true,
+        hasAuthor: typeof prevCfg.hasAuthor === 'boolean' ? prevCfg.hasAuthor : true,
+        hasEra: typeof prevCfg.hasEra === 'boolean' ? prevCfg.hasEra : false,
+        children: {}
+      };
+      categoryConfig[cfgKey] = { ...prevCfg, kind: "topic_group" };
+      saveData();
+      renderCategorySubView();
+      showToast(`"${nodeName}" এখন শাখা — এর ভেতরে আরও স্তর যোগ করতে পারবেন।`);
     }
 
     function deleteSubNode(subName) {
       if (!isMember) return;
-      const rootVal = archiveItems[currentCategory];
-      if (!isTopicTreeNode(rootVal)) return;
+      const parentNode = getNodeAtPath(currentCategory, currentPath);
+      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, subName)) return;
 
-      if (!currentSubGroup) {
-        const grpNode = rootVal.children[subName];
-        if (!grpNode) return;
-        const topicCount = isTopicTreeNode(grpNode) ? Object.keys(grpNode.children).length : 0;
-        openConfirmModal(
-          "🗑️ বাটন মুছে ফেলুন",
-          `"${subName}" বাটন এবং এর ভেতরের ${toBanglaNumber(topicCount)}টি বিষয় ও সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
-          async () => {
-            if (isTopicTreeNode(grpNode)) {
-              for (const [tName, tList] of Object.entries(grpNode.children)) {
-                if (Array.isArray(tList)) {
-                  for (const entry of tList) {
-                    if (entry && entry.dbId !== null && entry.dbId !== undefined) {
-                      await deleteProverbFromSupabase(entry.dbId);
-                    }
-                  }
-                }
-                delete categoryConfig[`${currentCategory}::${subName}::${tName}`];
-              }
-            }
-            delete rootVal.children[subName];
-            activeDeleteSubNode = null;
-            updateFavouriteBadges();
-            saveData();
-            renderCategorySubView();
-            showToast(`"${subName}" মুছে ফেলা হয়েছে।`, true);
-          },
-          "হ্যাঁ, মুছুন"
-        );
-      } else if (!currentSubTopic) {
-        const grpNode = rootVal.children[currentSubGroup];
-        if (!grpNode || !isTopicTreeNode(grpNode)) return;
-        const itemList = Array.isArray(grpNode.children[subName]) ? grpNode.children[subName] : [];
-        openConfirmModal(
-          "🗑️ বিষয় মুছে ফেলুন",
-          `"${subName}" বিষয় এবং এর ভেতরের ${toBanglaNumber(itemList.length)}টি লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
-          async () => {
-            for (const entry of itemList) {
-              if (entry && entry.dbId !== null && entry.dbId !== undefined) {
-                await deleteProverbFromSupabase(entry.dbId);
-              }
-            }
-            delete grpNode.children[subName];
-            delete categoryConfig[`${currentCategory}::${currentSubGroup}::${subName}`];
-            activeDeleteSubNode = null;
-            updateFavouriteBadges();
-            saveData();
-            renderCategorySubView();
-            showToast(`"${subName}" বিষয় মুছে ফেলা হয়েছে।`, true);
-          },
-          "হ্যাঁ, মুছুন"
-        );
-      }
+      const targetNode = parentNode.children[subName];
+      const isFolder = isTopicTreeNode(targetNode);
+      const totalItems = countTreeItems(targetNode);
+      const childCount = isFolder ? Object.keys(targetNode.children).length : 0;
+
+      const title = isFolder ? "🗑️ শাখা ও সব উপ-স্তর মুছে ফেলুন" : "🗑️ শেষ স্তরের বাটন মুছে ফেলুন";
+      const msg = isFolder
+        ? `"${subName}" শাখা এবং এর ভেতরের ${toBanglaNumber(childCount)}টি সরাসরি উপ-বাটন ও মোট ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`
+        : `"${subName}" বাটন এবং এর ভেতরের ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`;
+
+      openConfirmModal(
+        title,
+        msg,
+        async () => {
+          const dbIds = collectSupabaseDbIds(targetNode);
+          for (const id of dbIds) {
+            await deleteProverbFromSupabase(id);
+          }
+          delete parentNode.children[subName];
+          deleteDescendantConfigs(getNodePathKey(currentCategory, [...currentPath, subName]));
+          activeDeleteSubNode = null;
+          updateFavouriteBadges();
+          saveData();
+          renderCategorySubView();
+          showToast(`"${subName}" মুছে ফেলা হয়েছে।`, true);
+        },
+        "হ্যাঁ, মুছুন"
+      );
     }
 
     function toggleSubNodeSearchClearBtn() {
@@ -7338,26 +7472,24 @@
         }
       };
 
-      addStep(getCategoryDisplayName(currentCategory), !currentSubGroup, () => {
-        currentSubGroup = '';
-        currentSubTopic = '';
+      addStep(getCategoryDisplayName(currentCategory), currentPath.length === 0, () => {
+        currentPath = [];
         activeDeleteSubNode = null;
         document.getElementById('subNodeSearchInput').value = '';
         toggleSubNodeSearchClearBtn();
         renderCategorySubView();
       });
 
-      if (currentSubGroup) {
-        addStep(currentSubGroup, !currentSubTopic, () => {
-          currentSubTopic = '';
+      currentPath.forEach((seg, idx) => {
+        const isLast = idx === currentPath.length - 1;
+        addStep(seg, isLast, () => {
+          currentPath = currentPath.slice(0, idx + 1);
           activeDeleteSubNode = null;
           document.getElementById('subNodeSearchInput').value = '';
           toggleSubNodeSearchClearBtn();
           renderCategorySubView();
         });
-      }
-
-      if (currentSubTopic) addStep(currentSubTopic, true, null);
+      });
     }
 
     function renderCategorySubView() {
@@ -7366,6 +7498,8 @@
       const subOptionsBox = document.getElementById('subNodeFieldOptionsBox');
       const subSection = document.getElementById('subNodesSection');
       const leafSection = document.getElementById('leafContentSection');
+      const emptyFolderConvertBar = document.getElementById('emptyFolderLeafConvertBar');
+      const emptyLeafConvertBar = document.getElementById('emptyLeafFolderConvertBar');
       const titleEl = document.getElementById('currentCategoryTitle');
 
       if (!isTopicTreeNode(rootVal)) {
@@ -7373,6 +7507,8 @@
         subOptionsBox.style.display = 'none';
         subSection.style.display = 'none';
         leafSection.style.display = 'block';
+        if (emptyFolderConvertBar) emptyFolderConvertBar.style.display = 'none';
+        if (emptyLeafConvertBar) emptyLeafConvertBar.style.display = 'none';
         const rootCfg = getCatConfig(currentCategory);
         titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
         renderBreadcrumb();
@@ -7381,55 +7517,88 @@
         return;
       }
 
+      const activeNode = getNodeAtPath(currentCategory, currentPath);
+      if (!activeNode) {
+        currentPath = [];
+        renderCategorySubView();
+        return;
+      }
+
       renderBreadcrumb();
       const showCounts = shouldShowButtonCounts();
 
-      if (!currentSubGroup) {
+      // Update header title & icon
+      if (currentPath.length === 0) {
         const rootCfg = getCatConfig(currentCategory);
         titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
+      } else {
+        const activeName = currentPath[currentPath.length - 1];
+        const activeKey = getNodePathKey(currentCategory, currentPath);
+        const activeCfg = categoryConfig[activeKey];
+        const activeIcon = getCategoryIcon(activeName, (activeCfg && activeCfg.icon) || (isTopicTreeNode(activeNode) && activeNode.icon));
+        titleEl.innerHTML = `${buildInlineIconBadgeHTML(activeIcon, activeName)} <span>${escapeHTML(activeName)}</span>`;
+      }
+
+      // Case A: Active node is a FOLDER (branch) — can add unlimited child folders or leaf buttons
+      if (isTopicTreeNode(activeNode)) {
+        const parentDisplayName = currentPath.length === 0
+          ? getCategoryDisplayName(currentCategory)
+          : currentPath[currentPath.length - 1];
+
         subCreateBox.style.display = isMember ? 'block' : 'none';
         subOptionsBox.style.display = 'block';
-        document.getElementById('subNodeCreateHeading').textContent = `➕ নতুন ${currentCategory} বাটন তৈরি করুন`;
-        document.getElementById('subNodeNameLabel').textContent = `${currentCategory}ের নাম`;
-        document.getElementById('newSubNodeName').placeholder = `যেমন: মুসলিম, হিন্দু, বৌদ্ধ...`;
-        document.getElementById('subNodeCreateBtn').textContent = 'বাটন তৈরি করুন';
+        document.getElementById('subNodeCreateHeading').textContent = `➕ "${parentDisplayName}"-এর ভেতরে নতুন বাটন তৈরি করুন`;
+        syncSubNodeTypeUI();
+
         if (!createSubNodeIsManualIcon && !document.getElementById('newSubNodeName').value.trim()) {
-          createSubNodeSelectedIcon = "🌙";
+          const isLeafSel = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
+          createSubNodeSelectedIcon = isLeafSel ? "🎵" : "🌙";
         }
         updateCreateSubNodeEmojiUI();
 
         subSection.style.display = 'block';
         leafSection.style.display = 'none';
-        document.getElementById('subNodeSearchInput').placeholder = `${currentCategory}ের নাম খুঁজুন...`;
+        if (emptyLeafConvertBar) emptyLeafConvertBar.style.display = 'none';
+        document.getElementById('subNodeSearchInput').placeholder = `"${parentDisplayName}"-এর ভেতরের বাটন খুঁজুন...`;
+
+        const childrenObj = activeNode.children || {};
+        const allNames = Object.keys(childrenObj);
+        if (emptyFolderConvertBar) {
+          emptyFolderConvertBar.style.display = (isMember && currentPath.length > 0 && allNames.length === 0) ? 'block' : 'none';
+        }
 
         const rawQuery = document.getElementById('subNodeSearchInput').value;
         const normQuery = normalizeSearchQuery(rawQuery);
         const compactQuery = compactSearchString(rawQuery);
-        const allNames = Object.keys(rootVal.children);
         const names = (normQuery || compactQuery)
-          ? allNames.filter(n => normalizeSearchQuery(n).includes(normQuery) || compactSearchString(n).includes(compactQuery))
+          ? allNames.filter(n => nodeMatchesQuery(n, childrenObj[n], normQuery, compactQuery))
           : allNames;
 
         const grid = document.getElementById('subNodesGrid');
         grid.innerHTML = '';
 
         if (names.length === 0) {
-          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">এখনো কোনো ${escapeHTML(currentCategory)}ের বাটন যুক্ত করা হয়নি।</div>`;
+          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">"${escapeHTML(parentDisplayName)}"-এর ভেতরে এখনো কোনো বাটন যুক্ত করা হয়নি।</div>`;
           syncSmartScrollIndicator();
           return;
         }
 
-        names.forEach(groupName => {
-          const grpNode = rootVal.children[groupName];
-          const topicCount = isTopicTreeNode(grpNode) ? Object.keys(grpNode.children).length : 0;
-          const isShowingDelete = isMember && activeDeleteSubNode === groupName;
-          const iconToShow = getCategoryIcon(groupName, grpNode && grpNode.icon);
+        names.forEach(childName => {
+          const childNode = childrenObj[childName];
+          const isFolder = isTopicTreeNode(childNode);
+          const childCfgKey = getNodePathKey(currentCategory, [...currentPath, childName]);
+          const childCfg = categoryConfig[childCfgKey];
+          const iconToShow = getCategoryIcon(childName, (childCfg && childCfg.icon) || (isFolder && childNode.icon));
+          const isShowingDelete = isMember && activeDeleteSubNode === childName;
+
           const countBadgeHTML = showCounts
-            ? `<span class="category-count">বিষয়: ${escapeHTML(toBanglaNumber(topicCount))} টি</span>`
+            ? (isFolder
+                ? `<span class="category-count">শাখা: ${escapeHTML(toBanglaNumber(Object.keys(childNode.children).length))} টি</span>`
+                : `<span class="category-count">লেখা: ${escapeHTML(toBanglaNumber(childNode.length))} টি</span>`)
             : '';
 
           const btn = document.createElement('div');
-          btn.className = 'category-btn topic-tree-cat' + (isShowingDelete ? ' show-delete' : '');
+          btn.className = 'category-btn' + (isFolder ? ' topic-tree-cat' : '') + (isShowingDelete ? ' show-delete' : '');
           btn.setAttribute('role', 'button');
           btn.setAttribute('tabindex', '0');
 
@@ -7441,8 +7610,8 @@
             : '';
 
           btn.innerHTML = `
-            <div class="category-icon">${buildIconHTML(iconToShow, groupName)}</div>
-            <span class="category-name">${escapeHTML(groupName)}</span>
+            <div class="category-icon">${buildIconHTML(iconToShow, childName)}</div>
+            <span class="category-name">${escapeHTML(childName)}</span>
             ${countBadgeHTML}
             ${memberSubTools}
             <div class="category-delete-bar">
@@ -7456,7 +7625,7 @@
             cfgBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
             cfgBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              openSubNodeFieldConfigModal('group', groupName);
+              openSubNodeFieldConfigModal(isFolder ? 'folder' : 'leaf', childName);
             });
           }
 
@@ -7465,13 +7634,13 @@
             renameBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
             renameBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              openRenameSubNodeModal('group', groupName);
+              openRenameSubNodeModal(isFolder ? 'folder' : 'leaf', childName);
             });
           }
 
           btn.querySelector('.cat-confirm-delete-btn').addEventListener('click', (e) => {
             e.stopPropagation();
-            deleteSubNode(groupName);
+            deleteSubNode(childName);
           });
           btn.querySelector('.cat-cancel-delete-btn').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -7488,7 +7657,7 @@
             pressTimer = setTimeout(() => {
               longPressed = true;
               btn.classList.remove('holding');
-              activeDeleteSubNode = groupName;
+              activeDeleteSubNode = childName;
               renderCategorySubView();
             }, LONG_PRESS_DURATION);
           });
@@ -7503,9 +7672,8 @@
           btn.addEventListener('click', (e) => {
             if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
             if (longPressed) { longPressed = false; return; }
-            if (isMember && activeDeleteSubNode === groupName) return;
-            currentSubGroup = groupName;
-            currentSubTopic = '';
+            if (isMember && activeDeleteSubNode === childName) return;
+            currentPath = [...currentPath, childName];
             activeDeleteSubNode = null;
             document.getElementById('subNodeSearchInput').value = '';
             toggleSubNodeSearchClearBtn();
@@ -7518,152 +7686,22 @@
         return;
       }
 
-      if (!currentSubTopic) {
-        const grpNode = rootVal.children[currentSubGroup];
-        const grpIcon = getCategoryIcon(currentSubGroup, grpNode && grpNode.icon);
-        titleEl.innerHTML = `${buildInlineIconBadgeHTML(grpIcon, currentSubGroup)} <span>${escapeHTML(currentSubGroup)}</span>`;
-        subCreateBox.style.display = isMember ? 'block' : 'none';
-        subOptionsBox.style.display = 'block';
-        document.getElementById('subNodeCreateHeading').textContent = `➕ "${currentSubGroup}"-এর নতুন বিষয় তৈরি করুন`;
-        document.getElementById('subNodeNameLabel').textContent = 'বিষয়ের নাম';
-        document.getElementById('newSubNodeName').placeholder = 'যেমন: গজল, মারফতি গান...';
-        document.getElementById('subNodeCreateBtn').textContent = 'বিষয় তৈরি করুন';
-        if (!createSubNodeIsManualIcon && !document.getElementById('newSubNodeName').value.trim()) {
-          createSubNodeSelectedIcon = "🎵";
-        }
-        updateCreateSubNodeEmojiUI();
-
-        subSection.style.display = 'block';
-        leafSection.style.display = 'none';
-        document.getElementById('subNodeSearchInput').placeholder = 'বিষয়ের নাম খুঁজুন (যেমন: গজল, মারফতি গান)...';
-
-        const childrenObj = isTopicTreeNode(grpNode) ? grpNode.children : {};
-        const rawQuery = document.getElementById('subNodeSearchInput').value;
-        const normQuery = normalizeSearchQuery(rawQuery);
-        const compactQuery = compactSearchString(rawQuery);
-        const allTopics = Object.keys(childrenObj);
-        const topics = (normQuery || compactQuery)
-          ? allTopics.filter(t => normalizeSearchQuery(t).includes(normQuery) || compactSearchString(t).includes(compactQuery))
-          : allTopics;
-
-        const grid = document.getElementById('subNodesGrid');
-        grid.innerHTML = '';
-
-        if (topics.length === 0) {
-          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">"${escapeHTML(currentSubGroup)}"-এর ভেতরে এখনো কোনো বিষয় যুক্ত করা হয়নি।</div>`;
-          syncSmartScrollIndicator();
-          return;
-        }
-
-        topics.forEach(topicName => {
-          const itemArr = Array.isArray(childrenObj[topicName]) ? childrenObj[topicName] : [];
-          const isShowingDelete = isMember && activeDeleteSubNode === topicName;
-          const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${topicName}`];
-          const topicIcon = getCategoryIcon(topicName, topicCfg && topicCfg.icon);
-          const countBadgeHTML = showCounts
-            ? `<span class="category-count">লেখা: ${escapeHTML(toBanglaNumber(itemArr.length))} টি</span>`
-            : '';
-
-          const btn = document.createElement('div');
-          btn.className = 'category-btn' + (isShowingDelete ? ' show-delete' : '');
-          btn.setAttribute('role', 'button');
-          btn.setAttribute('tabindex', '0');
-
-          const memberSubTools = isMember
-            ? `<div class="cat-member-tools">
-                 <button type="button" class="cat-fields-btn">⚙️ ঘর</button>
-                 <button type="button" class="cat-rename-btn">✏️ নাম ও আইকন</button>
-               </div>`
-            : '';
-
-          btn.innerHTML = `
-            <div class="category-icon">${buildIconHTML(topicIcon, topicName)}</div>
-            <span class="category-name">${escapeHTML(topicName)}</span>
-            ${countBadgeHTML}
-            ${memberSubTools}
-            <div class="category-delete-bar">
-              <button type="button" class="cat-confirm-delete-btn">🗑️ Delete</button>
-              <button type="button" class="cat-cancel-delete-btn">বাতিল</button>
-            </div>
-          `;
-
-          const cfgBtn = btn.querySelector('.cat-fields-btn');
-          if (cfgBtn) {
-            cfgBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-            cfgBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              openSubNodeFieldConfigModal('topic', topicName);
-            });
-          }
-
-          const renameBtn = btn.querySelector('.cat-rename-btn');
-          if (renameBtn) {
-            renameBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-            renameBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              openRenameSubNodeModal('topic', topicName);
-            });
-          }
-
-          btn.querySelector('.cat-confirm-delete-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            deleteSubNode(topicName);
-          });
-          btn.querySelector('.cat-cancel-delete-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            activeDeleteSubNode = null;
-            renderCategorySubView();
-          });
-
-          let pressTimer = null;
-          let longPressed = false;
-          btn.addEventListener('pointerdown', (e) => {
-            if (!isMember || e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
-            longPressed = false;
-            btn.classList.add('holding');
-            pressTimer = setTimeout(() => {
-              longPressed = true;
-              btn.classList.remove('holding');
-              activeDeleteSubNode = topicName;
-              renderCategorySubView();
-            }, LONG_PRESS_DURATION);
-          });
-          const cancelPress = () => {
-            btn.classList.remove('holding');
-            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-          };
-          btn.addEventListener('pointerup', cancelPress);
-          btn.addEventListener('pointerleave', cancelPress);
-          btn.addEventListener('pointercancel', cancelPress);
-
-          btn.addEventListener('click', (e) => {
-            if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
-            if (longPressed) { longPressed = false; return; }
-            if (isMember && activeDeleteSubNode === topicName) return;
-            currentSubTopic = topicName;
-            activeDeleteSubNode = null;
-            renderCategorySubView();
-          });
-
-          grid.appendChild(btn);
-        });
-        syncSmartScrollIndicator();
-        return;
-      }
-
-      const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`];
-      const leafIcon = getCategoryIcon(currentSubTopic, topicCfg && topicCfg.icon);
-      titleEl.innerHTML = `${buildInlineIconBadgeHTML(leafIcon, currentSubTopic)} <span>${escapeHTML(currentSubTopic)}</span>`;
+      // Case B: Active node is a LEAF (writing/reading page at ANY depth)
+      const leafName = currentPath[currentPath.length - 1];
       subCreateBox.style.display = 'none';
       subOptionsBox.style.display = 'none';
       subSection.style.display = 'none';
       leafSection.style.display = 'block';
+      if (emptyFolderConvertBar) emptyFolderConvertBar.style.display = 'none';
+      if (emptyLeafConvertBar) {
+        emptyLeafConvertBar.style.display = (isMember && Array.isArray(activeNode) && activeNode.length === 0) ? 'block' : 'none';
+      }
 
       const leafFields = getTopicLeafFieldsConfig();
       document.getElementById('titleFieldBlock').style.display = leafFields.hasTitle ? 'block' : 'none';
       document.getElementById('authorFieldBlock').style.display = leafFields.hasAuthor ? 'block' : 'none';
       document.getElementById('eraFieldBlock').style.display = leafFields.hasEra ? 'block' : 'none';
-      document.getElementById('mainTextLabel').textContent = `📜 মূল ${currentSubTopic} বা লেখা`;
+      document.getElementById('mainTextLabel').textContent = `📜 মূল ${leafName} বা লেখা`;
       renderItems();
     }
 
@@ -8055,37 +8093,42 @@
         }
 
         if (isTopicTreeNode(rawVal)) {
-          const cleanChildren = {};
-          for (const [rawGrpName, rawGrpVal] of Object.entries(rawVal.children)) {
-            const grpName = toSafeString(rawGrpName).trim();
-            if (!grpName) {
-              return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের উপ-বিভাগ পাওয়া গেছে।" };
+          const sanitizeTreeNode = (node, depth = 0) => {
+            if (depth > 60) {
+              return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোর গভীরতা অনেক বেশি।" };
             }
-            if (!isTopicTreeNode(rawGrpVal)) {
-              return { valid: false, errorMessage: `"${grpName}" উপ-বিভাগের কাঠামো সঠিক নয়।` };
-            }
-            const cleanGrand = {};
-            for (const [rawTopicName, rawTopicList] of Object.entries(rawGrpVal.children)) {
-              const topicName = toSafeString(rawTopicName).trim();
-              if (!topicName) {
-                return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের বিষয় পাওয়া গেছে।" };
+            const cleanChildren = {};
+            for (const [rawChildName, rawChildVal] of Object.entries(node.children || {})) {
+              const childName = toSafeString(rawChildName).trim();
+              if (!childName) {
+                return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের বাটন পাওয়া গেছে।" };
               }
-              const listRes = sanitizeList(rawTopicList);
-              if (!listRes.valid) return listRes;
-              cleanGrand[topicName] = listRes.list;
+              if (isTopicTreeNode(rawChildVal)) {
+                const subRes = sanitizeTreeNode(rawChildVal, depth + 1);
+                if (!subRes.valid) return subRes;
+                cleanChildren[childName] = subRes.node;
+              } else if (Array.isArray(rawChildVal)) {
+                const listRes = sanitizeList(rawChildVal);
+                if (!listRes.valid) return listRes;
+                cleanChildren[childName] = listRes.list;
+              } else {
+                return { valid: false, errorMessage: `"${childName}" উপ-বিভাগের কাঠামো সঠিক নয়।` };
+              }
             }
-            const grpNode = {
-              kind: 'topic_group',
-              hasTitle: Boolean(rawGrpVal.hasTitle),
-              hasAuthor: Boolean(rawGrpVal.hasAuthor),
-              hasEra: Boolean(rawGrpVal.hasEra),
-              children: cleanGrand
+            const outNode = {
+              kind: depth === 0 ? 'topic_root' : 'topic_group',
+              children: cleanChildren
             };
-            const grpIcon = sanitizeIconValue(rawGrpVal.icon);
-            if (grpIcon) grpNode.icon = grpIcon;
-            cleanChildren[grpName] = grpNode;
-          }
-          sanitizedItems[catName] = { kind: 'topic_root', children: cleanChildren };
+            if (depth > 0 || node.hasTitle !== undefined) outNode.hasTitle = Boolean(node.hasTitle);
+            if (depth > 0 || node.hasAuthor !== undefined) outNode.hasAuthor = Boolean(node.hasAuthor);
+            if (depth > 0 || node.hasEra !== undefined) outNode.hasEra = Boolean(node.hasEra);
+            const nodeIcon = sanitizeIconValue(node.icon);
+            if (nodeIcon) outNode.icon = nodeIcon;
+            return { valid: true, node: outNode };
+          };
+          const treeRes = sanitizeTreeNode(rawVal, 0);
+          if (!treeRes.valid) return treeRes;
+          sanitizedItems[catName] = treeRes.node;
         } else {
           const listRes = sanitizeList(rawVal);
           if (!listRes.valid) return listRes;
@@ -8170,8 +8213,7 @@
       if (!savedOk) return;
 
       currentCategory = "";
-      currentSubGroup = "";
-      currentSubTopic = "";
+      currentPath = [];
       favSelectedCategory = "all";
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
@@ -8259,56 +8301,25 @@
     }
 
     function countCategoryItems(catName) {
-      const val = archiveItems[catName];
-      if (Array.isArray(val)) return val.length;
-      if (isTopicTreeNode(val)) {
-        let total = 0;
-        for (const grp of Object.values(val.children)) {
-          if (isTopicTreeNode(grp)) {
-            for (const leafArr of Object.values(grp.children)) {
-              if (Array.isArray(leafArr)) total += leafArr.length;
-            }
-          }
-        }
-        return total;
-      }
-      return 0;
+      return countTreeItems(archiveItems[catName]);
     }
 
     function collectAllFavouriteEntries() {
       const results = [];
-
-      const scanList = (list, catName, subGroup = "", subTopic = "") => {
-        if (!Array.isArray(list)) return;
+      traverseTreeLeaves(archiveItems, (list, catName, pathArr) => {
         list.forEach((item, idx) => {
           if (item && item.isFavourite) {
             results.push({
               item,
               category: catName,
-              subGroup,
-              subTopic,
-              displayCategory: getDisplayCategoryLabel(catName, subGroup, subTopic),
+              path: pathArr,
+              displayCategory: getDisplayCategoryLabel(catName, pathArr),
               filterGroup: catName,
               originalIndex: idx
             });
           }
         });
-      };
-
-      for (const [catName, val] of Object.entries(archiveItems)) {
-        if (isTopicTreeNode(val)) {
-          for (const [grpName, grpNode] of Object.entries(val.children)) {
-            if (isTopicTreeNode(grpNode)) {
-              for (const [topicName, leafArr] of Object.entries(grpNode.children)) {
-                scanList(leafArr, catName, grpName, topicName);
-              }
-            }
-          }
-        } else {
-          scanList(val, catName, "", "");
-        }
-      }
-
+      });
       return results;
     }
 
@@ -8597,30 +8608,12 @@
         "🗑️ বিভাগ মুছে ফেলুন",
         `"${catName}" বিভাগ এবং এর ভেতরের সব ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
         async () => {
-          const val = archiveItems[catName];
-          if (Array.isArray(val)) {
-            for (const entry of val) {
-              if (entry && entry.dbId !== null && entry.dbId !== undefined) {
-                await deleteProverbFromSupabase(entry.dbId);
-              }
-            }
-          } else if (isTopicTreeNode(val)) {
-            for (const grp of Object.values(val.children)) {
-              if (isTopicTreeNode(grp)) {
-                for (const leafArr of Object.values(grp.children)) {
-                  if (Array.isArray(leafArr)) {
-                    for (const entry of leafArr) {
-                      if (entry && entry.dbId !== null && entry.dbId !== undefined) {
-                        await deleteProverbFromSupabase(entry.dbId);
-                      }
-                    }
-                  }
-                }
-              }
-            }
+          const dbIds = collectSupabaseDbIds(archiveItems[catName]);
+          for (const id of dbIds) {
+            await deleteProverbFromSupabase(id);
           }
           delete archiveItems[catName];
-          delete categoryConfig[catName];
+          deleteDescendantConfigs(catName);
           activeDeleteCategory = null;
           updateFavouriteBadges();
           saveData();
@@ -8693,17 +8686,8 @@
 
             const val = archiveItems[cat];
             if (isTopicTreeNode(val)) {
-              for (const [grpName, grpNode] of Object.entries(val.children)) {
-                if (normalizeSearchQuery(grpName).includes(normQuery) || compactSearchString(grpName).includes(compactQuery)) {
-                  return true;
-                }
-                if (isTopicTreeNode(grpNode)) {
-                  for (const topicName of Object.keys(grpNode.children)) {
-                    if (normalizeSearchQuery(topicName).includes(normQuery) || compactSearchString(topicName).includes(compactQuery)) {
-                      return true;
-                    }
-                  }
-                }
+              if (nodeMatchesQuery(cat, val, normQuery, compactQuery)) {
+                return true;
               }
             }
             return false;
@@ -8831,8 +8815,7 @@
       activeView = "category";
       syncBodyViewClass();
       currentCategory = catName;
-      currentSubGroup = "";
-      currentSubTopic = "";
+      currentPath = [];
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('mainPage').style.display = 'none';
@@ -8854,8 +8837,7 @@
       activeView = "favourite";
       syncBodyViewClass();
       currentCategory = "";
-      currentSubGroup = "";
-      currentSubTopic = "";
+      currentPath = [];
       favSelectedCategory = "all";
       document.getElementById('mainPage').style.display = 'none';
       document.getElementById('categoryPage').style.display = 'none';
@@ -8919,8 +8901,7 @@
       activeView = "main";
       syncBodyViewClass();
       currentCategory = "";
-      currentSubGroup = "";
-      currentSubTopic = "";
+      currentPath = [];
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('categoryPage').style.display = 'none';
@@ -8946,21 +8927,12 @@
       if (isPageTransitionGuardActive()) return;
       armPageTransitionGuard(GHOST_TAP_GUARD_MS);
       const rootVal = archiveItems[currentCategory];
-      if (isTopicTreeNode(rootVal)) {
-        if (currentSubTopic) {
-          currentSubTopic = "";
-          activeDeleteSubNode = null;
-          renderCategorySubView();
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
-        if (currentSubGroup) {
-          currentSubGroup = "";
-          activeDeleteSubNode = null;
-          renderCategorySubView();
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
+      if (isTopicTreeNode(rootVal) && currentPath.length > 0) {
+        currentPath = currentPath.slice(0, -1);
+        activeDeleteSubNode = null;
+        renderCategorySubView();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
       }
       goHome();
     }
@@ -9007,7 +8979,7 @@
         }
 
         const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-          ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
+          ? getDbCategoryString(currentCategory, currentPath)
           : currentCategory;
 
         const sbRes = existingItem.dbId !== null && existingItem.dbId !== undefined
@@ -9048,7 +9020,7 @@
       }
 
       const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-        ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
+        ? getDbCategoryString(currentCategory, currentPath)
         : currentCategory;
 
       const sbInsertRes = await insertProverbToSupabase({
@@ -9100,27 +9072,11 @@
       if (!itemId) return;
       let targetItem = null;
 
-      const findInList = (list) => {
-        if (!Array.isArray(list)) return null;
-        return list.find(it => it && it.id === itemId) || null;
-      };
-
-      for (const val of Object.values(archiveItems)) {
-        if (isTopicTreeNode(val)) {
-          for (const grp of Object.values(val.children)) {
-            if (isTopicTreeNode(grp)) {
-              for (const leafArr of Object.values(grp.children)) {
-                const found = findInList(leafArr);
-                if (found) { targetItem = found; break; }
-              }
-            }
-            if (targetItem) break;
-          }
-        } else {
-          targetItem = findInList(val);
-        }
-        if (targetItem) break;
-      }
+      traverseTreeLeaves(archiveItems, (list) => {
+        if (targetItem) return;
+        const found = list.find(it => it && it.id === itemId);
+        if (found) targetItem = found;
+      });
 
       if (!targetItem) return;
 
@@ -9267,7 +9223,7 @@
           item.count = updatedFields.count;
 
           const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-            ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
+            ? `${getDbCategoryString(currentCategory, currentPath)}`
             : currentCategory;
 
           const sbUpdRes = await updateProverbInSupabase(item.dbId, {
@@ -9818,22 +9774,15 @@
     }
 
     function findItemByIdAnywhere(itemId) {
-      for (const [catName, val] of Object.entries(archiveItems)) {
-        if (isTopicTreeNode(val)) {
-          for (const [grpName, grpNode] of Object.entries(val.children)) {
-            if (isTopicTreeNode(grpNode)) {
-              for (const [tName, list] of Object.entries(grpNode.children)) {
-                const found = (list || []).find(i => i && i.id === itemId);
-                if (found) return { item: found, displayCategory: `${catName} › ${grpName} › ${tName}` };
-              }
-            }
-          }
-        } else if (Array.isArray(val)) {
-          const found = val.find(i => i && i.id === itemId);
-          if (found) return { item: found, displayCategory: catName };
+      let result = null;
+      traverseTreeLeaves(archiveItems, (list, catName, pathArr) => {
+        if (result) return;
+        const found = list.find(i => i && i.id === itemId);
+        if (found) {
+          result = { item: found, displayCategory: getDisplayCategoryLabel(catName, pathArr) };
         }
-      }
-      return null;
+      });
+      return result;
     }
 
     function renderERHistory() {
@@ -10402,7 +10351,7 @@
         return;
       }
 
-      const catLabel = getDisplayCategoryLabel(currentCategory, currentSubGroup, currentSubTopic);
+      const catLabel = getDisplayCategoryLabel(currentCategory, currentPath);
 
       filtered.forEach(({ item, originalIndex }) => {
         const serialNum = toBanglaNumber(originalIndex + 1);
