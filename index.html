@@ -6,7 +6,9 @@
   <title>বাংলা সাহিত্য সংরক্ষণাগার </title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -1154,8 +1156,7 @@
       transition: all 0.18s ease;
     }
 
-    .custom-check input[type="checkbox"],
-    .custom-check input[type="radio"] {
+    .custom-check input[type="checkbox"] {
       width: 16px;
       height: 16px;
       accent-color: var(--primary-light);
@@ -3744,6 +3745,1443 @@
       .cat-mode-btn { font-size: 0.78rem; padding: 8px 6px; }
     }
 
+
+    /* =====================================================================
+       📚 আমার PDF সংগ্রহ / Digital Book Creation System
+       (Three-Dot Menu Trigger & Selection Mode Only — Zero Permanent Floating Button)
+       ===================================================================== */
+    .pdf-select-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.pdf-selection-mode .pdf-select-check {
+      display: inline-flex;
+    }
+
+    body.pdf-selection-mode .item-card .item-content {
+      padding-right: 34px;
+    }
+
+    body.pdf-selection-mode .item-card.is-pdf-selected {
+      border-color: rgba(5, 150, 105, 0.55);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.12);
+    }
+
+    /* Contextual Floating Bar — visible ONLY during PDF Selection Mode */
+    .pdf-selection-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 980;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 8px 10px 8px 12px;
+      border-radius: 999px;
+      background: var(--header-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: pdfBarSlideUp 0.2s ease;
+    }
+
+    @keyframes pdfBarSlideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    body.pdf-selection-mode .pdf-selection-bar {
+      display: inline-flex;
+    }
+
+    body.reader-open .pdf-selection-bar,
+    body.pdf-modal-open .pdf-selection-bar,
+    body.pdf-printing .pdf-selection-bar {
+      display: none !important;
+    }
+
+    .pdf-sel-count-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease;
+    }
+
+    .pdf-sel-count-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .pdf-sel-make-btn {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.35);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .pdf-sel-make-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .pdf-sel-make-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .pdf-sel-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease;
+    }
+
+    .pdf-sel-close-btn:hover {
+      background: rgba(239, 68, 68, 0.85);
+    }
+
+    body.pdf-selection-mode .container {
+      padding-bottom: 108px;
+    }
+
+    .pdf-select-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .pdf-select-visual {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.8px solid var(--input-border);
+      background: var(--card-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .pdf-select-check:hover .pdf-select-visual {
+      border-color: var(--success);
+      transform: scale(1.06);
+    }
+
+    .pdf-select-checkbox:checked + .pdf-select-visual {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.34);
+    }
+
+    .pdf-select-checkbox:focus-visible + .pdf-select-visual {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+
+    /* Digital Book Studio Modal */
+    .modal-box.pdf-modal {
+      max-width: 880px;
+      width: 100%;
+      padding: 0;
+      border-top: none;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 94vh;
+    }
+
+    .pdf-modal-header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pdf-modal-header h3 {
+      color: #ffffff;
+      margin: 0;
+      font-size: 1.06rem;
+      font-family: var(--font-serif-bn);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-modal-count-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Studio Navigation Tabs */
+    .pdf-studio-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      background: var(--input-bg);
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .pdf-tab-btn {
+      border: 1.5px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .pdf-tab-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .pdf-tab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+    }
+
+    .pdf-modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pdf-tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pdf-tab-panel.active {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .pdf-collection-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 11px;
+      line-height: 1.5;
+    }
+
+    /* Drag & Drop Reorderable List */
+    .pdf-collection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pdf-collection-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--success);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .pdf-collection-item.is-dragging {
+      opacity: 0.55;
+      border-color: var(--primary-light);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .pdf-collection-item.drag-over {
+      border-top: 3px solid var(--accent);
+      background: rgba(217, 119, 6, 0.06);
+    }
+
+    .pdf-drag-handle {
+      width: 28px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+      background: var(--soft-pill);
+      border: 1px solid var(--border-color);
+      touch-action: none;
+    }
+
+    .pdf-drag-handle:active {
+      cursor: grabbing;
+      color: var(--primary);
+    }
+
+    .pdf-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pdf-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .pdf-item-title {
+      font-family: var(--font-serif-bn);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .pdf-item-author {
+      font-size: 0.79rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .pdf-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pdf-move-btn {
+      background: var(--soft-pill);
+      color: var(--text-strong);
+      border: 1px solid var(--input-border);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .pdf-move-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+    }
+
+    .pdf-move-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .pdf-item-remove-btn {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .pdf-item-remove-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Settings & Cover Form Layout */
+    .pdf-settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pdf-setting-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pdf-setting-card.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .pdf-setting-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pdf-field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pdf-field-label strong {
+      color: var(--primary);
+    }
+
+    .pdf-select,
+    .pdf-text-input {
+      width: 100%;
+      background: var(--card-bg);
+      color: var(--text-strong);
+      border: 1.5px solid var(--input-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .pdf-range {
+      width: 100%;
+      accent-color: var(--primary-light);
+      cursor: pointer;
+    }
+
+    .pdf-color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-color-input {
+      width: 38px;
+      height: 30px;
+      border: 1.5px solid var(--input-border);
+      border-radius: 8px;
+      padding: 1px;
+      background: var(--card-bg);
+      cursor: pointer;
+    }
+
+    .pdf-swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid var(--input-border);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pdf-swatch-btn:hover,
+    .pdf-swatch-btn.active {
+      transform: scale(1.1);
+      border-color: var(--accent);
+    }
+
+    .pdf-seg-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-seg-btn {
+      flex: 1;
+      min-width: 68px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--input-border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .pdf-seg-btn.active {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+    }
+
+    .pdf-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      padding: 4px 0;
+    }
+
+    .pdf-toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    /* Cover Templates Grid */
+    .pdf-cover-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .pdf-template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pdf-tpl-card {
+      border: 2px solid var(--input-border);
+      border-radius: 12px;
+      padding: 8px;
+      background: var(--card-bg);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pdf-tpl-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .pdf-tpl-swatch {
+      height: 46px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif-bn);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .pdf-tpl-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .pdf-cover-mini-preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .pdf-cover-mini-preview {
+      width: 196px;
+      aspect-ratio: 210 / 297;
+      border-radius: 6px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px 14px;
+      position: relative;
+    }
+
+    /* Saved Collections Tab */
+    .pdf-save-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .pdf-save-bar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .pdf-saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pdf-saved-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary-light);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-saved-card.is-active {
+      border-left-color: var(--success);
+      background: rgba(5, 150, 105, 0.04);
+    }
+
+    .pdf-saved-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pdf-saved-name {
+      font-family: var(--font-serif-bn);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .pdf-saved-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pdf-saved-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-mini-action-btn {
+      border: 1px solid var(--input-border);
+      background: var(--soft-pill);
+      color: var(--text-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .pdf-mini-action-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .pdf-mini-action-btn.primary {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+    }
+
+    .pdf-mini-action-btn.danger {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.3);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .pdf-mini-action-btn.danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Live Book Preview Tab */
+    .pdf-preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 8px 11px;
+    }
+
+    .pdf-preview-stats {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .pdf-preview-zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-preview-stage {
+      background: #475569;
+      border-radius: 14px;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 58vh;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .pdf-preview-page-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pdf-preview-page-slot {
+      overflow: hidden;
+      border-radius: 3px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      background: #ffffff;
+      position: relative;
+    }
+
+    .pdf-preview-page-slot > .book-page {
+      transform-origin: top left;
+    }
+
+    .pdf-preview-page-label {
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Footer Action Bar */
+    .pdf-modal-footer {
+      padding: 11px 14px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pdf-footer-left,
+    .pdf-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-generate-btn {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pdf-generate-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .pdf-generate-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .pdf-share-btn {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+      white-space: nowrap;
+    }
+
+    .pdf-share-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pdf-print-btn {
+      background: var(--soft-pill);
+      color: var(--text-strong);
+      border: 1.5px solid var(--input-border);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pdf-print-btn:hover:not(:disabled) {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .pdf-print-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pdf-clear-btn {
+      background: var(--soft-pill);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .pdf-clear-btn:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .pdf-clear-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Export Progress Overlay Banner */
+    .pdf-export-status {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pdf-export-status.show {
+      display: flex;
+    }
+
+    /* =====================================================================
+       SHARED PHYSICAL BOOK PAGE MODEL (100% IDENTICAL: Preview == PDF == Print)
+       ===================================================================== */
+    .book-page {
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--bp-bg, #ffffff);
+      color: var(--bp-color, #111827);
+      font-family: var(--bp-font, 'Noto Serif Bengali', 'Hind Siliguri', serif);
+      width: var(--bp-width, 210mm);
+      height: var(--bp-height, 297mm);
+      padding: var(--bp-margin, 18mm);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .book-page * {
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .book-page-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #64748b;
+      border-bottom: 0.6pt solid #cbd5e1;
+      padding-bottom: 3.5mm;
+      margin-bottom: 5mm;
+      min-height: 7mm;
+      line-height: 1.3;
+    }
+
+    .book-page-header .bp-hf-title {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 75%;
+    }
+
+    .book-page-content {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-page-footer {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-size: 8.5pt;
+      color: #64748b;
+      border-top: 0.6pt solid #cbd5e1;
+      padding-top: 3mm;
+      margin-top: 4mm;
+      min-height: 7mm;
+      line-height: 1.3;
+    }
+
+    .book-page-footer .bp-ft-left { text-align: left; }
+    .book-page-footer .bp-ft-center { text-align: center; }
+    .book-page-footer .bp-ft-right { text-align: right; }
+
+    .book-page-num-pill {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* Cover Page Design Templates */
+    .book-page.is-cover {
+      padding: 0;
+    }
+
+    .book-cover-inner {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20mm 16mm;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-cover-inner.tpl-royal {
+      background: linear-gradient(160deg, #0f2542 0%, #1a3a66 55%, #0b1c33 100%);
+      color: #f8fafc;
+    }
+
+    .book-cover-inner.tpl-royal::before {
+      content: "";
+      position: absolute;
+      inset: 10mm;
+      border: 2pt solid #d4af37;
+      outline: 0.7pt solid rgba(212, 175, 55, 0.55);
+      outline-offset: -3.5mm;
+      pointer-events: none;
+    }
+
+    .book-cover-inner.tpl-cream {
+      background: linear-gradient(180deg, #fdf8ec 0%, #f4ebd2 100%);
+      color: #2c1e10;
+    }
+
+    .book-cover-inner.tpl-cream::before {
+      content: "";
+      position: absolute;
+      inset: 10mm;
+      border: 1.6pt solid #92400e;
+      outline: 0.6pt solid #b45309;
+      outline-offset: -3mm;
+      pointer-events: none;
+    }
+
+    .book-cover-inner.tpl-emerald {
+      background: linear-gradient(165deg, #0a3622 0%, #125236 55%, #062416 100%);
+      color: #ecfdf5;
+    }
+
+    .book-cover-inner.tpl-emerald::before {
+      content: "";
+      position: absolute;
+      inset: 10mm;
+      border: 1.8pt solid #eab308;
+      outline: 0.6pt solid rgba(234, 179, 8, 0.45);
+      outline-offset: -3.2mm;
+      pointer-events: none;
+    }
+
+    .book-cover-inner.tpl-minimal {
+      background: #ffffff;
+      color: #0f172a;
+      align-items: flex-start;
+      text-align: left;
+      padding: 24mm 20mm;
+    }
+
+    .book-cover-inner.tpl-minimal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 9mm;
+      height: 100%;
+      background: linear-gradient(180deg, #1a365d 0%, #d97706 100%);
+    }
+
+    .book-cover-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .book-cover-photo-frame {
+      position: relative;
+      z-index: 1;
+      max-width: 68%;
+      max-height: 36%;
+      margin: 6mm auto 5mm;
+      border-radius: 4mm;
+      overflow: hidden;
+      border: 1.5pt solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .book-cover-inner.tpl-cream .book-cover-photo-frame,
+    .book-cover-inner.tpl-minimal .book-cover-photo-frame {
+      border-color: rgba(146, 64, 14, 0.35);
+    }
+
+    .book-cover-photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 85mm;
+      object-fit: cover;
+    }
+
+    .book-cover-inner.tpl-minimal .book-cover-photo-frame {
+      margin-left: 0;
+    }
+
+    .book-cover-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 92%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4mm;
+    }
+
+    .book-cover-inner.tpl-minimal .book-cover-content {
+      align-items: flex-start;
+    }
+
+    .book-cover-ornament {
+      font-size: 16pt;
+      letter-spacing: 6pt;
+      color: #d4af37;
+      opacity: 0.9;
+    }
+
+    .book-cover-inner.tpl-cream .book-cover-ornament {
+      color: #92400e;
+    }
+
+    .book-cover-inner.tpl-minimal .book-cover-ornament {
+      color: #d97706;
+      letter-spacing: 3pt;
+    }
+
+    .book-cover-kicker {
+      font-size: 10pt;
+      font-weight: 600;
+      letter-spacing: 0.8pt;
+      opacity: 0.85;
+    }
+
+    .book-cover-title {
+      font-size: 28pt;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 2mm 0;
+      overflow-wrap: anywhere;
+    }
+
+    .book-cover-subtitle {
+      font-size: 13.5pt;
+      font-weight: 500;
+      line-height: 1.5;
+      opacity: 0.9;
+      overflow-wrap: anywhere;
+    }
+
+    .book-cover-rule {
+      width: 34mm;
+      height: 1.8pt;
+      background: #d4af37;
+      margin: 3mm 0;
+    }
+
+    .book-cover-inner.tpl-cream .book-cover-rule { background: #92400e; }
+    .book-cover-inner.tpl-minimal .book-cover-rule { background: #d97706; }
+
+    .book-cover-author {
+      font-size: 14pt;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-top: 2mm;
+    }
+
+    .book-cover-meta {
+      margin-top: 8mm;
+      font-size: 9.5pt;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+
+    .book-cover-page-num {
+      position: absolute;
+      bottom: 6mm;
+      left: 0;
+      right: 0;
+      font-size: 9pt;
+      opacity: 0.75;
+      text-align: center;
+      padding: 0 14mm;
+      z-index: 2;
+    }
+
+    /* TOC Styles */
+    .bp-toc-heading {
+      font-size: 17pt;
+      font-weight: 700;
+      color: #0f2542;
+      text-align: center;
+      margin: 0 0 2.5mm;
+      padding-bottom: 2.5mm;
+      border-bottom: 1.5pt solid #d97706;
+    }
+
+    .bp-toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5mm;
+      margin-top: 3mm;
+    }
+
+    .bp-toc-link {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3mm;
+      text-decoration: none;
+      color: inherit;
+      padding: 1.5mm 1mm;
+      border-bottom: 0.6pt dotted #94a3b8;
+      line-height: 1.45;
+      transition: background 0.14s ease;
+    }
+
+    .bp-toc-link:hover {
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .bp-toc-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bp-toc-item-title {
+      font-size: 10.8pt;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .bp-toc-item-cat {
+      font-size: 8.4pt;
+      color: #64748b;
+      margin-top: 0.5mm;
+    }
+
+    .bp-toc-page-num {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #0f2542;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Entry Content Blocks */
+    .bp-entry-header {
+      margin-bottom: 3.5mm;
+      padding-bottom: 2.5mm;
+      border-bottom: 0.8pt solid #cbd5e1;
+    }
+
+    .bp-entry-cat {
+      font-size: 8.6pt;
+      font-weight: 600;
+      color: #475569;
+      border-left: 2.5pt solid #d97706;
+      padding-left: 2.5mm;
+      margin-bottom: 2mm;
+    }
+
+    .bp-entry-title {
+      font-size: 15.5pt;
+      font-weight: 700;
+      color: #0f2542;
+      line-height: 1.38;
+      margin: 0 0 1.5mm;
+      overflow-wrap: anywhere;
+    }
+
+    .bp-entry-author {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #92400e;
+      line-height: 1.35;
+    }
+
+    .bp-entry-para {
+      font-size: var(--bp-font-size, 12pt);
+      line-height: var(--bp-line-height, 1.9);
+      margin: 0 0 var(--bp-para-gap, 10px);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .bp-entry-meta-box {
+      font-size: 9pt;
+      line-height: 1.55;
+      color: #334155;
+      background: rgba(15, 23, 42, 0.04);
+      border-left: 2.5pt solid #64748b;
+      padding: 2mm 3mm;
+      margin-top: 2mm;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Hidden Containers */
+    #pdfPrintContainer,
+    #pdfMeasureContainer {
+      display: none;
+    }
+
+    #pdfMeasureContainer.measuring {
+      display: block;
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -10;
+    }
+
+    @media (max-width: 640px) {
+      .modal-box.pdf-modal {
+        max-height: 96vh;
+        border-radius: 16px;
+      }
+      .pdf-settings-grid,
+      .pdf-cover-layout {
+        grid-template-columns: 1fr;
+      }
+      .pdf-cover-mini-preview {
+        width: 156px;
+      }
+      .pdf-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .pdf-footer-left,
+      .pdf-footer-right {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .pdf-footer-right > button,
+      .pdf-footer-left > button {
+        flex: 1;
+        justify-content: center;
+      }
+      .pdf-select-check { top: 10px; right: 10px; width: 24px; height: 24px; }
+      .pdf-selection-bar { bottom: 12px; padding: 6px 8px 6px 10px; gap: 6px; }
+      .pdf-sel-count-btn { padding: 5px 10px; font-size: 0.76rem; }
+      .pdf-sel-make-btn { padding: 6px 11px; font-size: 0.76rem; }
+      .pdf-sel-close-btn { width: 28px; height: 28px; font-size: 0.82rem; }
+    }
+
+    @media print {
+      @page {
+        margin: 0;
+      }
+
+      body.pdf-printing {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.pdf-printing > *:not(#pdfPrintContainer) {
+        display: none !important;
+      }
+
+      body.pdf-printing #pdfPrintContainer {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body.pdf-printing .book-page {
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body.pdf-printing .book-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3772,6 +5210,10 @@
           <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); openFavouritePage();">
             <span>⭐ প্রিয় তালিকা পাতা</span>
             <span id="menuFavCountPill" class="mode-pill">০</span>
+          </button>
+          <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+            <span>📚 PDF সংগ্রহ</span>
+            <span id="menuPdfModePill" class="mode-pill">বন্ধ</span>
           </button>
 
           <div id="memberBackupMenuGroup" style="display: none;">
@@ -3927,6 +5369,10 @@
                   <span>⭐ প্রিয় তালিকা পাতা</span>
                   <span id="catMenuFavCountPill" class="mode-pill">০</span>
                 </button>
+                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+                  <span>📚 PDF সংগ্রহ</span>
+                  <span id="catMenuPdfModePill" class="mode-pill">বন্ধ</span>
+                </button>
                 <button type="button" class="dropdown-item" role="menuitem" onclick="toggleTheme()">
                   <span id="catThemeMenuText">🌙 Night Mode</span>
                   <span id="catThemeBadge" class="mode-pill">Day</span>
@@ -4005,20 +5451,6 @@
           </div>
         </div>
 
-        <div id="subNodeTypeBox" class="field-options-box">
-          <div class="field-options-title">এই বাটনটি কী ধরনের হবে?</div>
-          <div class="checkbox-row">
-            <label class="custom-check">
-              <input type="radio" name="subNodeType" id="subNodeTypeFolder" value="folder" checked onchange="syncSubNodeTypeUI()">
-              <span>🗂️ শাখা / ফোল্ডার (আরও স্তর যোগ করা যাবে)</span>
-            </label>
-            <label class="custom-check">
-              <input type="radio" name="subNodeType" id="subNodeTypeLeaf" value="leaf" onchange="syncSubNodeTypeUI()">
-              <span>📄 শেষ স্তর (লেখা সংরক্ষণ ও দেখার পাতা)</span>
-            </label>
-          </div>
-        </div>
-
         <div id="subNodeFieldOptionsBox" class="field-options-box" style="display: none;">
           <div class="field-options-title">এই বিষয়ে সংরক্ষণের সময় কোন ঘরগুলো রাখবেন?</div>
           <div class="checkbox-row">
@@ -4047,19 +5479,9 @@
           <button type="button" id="subNodeSearchClearBtn" class="search-clear-btn" onclick="clearSubNodeSearch()" title="খোঁজা মুছুন" aria-label="খোঁজা মুছুন">✕</button>
         </div>
         <div id="subNodesGrid" class="category-grid"></div>
-        <div id="emptyFolderLeafConvertBar" style="display: none; margin-top: 14px; text-align: center;">
-          <button type="button" class="cat-fields-btn" style="padding: 9px 15px; font-size: 0.86rem; border-radius: 12px;" onclick="convertCurrentFolderToLeaf()">
-            📄 এই শাখাকে শেষ স্তর হিসেবে নির্ধারণ করুন (লেখা সংরক্ষণ ও দেখুন)
-          </button>
-        </div>
       </div>
 
       <div id="leafContentSection">
-        <div id="emptyLeafFolderConvertBar" style="display: none; margin-bottom: 12px; text-align: right;">
-          <button type="button" class="cat-fields-btn" style="padding: 7px 13px; font-size: 0.82rem; border-radius: 10px;" onclick="convertCurrentLeafToFolder()">
-            🗂️ এখানে আরও স্তর যোগ করুন (শাখায় রূপান্তর)
-          </button>
-        </div>
         <div id="addItemBox" class="form-box">
           <div class="form-header">
             <h3>✍️ আপনিও সাহিত্য সংরক্ষণে অংশ নিন</h3>
@@ -4155,6 +5577,10 @@
                   <span>🏠 মূল পাতায় যান</span>
                   <span class="mode-pill" style="color: var(--primary);">হোম</span>
                 </button>
+                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+                  <span>📚 PDF সংগ্রহ</span>
+                  <span id="favMenuPdfModePill" class="mode-pill">বন্ধ</span>
+                </button>
                 <button type="button" class="dropdown-item" role="menuitem" onclick="toggleTheme()">
                   <span id="favThemeMenuText">🌙 Night Mode</span>
                   <span id="favThemeBadge" class="mode-pill">Day</span>
@@ -4214,7 +5640,7 @@
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="topicTreeModalTitle">🗂️ বিষয়ভিত্তিক বাটন তৈরি করুন</h3>
       <p class="modal-desc">
-        মূল বাটন তৈরির পর এর ভেতরে প্রয়োজন অনুসারে ২, ৩, ৪, ৫ বা তারও বেশি স্তরের শাখা তৈরি করতে পারবেন। একই বিভাগের বিভিন্ন শাখায় ভিন্ন ভিন্ন স্তর রাখা যাবে এবং যেকোনো শাখাকে শেষ স্তর হিসেবে নির্ধারণ করা যাবে।
+        যেমন: <strong>ধর্ম</strong> বাটন তৈরি করলে এর ভেতরে শুধু ধর্মের নাম (মুসলিম, হিন্দু ইত্যাদি) থাকবে, তার ভেতরে বিষয়ের নাম (গজল, মারফতি গান ইত্যাদি) যুক্ত করা যাবে, এবং সর্বশেষে সেখানে লেখা ও দেখার পাতা আসবে।
       </p>
 
       <div class="field-block" style="margin-top: 12px; margin-bottom: 8px;">
@@ -4866,6 +6292,300 @@
     </div>
   </div>
 
+
+  <!-- Contextual PDF Selection Mode Bar (Hidden unless Selection Mode is ON) -->
+  <div id="pdfSelectionBar" class="pdf-selection-bar" role="region" aria-label="PDF নির্বাচন প্যানেল">
+    <button type="button" id="pdfSelCountBtn" class="pdf-sel-count-btn" onclick="openPdfCollectionModal('contents')" title="নির্বাচিত লেখার তালিকা, ক্রম ও সেটিংস খুলুন">
+      <span aria-hidden="true">📚</span>
+      <span id="pdfSelCountText">০ টি নির্বাচিত</span>
+    </button>
+    <button type="button" id="pdfSelMakeBtn" class="pdf-sel-make-btn" onclick="openPdfCollectionModal('preview')" disabled>
+      Preview ও বই তৈরি
+    </button>
+    <button type="button" class="pdf-sel-close-btn" onclick="exitPdfSelectionMode()" title="Selection Mode বন্ধ করুন" aria-label="Selection Mode বন্ধ করুন">
+      ✕
+    </button>
+  </div>
+
+  <!-- 📚 Digital Book Creation Studio Modal -->
+  <div id="pdfCollectionModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" onclick="closePdfCollectionModal()">
+    <div class="modal-box pdf-modal" onclick="event.stopPropagation()">
+      <div class="pdf-modal-header">
+        <h3 id="pdfModalTitle">
+          📚 ডিজিটাল বই তৈরি (PDF)
+          <span id="pdfModalCountBadge" class="pdf-modal-count-badge">০ টি লেখা</span>
+        </h3>
+        <button type="button" class="cat-settings-close-btn" onclick="closePdfCollectionModal()" aria-label="বন্ধ করুন">✕</button>
+      </div>
+
+      <!-- Studio Tabs -->
+      <div class="pdf-studio-tabs" role="tablist" aria-label="PDF বই তৈরির ধাপসমূহ">
+        <button type="button" class="pdf-tab-btn active" data-pdf-tab="contents" onclick="switchPdfStudioTab('contents')">
+          📋 লেখা ও ক্রম
+        </button>
+        <button type="button" class="pdf-tab-btn" data-pdf-tab="cover" onclick="switchPdfStudioTab('cover')">
+          🎨 প্রচ্ছদ
+        </button>
+        <button type="button" class="pdf-tab-btn" data-pdf-tab="settings" onclick="switchPdfStudioTab('settings')">
+          ⚙️ সেটিংস
+        </button>
+        <button type="button" class="pdf-tab-btn" data-pdf-tab="preview" onclick="switchPdfStudioTab('preview')">
+          👁️ Preview
+        </button>
+        <button type="button" class="pdf-tab-btn" data-pdf-tab="saved" onclick="switchPdfStudioTab('saved')">
+          💾 সংরক্ষিত
+        </button>
+      </div>
+
+      <div class="pdf-modal-body">
+        <div id="pdfExportStatus" class="pdf-export-status" role="status" aria-live="polite">
+          ⏳ PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...
+        </div>
+
+        <!-- TAB 1: Selected Contents & Drag-and-Drop Reordering -->
+        <div id="pdfTabContents" class="pdf-tab-panel active">
+          <div class="pdf-collection-hint">
+            💡 <strong>⋮⋮</strong> ধরে Drag & Drop করে অথবা <strong>↑ ↓</strong> বাটনে চেপে লেখাগুলোর ক্রম সাজান। বইয়ের সূচিপত্র ও পৃষ্ঠাগুলো ঠিক এই ক্রমেই তৈরি হবে।
+          </div>
+          <div id="pdfCollectionList" class="pdf-collection-list"></div>
+        </div>
+
+        <!-- TAB 2: Custom Cover Design -->
+        <div id="pdfTabCover" class="pdf-tab-panel">
+          <div class="pdf-cover-layout">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="pdf-setting-card">
+                <div class="pdf-setting-title">📖 প্রচ্ছদের তথ্য</div>
+                <div>
+                  <label class="pdf-field-label" for="pdfBookTitleInput">বইয়ের শিরোনাম</label>
+                  <input type="text" id="pdfBookTitleInput" class="pdf-text-input" lang="bn" placeholder="যেমন: আমার নির্বাচিত বাংলা সাহিত্য" oninput="onPdfSettingChange()">
+                </div>
+                <div>
+                  <label class="pdf-field-label" for="pdfBookAuthorInput">লেখক / সংকলকের নাম</label>
+                  <input type="text" id="pdfBookAuthorInput" class="pdf-text-input" lang="bn" placeholder="যেমন: সংকলন — আপনার নাম" oninput="onPdfSettingChange()">
+                </div>
+                <div>
+                  <label class="pdf-field-label" for="pdfBookSubtitleInput">উপশিরোনাম (ঐচ্ছিক)</label>
+                  <input type="text" id="pdfBookSubtitleInput" class="pdf-text-input" lang="bn" placeholder="যেমন: কবিতা, প্রবাদ ও গদ্য সংকলন" oninput="onPdfSettingChange()">
+                </div>
+              </div>
+
+              <div class="pdf-setting-card">
+                <div class="pdf-setting-title">🎨 প্রচ্ছদের ডিজাইন টেমপ্লেট</div>
+                <div class="pdf-template-grid" id="pdfCoverTemplateGrid">
+                  <button type="button" class="pdf-tpl-card" data-tpl="royal" onclick="selectPdfCoverTemplate('royal')">
+                    <span class="pdf-tpl-swatch" style="background:linear-gradient(145deg,#0f2542,#1a3a66);color:#f8fafc;border:1.5px solid #d4af37;">ক্লাসিক</span>
+                    <span class="pdf-tpl-name">রয়্যাল নেভি</span>
+                  </button>
+                  <button type="button" class="pdf-tpl-card" data-tpl="cream" onclick="selectPdfCoverTemplate('cream')">
+                    <span class="pdf-tpl-swatch" style="background:linear-gradient(180deg,#fdf8ec,#f4ebd2);color:#2c1e10;border:1.5px solid #92400e;">সাহিত্যিক</span>
+                    <span class="pdf-tpl-name">সোনালি কাগজ</span>
+                  </button>
+                  <button type="button" class="pdf-tpl-card" data-tpl="emerald" onclick="selectPdfCoverTemplate('emerald')">
+                    <span class="pdf-tpl-swatch" style="background:linear-gradient(145deg,#0a3622,#125236);color:#ecfdf5;border:1.5px solid #eab308;">ঐতিহ্য</span>
+                    <span class="pdf-tpl-name">সবুজ মলাট</span>
+                  </button>
+                  <button type="button" class="pdf-tpl-card" data-tpl="minimal" onclick="selectPdfCoverTemplate('minimal')">
+                    <span class="pdf-tpl-swatch" style="background:#ffffff;color:#0f172a;border-left:5px solid #d97706;">আধুনিক</span>
+                    <span class="pdf-tpl-name">মিনিমাল</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pdf-setting-card">
+                <div class="pdf-setting-title">🖼️ প্রচ্ছদের ছবি (ঐচ্ছিক)</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="pdf-mini-action-btn primary" onclick="triggerPdfCoverImagePicker()">
+                    ⬆️ ছবি আপলোড করুন
+                  </button>
+                  <button type="button" id="pdfRemoveCoverImgBtn" class="pdf-mini-action-btn danger" style="display:none;" onclick="removePdfCoverImage()">
+                    🗑️ ছবি সরান
+                  </button>
+                </div>
+                <input type="file" id="pdfCoverImageInput" accept="image/*" style="display:none;" onchange="handlePdfCoverImageSelected(event)">
+              </div>
+            </div>
+
+            <div class="pdf-cover-mini-preview-wrap">
+              <div id="pdfCoverMiniPreview" class="pdf-cover-mini-preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PDF Settings & Header/Footer -->
+        <div id="pdfTabSettings" class="pdf-tab-panel">
+          <div class="pdf-settings-grid">
+            <div class="pdf-setting-card">
+              <div class="pdf-setting-title">📐 পৃষ্ঠার আকার ও দিক</div>
+              <div>
+                <label class="pdf-field-label" for="pdfPageSizeSelect">পৃষ্ঠার সাইজ</label>
+                <select id="pdfPageSizeSelect" class="pdf-select" onchange="onPdfSettingChange()">
+                  <option value="A4">A4 (২১০ × ২৯৭ মিমি)</option>
+                  <option value="A5">A5 (১৪৮ × ২১০ মিমি — বইয়ের সাইজ)</option>
+                  <option value="Letter">Letter (২১৬ × ২৭৯ মিমি)</option>
+                </select>
+              </div>
+              <div>
+                <label class="pdf-field-label">দিক (Orientation)</label>
+                <div class="pdf-seg-group">
+                  <button type="button" class="pdf-seg-btn" data-orient="portrait" onclick="setPdfOrientation('portrait')">Portrait</button>
+                  <button type="button" class="pdf-seg-btn" data-orient="landscape" onclick="setPdfOrientation('landscape')">Landscape</button>
+                </div>
+              </div>
+              <div>
+                <label class="pdf-field-label" for="pdfMarginRange">
+                  <span>পৃষ্ঠার মার্জিন</span>
+                  <strong id="pdfMarginVal">১৮ মিমি</strong>
+                </label>
+                <input type="range" id="pdfMarginRange" class="pdf-range" min="10" max="28" step="1" value="18" oninput="onPdfSettingChange()">
+              </div>
+            </div>
+
+            <div class="pdf-setting-card">
+              <div class="pdf-setting-title">🔤 বাংলা ফন্ট ও আকার</div>
+              <div>
+                <label class="pdf-field-label" for="pdfFontSelect">ফন্ট নির্বাচন</label>
+                <select id="pdfFontSelect" class="pdf-select" onchange="onPdfSettingChange()">
+                  <option value="'Noto Serif Bengali', 'Hind Siliguri', serif">Noto Serif Bengali (সেরিফ)</option>
+                  <option value="'Tiro Bangla', 'Noto Serif Bengali', serif">Tiro Bangla (ক্লাসিক বই)</option>
+                  <option value="'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Hind Siliguri (আধুনিক)</option>
+                  <option value="'Noto Sans Bengali', 'Hind Siliguri', sans-serif">Noto Sans Bengali (পরিষ্কার)</option>
+                </select>
+              </div>
+              <div>
+                <label class="pdf-field-label" for="pdfFontSizeRange">
+                  <span>ফন্টের আকার</span>
+                  <strong id="pdfFontSizeVal">১২ pt</strong>
+                </label>
+                <input type="range" id="pdfFontSizeRange" class="pdf-range" min="9" max="17" step="0.5" value="12" oninput="onPdfSettingChange()">
+              </div>
+              <div>
+                <label class="pdf-field-label" for="pdfLineHeightRange">
+                  <span>Line Spacing</span>
+                  <strong id="pdfLineHeightVal">১.৯</strong>
+                </label>
+                <input type="range" id="pdfLineHeightRange" class="pdf-range" min="1.4" max="2.5" step="0.1" value="1.9" oninput="onPdfSettingChange()">
+              </div>
+              <div>
+                <label class="pdf-field-label" for="pdfParaGapRange">
+                  <span>অনুচ্ছেদের দূরত্ব</span>
+                  <strong id="pdfParaGapVal">১০ px</strong>
+                </label>
+                <input type="range" id="pdfParaGapRange" class="pdf-range" min="4" max="24" step="2" value="10" oninput="onPdfSettingChange()">
+              </div>
+            </div>
+
+            <div class="pdf-setting-card">
+              <div class="pdf-setting-title">🎨 রং ও পৃষ্ঠার পটভূমি</div>
+              <div>
+                <label class="pdf-field-label" for="pdfTextColorInput">লেখার রং</label>
+                <div class="pdf-color-row">
+                  <input type="color" id="pdfTextColorInput" class="pdf-color-input" value="#111827" oninput="onPdfSettingChange()">
+                  <button type="button" class="pdf-swatch-btn" style="background:#111827;" onclick="setPdfColor('textColor','#111827')" title="গাঢ় কালো"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#2c1e10;" onclick="setPdfColor('textColor','#2c1e10')" title="সাহিত্যিক বাদামি"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#0f2542;" onclick="setPdfColor('textColor','#0f2542')" title="রয়্যাল নেভি"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#0f3a28;" onclick="setPdfColor('textColor','#0f3a28')" title="গাঢ় সবুজ"></button>
+                </div>
+              </div>
+              <div>
+                <label class="pdf-field-label" for="pdfBgColorInput">পৃষ্ঠার Background</label>
+                <div class="pdf-color-row">
+                  <input type="color" id="pdfBgColorInput" class="pdf-color-input" value="#ffffff" oninput="onPdfSettingChange()">
+                  <button type="button" class="pdf-swatch-btn" style="background:#ffffff;" onclick="setPdfColor('bgColor','#ffffff')" title="সাদা"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#fdfaf2;" onclick="setPdfColor('bgColor','#fdfaf2')" title="হালকা ক্রিম"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#f5eedc;" onclick="setPdfColor('bgColor','#f5eedc')" title="পুরোনো কাগজ"></button>
+                  <button type="button" class="pdf-swatch-btn" style="background:#f1f5f9;" onclick="setPdfColor('bgColor','#f1f5f9')" title="হালকা ধূসর"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pdf-setting-card">
+              <div class="pdf-setting-title">📑 পৃষ্ঠা নম্বর ও Header-Footer</div>
+              <label class="pdf-toggle-row">
+                <span>Header দেখান (বইয়ের শিরোনাম)</span>
+                <input type="checkbox" id="pdfShowHeader" checked onchange="onPdfSettingChange()">
+              </label>
+              <label class="pdf-toggle-row">
+                <span>Footer দেখান (সংরক্ষণাগারের নাম)</span>
+                <input type="checkbox" id="pdfShowFooter" checked onchange="onPdfSettingChange()">
+              </label>
+              <label class="pdf-toggle-row">
+                <span>পৃষ্ঠা নম্বর দেখান</span>
+                <input type="checkbox" id="pdfShowPageNum" checked onchange="onPdfSettingChange()">
+              </label>
+              <label class="pdf-toggle-row">
+                <span>প্রচ্ছদে পৃষ্ঠা নম্বর লুকান</span>
+                <input type="checkbox" id="pdfHideCoverPageNum" checked onchange="onPdfSettingChange()">
+              </label>
+              <div>
+                <label class="pdf-field-label">পৃষ্ঠা নম্বরের অবস্থান</label>
+                <div class="pdf-seg-group">
+                  <button type="button" class="pdf-seg-btn" data-ppos="left" onclick="setPdfPageNumPos('left')">বামে</button>
+                  <button type="button" class="pdf-seg-btn" data-ppos="center" onclick="setPdfPageNumPos('center')">মাঝখানে</button>
+                  <button type="button" class="pdf-seg-btn" data-ppos="right" onclick="setPdfPageNumPos('right')">ডানে</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Live Full PDF Preview -->
+        <div id="pdfTabPreview" class="pdf-tab-panel">
+          <div class="pdf-preview-toolbar">
+            <span id="pdfPreviewStats" class="pdf-preview-stats">মোট ০ পৃষ্ঠা</span>
+            <div class="pdf-preview-zoom-controls">
+              <button type="button" class="pdf-mini-action-btn" onclick="setPdfPreviewZoom('fit')">Fit</button>
+              <button type="button" class="pdf-mini-action-btn" onclick="setPdfPreviewZoom(0.5)">৫০%</button>
+              <button type="button" class="pdf-mini-action-btn" onclick="setPdfPreviewZoom(0.75)">৭৫%</button>
+              <button type="button" class="pdf-mini-action-btn" onclick="setPdfPreviewZoom(1)">১০০%</button>
+              <button type="button" class="pdf-mini-action-btn primary" onclick="switchPdfStudioTab('settings')">⚙️ সংশোধন</button>
+            </div>
+          </div>
+          <div id="pdfPreviewStage" class="pdf-preview-stage"></div>
+        </div>
+
+        <!-- TAB 5: Saved Collections -->
+        <div id="pdfTabSaved" class="pdf-tab-panel">
+          <div class="pdf-collection-hint">
+            💾 বর্তমান সংগ্রহের সব লেখা, ক্রম, প্রচ্ছদ ও PDF সেটিংস একটি নাম দিয়ে সংরক্ষণ করুন। পরে যেকোনো সময় খুলে নতুন লেখা যোগ/বাদ/ক্রম পরিবর্তন করতে পারবেন।
+          </div>
+          <div class="pdf-save-bar">
+            <input type="text" id="pdfSaveNameInput" class="pdf-text-input" lang="bn" placeholder="সংগ্রহের নাম লিখুন (যেমন: রবীন্দ্রনাথ সংকলন)">
+            <button type="button" class="pdf-generate-btn" onclick="saveCurrentPdfCollectionAs()">
+              💾 সংরক্ষণ করুন
+            </button>
+          </div>
+          <div id="pdfSavedCollectionsList" class="pdf-saved-list"></div>
+        </div>
+      </div>
+
+      <div class="pdf-modal-footer">
+        <div class="pdf-footer-left">
+          <button type="button" id="pdfClearAllBtn" class="pdf-clear-btn" onclick="confirmClearPdfCollection()">
+            🗑️ পরিষ্কার
+          </button>
+          <button type="button" class="pdf-print-btn" id="pdfPrintVectorBtn" onclick="printVectorPdfFromCollection()" title="ভেক্টর PDF (নির্বাচনযোগ্য টেক্সট ও Clickable সূচিপত্রসহ)">
+            🖨️ Print / Vector PDF
+          </button>
+        </div>
+        <div class="pdf-footer-right">
+          <button type="button" id="pdfShareBtn" class="pdf-share-btn" onclick="shareGeneratedPdf()">
+            🔗 Share
+          </button>
+          <button type="button" id="pdfGenerateBtn" class="pdf-generate-btn" onclick="downloadGeneratedPdf()">
+            📥 PDF ডাউনলোড
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Exact Measurement Container (for real automatic TOC page numbers) -->
+  <div id="pdfMeasureContainer" aria-hidden="true"></div>
+
+  <!-- Hidden Print Container (Exact same .book-page nodes as Preview) -->
+  <div id="pdfPrintContainer" aria-hidden="true"></div>
+
   <script>
     const SUPABASE_URL = "https://gwxoukvssvceuxkclzrl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_scLMrKJd9rFci61HbpyQ6Q_GQ9DBIxc";
@@ -4920,7 +6640,11 @@
       readerHistory: 'sahityaReaderHistoryV1',
       readerHighlights: 'sahityaReaderHighlightsV1',
       readerNotes: 'sahityaReaderNotesV1',
-      showCategoryCounts: 'sahityaShowCategoryCounts'
+      showCategoryCounts: 'sahityaShowCategoryCounts',
+      pdfCollection: 'sahityaPdfCollectionV1',
+      pdfBookSettings: 'sahityaPdfBookSettingsV2',
+      pdfSavedCollections: 'sahityaPdfSavedCollectionsV2',
+      pdfActiveCollectionId: 'sahityaPdfActiveCollectionIdV2'
     };
 
     const defaultConfig = {
@@ -5209,41 +6933,49 @@
       return safeSetStorage(STORAGE_KEYS.favourites, JSON.stringify(Array.from(idSet)));
     }
 
-    function traverseTreeLeaves(itemsObj, callback) {
-      const walk = (node, catName, pathArr, depth = 0) => {
-        if (depth > 60) return;
-        if (Array.isArray(node)) {
-          callback(node, catName, pathArr);
-          return;
-        }
-        if (isTopicTreeNode(node)) {
-          for (const [childName, childVal] of Object.entries(node.children)) {
-            walk(childVal, catName, [...pathArr, childName], depth + 1);
-          }
-        }
-      };
-      for (const [catName, val] of Object.entries(itemsObj || {})) {
-        walk(val, catName, [], 0);
-      }
-    }
-
     function applyLocalFavouritesToItems(itemsObj, favSet) {
-      traverseTreeLeaves(itemsObj, (list) => {
+      const applyToList = (list) => {
+        if (!Array.isArray(list)) return;
         list.forEach(item => {
           if (item && item.id) {
             item.isFavourite = favSet.has(item.id);
           }
         });
+      };
+
+      Object.values(itemsObj || {}).forEach(val => {
+        if (isTopicTreeNode(val)) {
+          Object.values(val.children).forEach(grp => {
+            if (isTopicTreeNode(grp)) {
+              Object.values(grp.children).forEach(leafArr => applyToList(leafArr));
+            }
+          });
+        } else {
+          applyToList(val);
+        }
       });
     }
 
     function syncLocalFavouriteSetFromItems(itemsObj, favSet) {
-      traverseTreeLeaves(itemsObj, (list) => {
+      const collectFromList = (list) => {
+        if (!Array.isArray(list)) return;
         list.forEach(item => {
           if (!item || !item.id) return;
           if (item.isFavourite) favSet.add(item.id);
           else favSet.delete(item.id);
         });
+      };
+
+      Object.values(itemsObj || {}).forEach(val => {
+        if (isTopicTreeNode(val)) {
+          Object.values(val.children).forEach(grp => {
+            if (isTopicTreeNode(grp)) {
+              Object.values(grp.children).forEach(leafArr => collectFromList(leafArr));
+            }
+          });
+        } else {
+          collectFromList(val);
+        }
       });
       saveLocalFavouriteIds(favSet);
     }
@@ -5271,41 +7003,40 @@
         if (!catName) continue;
 
         if (isTopicTreeNode(rawList)) {
-          const normalizeTreeNode = (node, depth = 0) => {
-            if (depth > 60) {
-              hadCorruptData = true;
-              return { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
-            }
-            const cleanChildren = {};
-            for (const [rawChildName, rawChildVal] of Object.entries(node.children || {})) {
-              const childName = toSafeString(rawChildName).trim();
-              if (!childName) continue;
-              if (isTopicTreeNode(rawChildVal)) {
-                cleanChildren[childName] = normalizeTreeNode(rawChildVal, depth + 1);
-              } else if (Array.isArray(rawChildVal)) {
+          const cleanChildren = {};
+          for (const [rawChildName, rawChildVal] of Object.entries(rawList.children)) {
+            const childName = toSafeString(rawChildName).trim();
+            if (!childName) continue;
+            if (isTopicTreeNode(rawChildVal)) {
+              const grandChildren = {};
+              for (const [rawGrandName, rawGrandList] of Object.entries(rawChildVal.children)) {
+                const grandName = toSafeString(rawGrandName).trim();
+                if (!grandName) continue;
                 const leafEntries = [];
-                for (const entry of rawChildVal) {
-                  const cleanEntry = validateEntry(entry);
-                  if (cleanEntry) leafEntries.push(cleanEntry);
-                  else hadCorruptData = true;
+                if (Array.isArray(rawGrandList)) {
+                  for (const entry of rawGrandList) {
+                    const cleanEntry = validateEntry(entry);
+                    if (cleanEntry) leafEntries.push(cleanEntry);
+                    else hadCorruptData = true;
+                  }
                 }
-                cleanChildren[childName] = leafEntries;
-              } else {
-                cleanChildren[childName] = { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
+                grandChildren[grandName] = leafEntries;
               }
+              const grpObj = {
+                kind: 'topic_group',
+                hasTitle: Boolean(rawChildVal.hasTitle),
+                hasAuthor: Boolean(rawChildVal.hasAuthor),
+                hasEra: Boolean(rawChildVal.hasEra),
+                children: grandChildren
+              };
+              const grpIcon = sanitizeIconValue(rawChildVal.icon);
+              if (grpIcon) grpObj.icon = grpIcon;
+              cleanChildren[childName] = grpObj;
+            } else {
+              cleanChildren[childName] = { kind: 'topic_group', hasTitle: false, hasAuthor: false, hasEra: false, children: {} };
             }
-            const nodeObj = {
-              kind: depth === 0 ? 'topic_root' : 'topic_group',
-              children: cleanChildren
-            };
-            if (depth > 0 || node.hasTitle !== undefined) nodeObj.hasTitle = Boolean(node.hasTitle);
-            if (depth > 0 || node.hasAuthor !== undefined) nodeObj.hasAuthor = Boolean(node.hasAuthor);
-            if (depth > 0 || node.hasEra !== undefined) nodeObj.hasEra = Boolean(node.hasEra);
-            const nodeIcon = sanitizeIconValue(node.icon);
-            if (nodeIcon) nodeObj.icon = nodeIcon;
-            return nodeObj;
-          };
-          finalItems[catName] = normalizeTreeNode(rawList, 0);
+          }
+          finalItems[catName] = { kind: 'topic_root', children: cleanChildren };
           continue;
         }
 
@@ -5543,7 +7274,8 @@
     }
     let activeView = "main";
     let currentCategory = "";
-    let currentPath = [];
+    let currentSubGroup = "";
+    let currentSubTopic = "";
     let favSelectedCategory = "all";
     let activeDeleteCategory = null;
     let activeDeleteSubNode = null;
@@ -5636,11 +7368,6 @@
         const regionVal = toSafeString(row.region).trim();
         const sourceVal = toSafeString(row.source).trim();
         const rowId = row.id !== undefined && row.id !== null ? row.id : null;
-
-        const rootSegment = catVal.includes(' - ') ? catVal.split(' - ')[0].trim() : catVal;
-        if (rootSegment !== catVal && isTopicTreeNode(mergedItems[rootSegment])) {
-          return;
-        }
 
         if (!Object.prototype.hasOwnProperty.call(mergedItems, catVal)) {
           mergedItems[catVal] = [];
@@ -6026,31 +7753,26 @@
       }
 
       if (mode === 'rename' && renameTargetContext && currentCategory) {
-        const parentNode = getNodeAtPath(currentCategory, currentPath);
-        if (!isTopicTreeNode(parentNode)) return false;
-        const { nodeKind, oldName } = renameTargetContext;
-        const childKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
-        const targetNode = parentNode.children[oldName];
-        if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
-          targetNode.icon = chosenIcon;
-          const prevCfg = categoryConfig[childKey] || {
-            hasTitle: Boolean(targetNode.hasTitle),
-            hasAuthor: Boolean(targetNode.hasAuthor),
-            hasEra: Boolean(targetNode.hasEra),
-            kind: 'topic_group'
-          };
-          categoryConfig[childKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_group' };
-          saveData();
-          renderCategorySubView();
-          return true;
-        } else if (nodeKind === 'leaf' && Array.isArray(targetNode)) {
-          const prevCfg = categoryConfig[childKey] || {
+        const rootVal = archiveItems[currentCategory];
+        if (!isTopicTreeNode(rootVal)) return false;
+        const { level, oldName } = renameTargetContext;
+        if (level === 'group') {
+          const grpNode = rootVal.children[oldName];
+          if (grpNode && isTopicTreeNode(grpNode)) {
+            grpNode.icon = chosenIcon;
+            saveData();
+            renderCategorySubView();
+            return true;
+          }
+        } else if (level === 'topic') {
+          const cfgKey = `${currentCategory}::${currentSubGroup}::${oldName}`;
+          const prevCfg = categoryConfig[cfgKey] || {
             hasTitle: true,
             hasAuthor: true,
             hasEra: false,
             kind: 'topic_leaf'
           };
-          categoryConfig[childKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_leaf' };
+          categoryConfig[cfgKey] = { ...prevCfg, icon: chosenIcon, kind: 'topic_leaf' };
           saveData();
           renderCategorySubView();
           return true;
@@ -6939,145 +8661,43 @@
     document.getElementById('createSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('create'));
     document.getElementById('renameSubNodeUrlInput').addEventListener('input', () => handleLiveIconUrlInput('rename'));
 
-    function getNodePathKey(catName = currentCategory, pathArr = currentPath) {
-      return [catName, ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean).join('::');
-    }
-
-    function getNodeAtPath(catName = currentCategory, pathArr = currentPath) {
-      let node = archiveItems[catName];
-      if (!node) return null;
-      const parts = Array.isArray(pathArr) ? pathArr : [];
-      for (const seg of parts) {
-        if (!isTopicTreeNode(node) || !Object.prototype.hasOwnProperty.call(node.children, seg)) {
-          return null;
-        }
-        node = node.children[seg];
-      }
-      return node;
-    }
-
-    function getDbCategoryString(catName = currentCategory, pathArr = currentPath) {
-      return [catName, ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean).join(' - ');
-    }
-
-    function getNodeFieldsConfig(catName = currentCategory, pathArr = currentPath) {
-      const rootVal = archiveItems[catName];
-      if (!isTopicTreeNode(rootVal)) return getCatConfig(catName);
-
-      let hasTitle = true;
-      let hasAuthor = true;
-      let hasEra = false;
-
-      let cursor = rootVal;
-      let accPath = [];
-      for (const seg of (Array.isArray(pathArr) ? pathArr : [])) {
-        accPath = [...accPath, seg];
-        const pathKey = getNodePathKey(catName, accPath);
-        const childNode = isTopicTreeNode(cursor) ? cursor.children[seg] : null;
-        if (childNode && isTopicTreeNode(childNode)) {
-          if (typeof childNode.hasTitle === 'boolean') hasTitle = childNode.hasTitle;
-          if (typeof childNode.hasAuthor === 'boolean') hasAuthor = childNode.hasAuthor;
-          if (typeof childNode.hasEra === 'boolean') hasEra = childNode.hasEra;
-        }
-        const cfg = categoryConfig[pathKey];
-        if (cfg) {
-          if (typeof cfg.hasTitle === 'boolean') hasTitle = cfg.hasTitle;
-          if (typeof cfg.hasAuthor === 'boolean') hasAuthor = cfg.hasAuthor;
-          if (typeof cfg.hasEra === 'boolean') hasEra = cfg.hasEra;
-        }
-        cursor = childNode;
-      }
-
-      return { hasTitle, hasAuthor, hasEra };
-    }
-
     function getTopicLeafFieldsConfig() {
-      return getNodeFieldsConfig(currentCategory, currentPath);
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return getCatConfig(currentCategory);
+      const grpNode = currentSubGroup ? rootVal.children[currentSubGroup] : null;
+      const grpHasTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
+      const grpHasAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
+      const grpHasEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
+
+      if (currentSubTopic && categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`]) {
+        const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`];
+        return {
+          hasTitle: typeof topicCfg.hasTitle === 'boolean' ? topicCfg.hasTitle : grpHasTitle,
+          hasAuthor: typeof topicCfg.hasAuthor === 'boolean' ? topicCfg.hasAuthor : grpHasAuthor,
+          hasEra: typeof topicCfg.hasEra === 'boolean' ? topicCfg.hasEra : grpHasEra
+        };
+      }
+      return { hasTitle: grpHasTitle, hasAuthor: grpHasAuthor, hasEra: grpHasEra };
     }
 
     function getActiveItemsList() {
-      const node = getNodeAtPath(currentCategory, currentPath);
-      return Array.isArray(node) ? node : null;
+      const rootVal = archiveItems[currentCategory];
+      if (!rootVal) return null;
+      if (isTopicTreeNode(rootVal)) {
+        if (!currentSubGroup || !currentSubTopic) return null;
+        const grpNode = rootVal.children[currentSubGroup];
+        if (!grpNode || !isTopicTreeNode(grpNode)) return null;
+        const leafArr = grpNode.children[currentSubTopic];
+        return Array.isArray(leafArr) ? leafArr : null;
+      }
+      return Array.isArray(rootVal) ? rootVal : null;
     }
 
-    function getDisplayCategoryLabel(catName = currentCategory, pathArr = currentPath) {
-      const parts = [getCategoryDisplayName(catName), ...(Array.isArray(pathArr) ? pathArr : [])].filter(Boolean);
+    function getDisplayCategoryLabel(catName = currentCategory, subGroup = currentSubGroup, subTopic = currentSubTopic) {
+      const parts = [getCategoryDisplayName(catName)];
+      if (subGroup) parts.push(subGroup);
+      if (subTopic) parts.push(subTopic);
       return parts.join(" › ");
-    }
-
-    function collectSupabaseDbIds(node, out = []) {
-      if (Array.isArray(node)) {
-        node.forEach(entry => {
-          if (entry && entry.dbId !== null && entry.dbId !== undefined) out.push(entry.dbId);
-        });
-      } else if (isTopicTreeNode(node)) {
-        Object.values(node.children).forEach(child => collectSupabaseDbIds(child, out));
-      }
-      return out;
-    }
-
-    function countTreeItems(node) {
-      if (Array.isArray(node)) return node.length;
-      if (isTopicTreeNode(node)) {
-        let total = 0;
-        for (const child of Object.values(node.children)) {
-          total += countTreeItems(child);
-        }
-        return total;
-      }
-      return 0;
-    }
-
-    function deleteDescendantConfigs(prefixKey) {
-      const prefix = `${prefixKey}::`;
-      for (const k of Object.keys(categoryConfig)) {
-        if (k === prefixKey || k.startsWith(prefix)) {
-          delete categoryConfig[k];
-        }
-      }
-    }
-
-    function renameConfigPrefix(oldPrefix, newPrefix) {
-      if (oldPrefix === newPrefix) return;
-      const prefix = `${oldPrefix}::`;
-      const keysToMove = Object.keys(categoryConfig).filter(k => k === oldPrefix || k.startsWith(prefix));
-      keysToMove.forEach(k => {
-        const suffix = k.slice(oldPrefix.length);
-        const nextKey = `${newPrefix}${suffix}`;
-        categoryConfig[nextKey] = categoryConfig[k];
-        delete categoryConfig[k];
-      });
-    }
-
-    function nodeMatchesQuery(nodeName, nodeVal, normQuery, compactQuery) {
-      if (!normQuery && !compactQuery) return true;
-      if (normalizeSearchQuery(nodeName).includes(normQuery) || compactSearchString(nodeName).includes(compactQuery)) {
-        return true;
-      }
-      if (isTopicTreeNode(nodeVal)) {
-        for (const [childName, childVal] of Object.entries(nodeVal.children)) {
-          if (nodeMatchesQuery(childName, childVal, normQuery, compactQuery)) return true;
-        }
-      }
-      return false;
-    }
-
-    function syncSubNodeTypeUI() {
-      const isLeaf = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
-      const btn = document.getElementById('subNodeCreateBtn');
-      const nameInp = document.getElementById('newSubNodeName');
-      const nameLabel = document.getElementById('subNodeNameLabel');
-      const optBox = document.getElementById('subNodeFieldOptionsBox');
-      if (optBox) optBox.style.display = 'block';
-      if (isLeaf) {
-        if (btn) btn.textContent = 'শেষ স্তরের বাটন তৈরি করুন';
-        if (nameLabel) nameLabel.textContent = 'শেষ স্তরের বাটনের নাম';
-        if (nameInp) nameInp.placeholder = 'যেমন: গজল, মারফতি গান, সংক্ষিপ্ত আলোচনা...';
-      } else {
-        if (btn) btn.textContent = 'শাখা / ফোল্ডার তৈরি করুন';
-        if (nameLabel) nameLabel.textContent = 'নতুন শাখার নাম';
-        if (nameInp) nameInp.placeholder = 'যেমন: মুসলিম, হিন্দু, গান, ভক্তিমূলক...';
-      }
     }
 
     function openTopicTreeModal() {
@@ -7109,24 +8729,26 @@
       saveData();
       closeTopicTreeModal();
       renderCategories();
-      showToast(`"${name}" বিষয়ভিত্তিক বাটন তৈরি হয়েছে! এর ভেতরে প্রয়োজনমতো যেকোনো স্তরের শাখা বা শেষ স্তর যোগ করতে পারবেন।`);
+      showToast(`"${name}" বিষয়ভিত্তিক বাটন তৈরি হয়েছে! এর ভেতরে ধর্ম ও বিষয় যোগ করতে পারবেন।`);
     }
 
-    function openRenameSubNodeModal(nodeKind, oldName) {
+    function openRenameSubNodeModal(level, oldName) {
       if (!isMember) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, oldName)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
-      renameTargetContext = { nodeKind, oldName };
+      renameTargetContext = { level, oldName };
       document.getElementById('renameSubNodeTitle').textContent = `✏️ "${oldName}" — নাম ও আইকন/ছবি পরিবর্তন`;
       const input = document.getElementById('renameSubNodeInput');
       input.value = oldName;
 
-      const childNode = parentNode.children[oldName];
-      const childCfgKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
-      const childCfg = categoryConfig[childCfgKey];
-      const existingIcon = (childCfg && childCfg.icon) || (isTopicTreeNode(childNode) && childNode.icon) || '';
-      renameSubNodeSelectedIcon = getCategoryIcon(oldName, existingIcon);
+      if (level === 'group') {
+        const grpNode = rootVal.children[oldName];
+        renameSubNodeSelectedIcon = getCategoryIcon(oldName, grpNode && grpNode.icon);
+      } else {
+        const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${oldName}`];
+        renameSubNodeSelectedIcon = getCategoryIcon(oldName, topicCfg && topicCfg.icon);
+      }
 
       updateRenameSubNodeEmojiUI();
       document.getElementById('renameSubNodeModal').style.display = 'flex';
@@ -7141,8 +8763,8 @@
 
     function saveRenamedSubNode() {
       if (!isMember || !renameTargetContext) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
       const newName = document.getElementById('renameSubNodeInput').value.trim();
       const customEmo = document.getElementById('renameSubNodeCustomEmoji').value.trim();
@@ -7154,54 +8776,54 @@
       else chosenIcon = sanitizeIconValue(renameSubNodeSelectedIcon);
       chosenIcon = chosenIcon || getAutoCategoryIcon(newName || "বিষয়");
 
-      const { nodeKind, oldName } = renameTargetContext;
+      const { level, oldName } = renameTargetContext;
 
       if (!newName) {
         showToast("নাম ফাঁকা রাখা যাবে না!", true);
         return;
       }
 
-      if (newName !== oldName && Object.prototype.hasOwnProperty.call(parentNode.children, newName)) {
-        showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
-        return;
-      }
+      if (level === 'group') {
+        if (newName !== oldName && Object.prototype.hasOwnProperty.call(rootVal.children, newName)) {
+          showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
+          return;
+        }
+        const grpNode = rootVal.children[oldName];
+        if (grpNode && isTopicTreeNode(grpNode)) grpNode.icon = chosenIcon;
+        const rebuilt = {};
+        for (const [k, v] of Object.entries(rootVal.children)) {
+          if (k === oldName) rebuilt[newName] = grpNode;
+          else rebuilt[k] = v;
+        }
+        rootVal.children = rebuilt;
+        if (currentSubGroup === oldName) currentSubGroup = newName;
+      } else if (level === 'topic') {
+        const grpNode = rootVal.children[currentSubGroup];
+        if (!grpNode || !isTopicTreeNode(grpNode)) return;
+        if (newName !== oldName && Object.prototype.hasOwnProperty.call(grpNode.children, newName)) {
+          showToast("এই নামে ইতিমধ্যে একটি বিষয় আছে!", true);
+          return;
+        }
+        const leafList = grpNode.children[oldName];
+        const rebuiltTopics = {};
+        for (const [k, v] of Object.entries(grpNode.children)) {
+          if (k === oldName) rebuiltTopics[newName] = leafList;
+          else rebuiltTopics[k] = v;
+        }
+        grpNode.children = rebuiltTopics;
 
-      const targetNode = parentNode.children[oldName];
-      if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
-        targetNode.icon = chosenIcon;
+        const oldCfgKey = `${currentCategory}::${currentSubGroup}::${oldName}`;
+        const newCfgKey = `${currentCategory}::${currentSubGroup}::${newName}`;
+        const existingCfg = categoryConfig[oldCfgKey] || {
+          hasTitle: typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true,
+          hasAuthor: typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true,
+          hasEra: typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false,
+          kind: "topic_leaf"
+        };
+        if (oldCfgKey !== newCfgKey) delete categoryConfig[oldCfgKey];
+        categoryConfig[newCfgKey] = { ...existingCfg, icon: chosenIcon, kind: "topic_leaf" };
+        if (currentSubTopic === oldName) currentSubTopic = newName;
       }
-
-      const rebuilt = {};
-      for (const [k, v] of Object.entries(parentNode.children)) {
-        if (k === oldName) rebuilt[newName] = targetNode;
-        else rebuilt[k] = v;
-      }
-      parentNode.children = rebuilt;
-
-      const oldCfgKey = getNodePathKey(currentCategory, [...currentPath, oldName]);
-      const newCfgKey = getNodePathKey(currentCategory, [...currentPath, newName]);
-      if (oldCfgKey !== newCfgKey) {
-        renameConfigPrefix(oldCfgKey, newCfgKey);
-      }
-
-      const prevCfg = categoryConfig[newCfgKey] || (nodeKind === 'folder'
-        ? {
-            hasTitle: Boolean(targetNode && targetNode.hasTitle),
-            hasAuthor: Boolean(targetNode && targetNode.hasAuthor),
-            hasEra: Boolean(targetNode && targetNode.hasEra),
-            kind: "topic_group"
-          }
-        : {
-            hasTitle: true,
-            hasAuthor: true,
-            hasEra: false,
-            kind: "topic_leaf"
-          });
-      categoryConfig[newCfgKey] = {
-        ...prevCfg,
-        icon: chosenIcon,
-        kind: nodeKind === 'folder' ? "topic_group" : "topic_leaf"
-      };
 
       saveData();
       closeRenameSubNodeModal();
@@ -7210,18 +8832,37 @@
       showToast(`"${newName}" সেভ হয়েছে।`);
     }
 
-    function openSubNodeFieldConfigModal(nodeKind, name) {
+    function openSubNodeFieldConfigModal(level, name) {
       if (!isMember) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, name)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
-      subNodeFieldConfigContext = { nodeKind, name };
-      const inherited = getNodeFieldsConfig(currentCategory, [...currentPath, name]);
+      subNodeFieldConfigContext = { level, name };
+      let hasTitle = true;
+      let hasAuthor = true;
+      let hasEra = false;
+
+      if (level === 'group') {
+        const grpNode = rootVal.children[name];
+        hasTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
+        hasAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
+        hasEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
+      } else if (level === 'topic') {
+        const grpNode = rootVal.children[currentSubGroup];
+        const cfgKey = `${currentCategory}::${currentSubGroup}::${name}`;
+        const existingCfg = categoryConfig[cfgKey];
+        const fallbackTitle = grpNode && typeof grpNode.hasTitle === 'boolean' ? grpNode.hasTitle : true;
+        const fallbackAuthor = grpNode && typeof grpNode.hasAuthor === 'boolean' ? grpNode.hasAuthor : true;
+        const fallbackEra = grpNode && typeof grpNode.hasEra === 'boolean' ? grpNode.hasEra : false;
+        hasTitle = existingCfg && typeof existingCfg.hasTitle === 'boolean' ? existingCfg.hasTitle : fallbackTitle;
+        hasAuthor = existingCfg && typeof existingCfg.hasAuthor === 'boolean' ? existingCfg.hasAuthor : fallbackAuthor;
+        hasEra = existingCfg && typeof existingCfg.hasEra === 'boolean' ? existingCfg.hasEra : fallbackEra;
+      }
 
       document.getElementById('subNodeFieldConfigTitle').textContent = `⚙️ "${name}" — ঘর সেটিংস`;
-      document.getElementById('editSubNodeHasTitle').checked = Boolean(inherited.hasTitle);
-      document.getElementById('editSubNodeHasAuthor').checked = Boolean(inherited.hasAuthor);
-      document.getElementById('editSubNodeHasEra').checked = Boolean(inherited.hasEra);
+      document.getElementById('editSubNodeHasTitle').checked = hasTitle;
+      document.getElementById('editSubNodeHasAuthor').checked = hasAuthor;
+      document.getElementById('editSubNodeHasEra').checked = hasEra;
       document.getElementById('subNodeFieldConfigModal').style.display = 'flex';
       document.getElementById('editSubNodeHasTitle').focus();
     }
@@ -7233,26 +8874,28 @@
 
     function saveSubNodeFieldConfig() {
       if (!isMember || !subNodeFieldConfigContext) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
       const hasTitle = document.getElementById('editSubNodeHasTitle').checked;
       const hasAuthor = document.getElementById('editSubNodeHasAuthor').checked;
       const hasEra = document.getElementById('editSubNodeHasEra').checked;
-      const { nodeKind, name } = subNodeFieldConfigContext;
+      const { level, name } = subNodeFieldConfigContext;
 
-      const targetNode = parentNode.children[name];
-      const cfgKey = getNodePathKey(currentCategory, [...currentPath, name]);
-      const prevCfg = categoryConfig[cfgKey] || {};
-
-      if (nodeKind === 'folder' && isTopicTreeNode(targetNode)) {
-        targetNode.hasTitle = hasTitle;
-        targetNode.hasAuthor = hasAuthor;
-        targetNode.hasEra = hasEra;
+      if (level === 'group') {
+        const grpNode = rootVal.children[name];
+        if (grpNode && isTopicTreeNode(grpNode)) {
+          grpNode.hasTitle = hasTitle;
+          grpNode.hasAuthor = hasAuthor;
+          grpNode.hasEra = hasEra;
+        }
+      } else if (level === 'topic') {
+        const cfgKey = `${currentCategory}::${currentSubGroup}::${name}`;
+        const prevIcon = categoryConfig[cfgKey] && categoryConfig[cfgKey].icon;
+        const nextCfg = { hasTitle, hasAuthor, hasEra, kind: "topic_leaf" };
+        if (prevIcon) nextCfg.icon = prevIcon;
+        categoryConfig[cfgKey] = nextCfg;
       }
-
-      const nextCfg = { ...prevCfg, hasTitle, hasAuthor, hasEra, kind: nodeKind === 'folder' ? "topic_group" : "topic_leaf" };
-      categoryConfig[cfgKey] = nextCfg;
 
       saveData();
       closeSubNodeFieldConfigModal();
@@ -7262,20 +8905,13 @@
 
     function addSubNode() {
       if (!isMember) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
       const input = document.getElementById('newSubNodeName');
       const name = input.value.trim();
-      const isLeaf = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
-
       if (!name) {
-        showToast(isLeaf ? "অনুগ্রহ করে শেষ স্তরের বাটনের নাম লিখুন!" : "অনুগ্রহ করে নতুন শাখার নাম লিখুন!", true);
-        return;
-      }
-
-      if (Object.prototype.hasOwnProperty.call(parentNode.children, name)) {
-        showToast("এই নামে ইতিমধ্যে একটি বাটন আছে!", true);
+        showToast(!currentSubGroup ? "অনুগ্রহ করে ধর্মের নাম লিখুন!" : "অনুগ্রহ করে বিষয়ের নাম লিখুন!", true);
         return;
       }
 
@@ -7287,140 +8923,119 @@
       else chosenIcon = sanitizeIconValue(createSubNodeSelectedIcon);
       chosenIcon = chosenIcon || getAutoCategoryIcon(name);
 
-      const hasTitle = document.getElementById('subNodeHasTitle').checked;
-      const hasAuthor = document.getElementById('subNodeHasAuthor').checked;
-      const hasEra = document.getElementById('subNodeHasEra').checked;
-      const childCfgKey = getNodePathKey(currentCategory, [...currentPath, name]);
-
-      if (isLeaf) {
-        parentNode.children[name] = [];
-        categoryConfig[childCfgKey] = {
-          icon: chosenIcon,
-          hasTitle,
-          hasAuthor,
-          hasEra,
-          kind: "topic_leaf"
-        };
-      } else {
-        parentNode.children[name] = {
+      if (!currentSubGroup) {
+        if (Object.prototype.hasOwnProperty.call(rootVal.children, name)) {
+          showToast("এই নামে ইতিমধ্যে একটি ধর্মের বাটন আছে!", true);
+          return;
+        }
+        const grpTitle = document.getElementById('subNodeHasTitle').checked;
+        const grpAuthor = document.getElementById('subNodeHasAuthor').checked;
+        const grpEra = document.getElementById('subNodeHasEra').checked;
+        rootVal.children[name] = {
           kind: "topic_group",
           icon: chosenIcon,
-          hasTitle,
-          hasAuthor,
-          hasEra,
+          hasTitle: grpTitle,
+          hasAuthor: grpAuthor,
+          hasEra: grpEra,
           children: {}
         };
-        categoryConfig[childCfgKey] = {
+        input.value = '';
+        const urlInp = document.getElementById('createSubNodeUrlInput');
+        if (urlInp) urlInp.value = '';
+        createSubNodeIsManualIcon = false;
+        createSubNodeSelectedIcon = "🎵";
+        updateCreateSubNodeEmojiUI();
+        saveData();
+        renderCategorySubView();
+        showToast(`"${name}" বাটন যুক্ত হয়েছে।`);
+      } else if (!currentSubTopic) {
+        const grpNode = rootVal.children[currentSubGroup];
+        if (!grpNode || !isTopicTreeNode(grpNode)) return;
+        if (Object.prototype.hasOwnProperty.call(grpNode.children, name)) {
+          showToast("এই নামে ইতিমধ্যে একটি বিষয় আছে!", true);
+          return;
+        }
+        const topicTitle = document.getElementById('subNodeHasTitle').checked;
+        const topicAuthor = document.getElementById('subNodeHasAuthor').checked;
+        const topicEra = document.getElementById('subNodeHasEra').checked;
+        grpNode.children[name] = [];
+        categoryConfig[`${currentCategory}::${currentSubGroup}::${name}`] = {
           icon: chosenIcon,
-          hasTitle,
-          hasAuthor,
-          hasEra,
-          kind: "topic_group"
+          hasTitle: topicTitle,
+          hasAuthor: topicAuthor,
+          hasEra: topicEra,
+          kind: "topic_leaf"
         };
+        input.value = '';
+        const urlInp = document.getElementById('createSubNodeUrlInput');
+        if (urlInp) urlInp.value = '';
+        createSubNodeIsManualIcon = false;
+        createSubNodeSelectedIcon = "🎵";
+        updateCreateSubNodeEmojiUI();
+        saveData();
+        renderCategorySubView();
+        showToast(`"${name}" বিষয় যুক্ত হয়েছে।`);
       }
-
-      input.value = '';
-      const urlInp = document.getElementById('createSubNodeUrlInput');
-      if (urlInp) urlInp.value = '';
-      createSubNodeIsManualIcon = false;
-      createSubNodeSelectedIcon = isLeaf ? "🎵" : "🌙";
-      updateCreateSubNodeEmojiUI();
-      saveData();
-      renderCategorySubView();
-      showToast(isLeaf ? `"${name}" শেষ স্তর (লেখা সংরক্ষণ পাতা) তৈরি হয়েছে।` : `"${name}" শাখা তৈরি হয়েছে।`);
-    }
-
-    function convertCurrentFolderToLeaf() {
-      if (!isMember || currentPath.length === 0) return;
-      const currentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(currentNode)) return;
-      if (Object.keys(currentNode.children).length > 0) {
-        showToast("শুধুমাত্র খালি শাখাকে শেষ স্তরে রূপান্তর করা যাবে।", true);
-        return;
-      }
-      const parentPath = currentPath.slice(0, -1);
-      const nodeName = currentPath[currentPath.length - 1];
-      const parentNode = getNodeAtPath(currentCategory, parentPath);
-      if (!isTopicTreeNode(parentNode)) return;
-
-      parentNode.children[nodeName] = [];
-      const cfgKey = getNodePathKey(currentCategory, currentPath);
-      const prevCfg = categoryConfig[cfgKey] || {};
-      categoryConfig[cfgKey] = {
-        ...prevCfg,
-        icon: prevCfg.icon || currentNode.icon || getAutoCategoryIcon(nodeName),
-        hasTitle: typeof prevCfg.hasTitle === 'boolean' ? prevCfg.hasTitle : Boolean(currentNode.hasTitle),
-        hasAuthor: typeof prevCfg.hasAuthor === 'boolean' ? prevCfg.hasAuthor : Boolean(currentNode.hasAuthor),
-        hasEra: typeof prevCfg.hasEra === 'boolean' ? prevCfg.hasEra : Boolean(currentNode.hasEra),
-        kind: "topic_leaf"
-      };
-      saveData();
-      renderCategorySubView();
-      showToast(`"${nodeName}" এখন শেষ স্তর — এখানে লেখা সংরক্ষণ ও পড়তে পারবেন।`);
-    }
-
-    function convertCurrentLeafToFolder() {
-      if (!isMember || currentPath.length === 0) return;
-      const currentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!Array.isArray(currentNode)) return;
-      if (currentNode.length > 0) {
-        showToast("লেখা থাকা অবস্থায় শাখায় রূপান্তর করা যাবে না।", true);
-        return;
-      }
-      const parentPath = currentPath.slice(0, -1);
-      const nodeName = currentPath[currentPath.length - 1];
-      const parentNode = getNodeAtPath(currentCategory, parentPath);
-      if (!isTopicTreeNode(parentNode)) return;
-
-      const cfgKey = getNodePathKey(currentCategory, currentPath);
-      const prevCfg = categoryConfig[cfgKey] || {};
-      parentNode.children[nodeName] = {
-        kind: "topic_group",
-        icon: prevCfg.icon || getAutoCategoryIcon(nodeName),
-        hasTitle: typeof prevCfg.hasTitle === 'boolean' ? prevCfg.hasTitle : true,
-        hasAuthor: typeof prevCfg.hasAuthor === 'boolean' ? prevCfg.hasAuthor : true,
-        hasEra: typeof prevCfg.hasEra === 'boolean' ? prevCfg.hasEra : false,
-        children: {}
-      };
-      categoryConfig[cfgKey] = { ...prevCfg, kind: "topic_group" };
-      saveData();
-      renderCategorySubView();
-      showToast(`"${nodeName}" এখন শাখা — এর ভেতরে আরও স্তর যোগ করতে পারবেন।`);
     }
 
     function deleteSubNode(subName) {
       if (!isMember) return;
-      const parentNode = getNodeAtPath(currentCategory, currentPath);
-      if (!isTopicTreeNode(parentNode) || !Object.prototype.hasOwnProperty.call(parentNode.children, subName)) return;
+      const rootVal = archiveItems[currentCategory];
+      if (!isTopicTreeNode(rootVal)) return;
 
-      const targetNode = parentNode.children[subName];
-      const isFolder = isTopicTreeNode(targetNode);
-      const totalItems = countTreeItems(targetNode);
-      const childCount = isFolder ? Object.keys(targetNode.children).length : 0;
-
-      const title = isFolder ? "🗑️ শাখা ও সব উপ-স্তর মুছে ফেলুন" : "🗑️ শেষ স্তরের বাটন মুছে ফেলুন";
-      const msg = isFolder
-        ? `"${subName}" শাখা এবং এর ভেতরের ${toBanglaNumber(childCount)}টি সরাসরি উপ-বাটন ও মোট ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`
-        : `"${subName}" বাটন এবং এর ভেতরের ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`;
-
-      openConfirmModal(
-        title,
-        msg,
-        async () => {
-          const dbIds = collectSupabaseDbIds(targetNode);
-          for (const id of dbIds) {
-            await deleteProverbFromSupabase(id);
-          }
-          delete parentNode.children[subName];
-          deleteDescendantConfigs(getNodePathKey(currentCategory, [...currentPath, subName]));
-          activeDeleteSubNode = null;
-          updateFavouriteBadges();
-          saveData();
-          renderCategorySubView();
-          showToast(`"${subName}" মুছে ফেলা হয়েছে।`, true);
-        },
-        "হ্যাঁ, মুছুন"
-      );
+      if (!currentSubGroup) {
+        const grpNode = rootVal.children[subName];
+        if (!grpNode) return;
+        const topicCount = isTopicTreeNode(grpNode) ? Object.keys(grpNode.children).length : 0;
+        openConfirmModal(
+          "🗑️ বাটন মুছে ফেলুন",
+          `"${subName}" বাটন এবং এর ভেতরের ${toBanglaNumber(topicCount)}টি বিষয় ও সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
+          async () => {
+            if (isTopicTreeNode(grpNode)) {
+              for (const [tName, tList] of Object.entries(grpNode.children)) {
+                if (Array.isArray(tList)) {
+                  for (const entry of tList) {
+                    if (entry && entry.dbId !== null && entry.dbId !== undefined) {
+                      await deleteProverbFromSupabase(entry.dbId);
+                    }
+                  }
+                }
+                delete categoryConfig[`${currentCategory}::${subName}::${tName}`];
+              }
+            }
+            delete rootVal.children[subName];
+            activeDeleteSubNode = null;
+            updateFavouriteBadges();
+            saveData();
+            renderCategorySubView();
+            showToast(`"${subName}" মুছে ফেলা হয়েছে।`, true);
+          },
+          "হ্যাঁ, মুছুন"
+        );
+      } else if (!currentSubTopic) {
+        const grpNode = rootVal.children[currentSubGroup];
+        if (!grpNode || !isTopicTreeNode(grpNode)) return;
+        const itemList = Array.isArray(grpNode.children[subName]) ? grpNode.children[subName] : [];
+        openConfirmModal(
+          "🗑️ বিষয় মুছে ফেলুন",
+          `"${subName}" বিষয় এবং এর ভেতরের ${toBanglaNumber(itemList.length)}টি লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
+          async () => {
+            for (const entry of itemList) {
+              if (entry && entry.dbId !== null && entry.dbId !== undefined) {
+                await deleteProverbFromSupabase(entry.dbId);
+              }
+            }
+            delete grpNode.children[subName];
+            delete categoryConfig[`${currentCategory}::${currentSubGroup}::${subName}`];
+            activeDeleteSubNode = null;
+            updateFavouriteBadges();
+            saveData();
+            renderCategorySubView();
+            showToast(`"${subName}" বিষয় মুছে ফেলা হয়েছে।`, true);
+          },
+          "হ্যাঁ, মুছুন"
+        );
+      }
     }
 
     function toggleSubNodeSearchClearBtn() {
@@ -7472,24 +9087,26 @@
         }
       };
 
-      addStep(getCategoryDisplayName(currentCategory), currentPath.length === 0, () => {
-        currentPath = [];
+      addStep(getCategoryDisplayName(currentCategory), !currentSubGroup, () => {
+        currentSubGroup = '';
+        currentSubTopic = '';
         activeDeleteSubNode = null;
         document.getElementById('subNodeSearchInput').value = '';
         toggleSubNodeSearchClearBtn();
         renderCategorySubView();
       });
 
-      currentPath.forEach((seg, idx) => {
-        const isLast = idx === currentPath.length - 1;
-        addStep(seg, isLast, () => {
-          currentPath = currentPath.slice(0, idx + 1);
+      if (currentSubGroup) {
+        addStep(currentSubGroup, !currentSubTopic, () => {
+          currentSubTopic = '';
           activeDeleteSubNode = null;
           document.getElementById('subNodeSearchInput').value = '';
           toggleSubNodeSearchClearBtn();
           renderCategorySubView();
         });
-      });
+      }
+
+      if (currentSubTopic) addStep(currentSubTopic, true, null);
     }
 
     function renderCategorySubView() {
@@ -7498,8 +9115,6 @@
       const subOptionsBox = document.getElementById('subNodeFieldOptionsBox');
       const subSection = document.getElementById('subNodesSection');
       const leafSection = document.getElementById('leafContentSection');
-      const emptyFolderConvertBar = document.getElementById('emptyFolderLeafConvertBar');
-      const emptyLeafConvertBar = document.getElementById('emptyLeafFolderConvertBar');
       const titleEl = document.getElementById('currentCategoryTitle');
 
       if (!isTopicTreeNode(rootVal)) {
@@ -7507,8 +9122,6 @@
         subOptionsBox.style.display = 'none';
         subSection.style.display = 'none';
         leafSection.style.display = 'block';
-        if (emptyFolderConvertBar) emptyFolderConvertBar.style.display = 'none';
-        if (emptyLeafConvertBar) emptyLeafConvertBar.style.display = 'none';
         const rootCfg = getCatConfig(currentCategory);
         titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
         renderBreadcrumb();
@@ -7517,88 +9130,55 @@
         return;
       }
 
-      const activeNode = getNodeAtPath(currentCategory, currentPath);
-      if (!activeNode) {
-        currentPath = [];
-        renderCategorySubView();
-        return;
-      }
-
       renderBreadcrumb();
       const showCounts = shouldShowButtonCounts();
 
-      // Update header title & icon
-      if (currentPath.length === 0) {
+      if (!currentSubGroup) {
         const rootCfg = getCatConfig(currentCategory);
         titleEl.innerHTML = `${buildCategoryInlineMediaHTML(currentCategory, rootCfg)} <span>${escapeHTML(getCategoryDisplayName(currentCategory))}</span>`;
-      } else {
-        const activeName = currentPath[currentPath.length - 1];
-        const activeKey = getNodePathKey(currentCategory, currentPath);
-        const activeCfg = categoryConfig[activeKey];
-        const activeIcon = getCategoryIcon(activeName, (activeCfg && activeCfg.icon) || (isTopicTreeNode(activeNode) && activeNode.icon));
-        titleEl.innerHTML = `${buildInlineIconBadgeHTML(activeIcon, activeName)} <span>${escapeHTML(activeName)}</span>`;
-      }
-
-      // Case A: Active node is a FOLDER (branch) — can add unlimited child folders or leaf buttons
-      if (isTopicTreeNode(activeNode)) {
-        const parentDisplayName = currentPath.length === 0
-          ? getCategoryDisplayName(currentCategory)
-          : currentPath[currentPath.length - 1];
-
         subCreateBox.style.display = isMember ? 'block' : 'none';
         subOptionsBox.style.display = 'block';
-        document.getElementById('subNodeCreateHeading').textContent = `➕ "${parentDisplayName}"-এর ভেতরে নতুন বাটন তৈরি করুন`;
-        syncSubNodeTypeUI();
-
+        document.getElementById('subNodeCreateHeading').textContent = `➕ নতুন ${currentCategory} বাটন তৈরি করুন`;
+        document.getElementById('subNodeNameLabel').textContent = `${currentCategory}ের নাম`;
+        document.getElementById('newSubNodeName').placeholder = `যেমন: মুসলিম, হিন্দু, বৌদ্ধ...`;
+        document.getElementById('subNodeCreateBtn').textContent = 'বাটন তৈরি করুন';
         if (!createSubNodeIsManualIcon && !document.getElementById('newSubNodeName').value.trim()) {
-          const isLeafSel = Boolean(document.getElementById('subNodeTypeLeaf') && document.getElementById('subNodeTypeLeaf').checked);
-          createSubNodeSelectedIcon = isLeafSel ? "🎵" : "🌙";
+          createSubNodeSelectedIcon = "🌙";
         }
         updateCreateSubNodeEmojiUI();
 
         subSection.style.display = 'block';
         leafSection.style.display = 'none';
-        if (emptyLeafConvertBar) emptyLeafConvertBar.style.display = 'none';
-        document.getElementById('subNodeSearchInput').placeholder = `"${parentDisplayName}"-এর ভেতরের বাটন খুঁজুন...`;
-
-        const childrenObj = activeNode.children || {};
-        const allNames = Object.keys(childrenObj);
-        if (emptyFolderConvertBar) {
-          emptyFolderConvertBar.style.display = (isMember && currentPath.length > 0 && allNames.length === 0) ? 'block' : 'none';
-        }
+        document.getElementById('subNodeSearchInput').placeholder = `${currentCategory}ের নাম খুঁজুন...`;
 
         const rawQuery = document.getElementById('subNodeSearchInput').value;
         const normQuery = normalizeSearchQuery(rawQuery);
         const compactQuery = compactSearchString(rawQuery);
+        const allNames = Object.keys(rootVal.children);
         const names = (normQuery || compactQuery)
-          ? allNames.filter(n => nodeMatchesQuery(n, childrenObj[n], normQuery, compactQuery))
+          ? allNames.filter(n => normalizeSearchQuery(n).includes(normQuery) || compactSearchString(n).includes(compactQuery))
           : allNames;
 
         const grid = document.getElementById('subNodesGrid');
         grid.innerHTML = '';
 
         if (names.length === 0) {
-          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">"${escapeHTML(parentDisplayName)}"-এর ভেতরে এখনো কোনো বাটন যুক্ত করা হয়নি।</div>`;
+          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">এখনো কোনো ${escapeHTML(currentCategory)}ের বাটন যুক্ত করা হয়নি।</div>`;
           syncSmartScrollIndicator();
           return;
         }
 
-        names.forEach(childName => {
-          const childNode = childrenObj[childName];
-          const isFolder = isTopicTreeNode(childNode);
-          const childCfgKey = getNodePathKey(currentCategory, [...currentPath, childName]);
-          const childCfg = categoryConfig[childCfgKey];
-          const iconToShow = getCategoryIcon(childName, (childCfg && childCfg.icon) || (isFolder && childNode.icon));
-          const isShowingDelete = isMember && activeDeleteSubNode === childName;
-
+        names.forEach(groupName => {
+          const grpNode = rootVal.children[groupName];
+          const topicCount = isTopicTreeNode(grpNode) ? Object.keys(grpNode.children).length : 0;
+          const isShowingDelete = isMember && activeDeleteSubNode === groupName;
+          const iconToShow = getCategoryIcon(groupName, grpNode && grpNode.icon);
           const countBadgeHTML = showCounts
-            ? (isFolder
-                ? `<span class="category-count">শাখা: ${escapeHTML(toBanglaNumber(Object.keys(childNode.children).length))} টি</span>`
-                : `<span class="category-count">লেখা: ${escapeHTML(toBanglaNumber(childNode.length))} টি</span>`)
+            ? `<span class="category-count">বিষয়: ${escapeHTML(toBanglaNumber(topicCount))} টি</span>`
             : '';
 
           const btn = document.createElement('div');
-          btn.className = 'category-btn' + (isFolder ? ' topic-tree-cat' : '') + (isShowingDelete ? ' show-delete' : '');
+          btn.className = 'category-btn topic-tree-cat' + (isShowingDelete ? ' show-delete' : '');
           btn.setAttribute('role', 'button');
           btn.setAttribute('tabindex', '0');
 
@@ -7610,8 +9190,8 @@
             : '';
 
           btn.innerHTML = `
-            <div class="category-icon">${buildIconHTML(iconToShow, childName)}</div>
-            <span class="category-name">${escapeHTML(childName)}</span>
+            <div class="category-icon">${buildIconHTML(iconToShow, groupName)}</div>
+            <span class="category-name">${escapeHTML(groupName)}</span>
             ${countBadgeHTML}
             ${memberSubTools}
             <div class="category-delete-bar">
@@ -7625,7 +9205,7 @@
             cfgBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
             cfgBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              openSubNodeFieldConfigModal(isFolder ? 'folder' : 'leaf', childName);
+              openSubNodeFieldConfigModal('group', groupName);
             });
           }
 
@@ -7634,13 +9214,13 @@
             renameBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
             renameBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              openRenameSubNodeModal(isFolder ? 'folder' : 'leaf', childName);
+              openRenameSubNodeModal('group', groupName);
             });
           }
 
           btn.querySelector('.cat-confirm-delete-btn').addEventListener('click', (e) => {
             e.stopPropagation();
-            deleteSubNode(childName);
+            deleteSubNode(groupName);
           });
           btn.querySelector('.cat-cancel-delete-btn').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -7657,7 +9237,7 @@
             pressTimer = setTimeout(() => {
               longPressed = true;
               btn.classList.remove('holding');
-              activeDeleteSubNode = childName;
+              activeDeleteSubNode = groupName;
               renderCategorySubView();
             }, LONG_PRESS_DURATION);
           });
@@ -7672,8 +9252,9 @@
           btn.addEventListener('click', (e) => {
             if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
             if (longPressed) { longPressed = false; return; }
-            if (isMember && activeDeleteSubNode === childName) return;
-            currentPath = [...currentPath, childName];
+            if (isMember && activeDeleteSubNode === groupName) return;
+            currentSubGroup = groupName;
+            currentSubTopic = '';
             activeDeleteSubNode = null;
             document.getElementById('subNodeSearchInput').value = '';
             toggleSubNodeSearchClearBtn();
@@ -7686,22 +9267,152 @@
         return;
       }
 
-      // Case B: Active node is a LEAF (writing/reading page at ANY depth)
-      const leafName = currentPath[currentPath.length - 1];
+      if (!currentSubTopic) {
+        const grpNode = rootVal.children[currentSubGroup];
+        const grpIcon = getCategoryIcon(currentSubGroup, grpNode && grpNode.icon);
+        titleEl.innerHTML = `${buildInlineIconBadgeHTML(grpIcon, currentSubGroup)} <span>${escapeHTML(currentSubGroup)}</span>`;
+        subCreateBox.style.display = isMember ? 'block' : 'none';
+        subOptionsBox.style.display = 'block';
+        document.getElementById('subNodeCreateHeading').textContent = `➕ "${currentSubGroup}"-এর নতুন বিষয় তৈরি করুন`;
+        document.getElementById('subNodeNameLabel').textContent = 'বিষয়ের নাম';
+        document.getElementById('newSubNodeName').placeholder = 'যেমন: গজল, মারফতি গান...';
+        document.getElementById('subNodeCreateBtn').textContent = 'বিষয় তৈরি করুন';
+        if (!createSubNodeIsManualIcon && !document.getElementById('newSubNodeName').value.trim()) {
+          createSubNodeSelectedIcon = "🎵";
+        }
+        updateCreateSubNodeEmojiUI();
+
+        subSection.style.display = 'block';
+        leafSection.style.display = 'none';
+        document.getElementById('subNodeSearchInput').placeholder = 'বিষয়ের নাম খুঁজুন (যেমন: গজল, মারফতি গান)...';
+
+        const childrenObj = isTopicTreeNode(grpNode) ? grpNode.children : {};
+        const rawQuery = document.getElementById('subNodeSearchInput').value;
+        const normQuery = normalizeSearchQuery(rawQuery);
+        const compactQuery = compactSearchString(rawQuery);
+        const allTopics = Object.keys(childrenObj);
+        const topics = (normQuery || compactQuery)
+          ? allTopics.filter(t => normalizeSearchQuery(t).includes(normQuery) || compactSearchString(t).includes(compactQuery))
+          : allTopics;
+
+        const grid = document.getElementById('subNodesGrid');
+        grid.innerHTML = '';
+
+        if (topics.length === 0) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">"${escapeHTML(currentSubGroup)}"-এর ভেতরে এখনো কোনো বিষয় যুক্ত করা হয়নি।</div>`;
+          syncSmartScrollIndicator();
+          return;
+        }
+
+        topics.forEach(topicName => {
+          const itemArr = Array.isArray(childrenObj[topicName]) ? childrenObj[topicName] : [];
+          const isShowingDelete = isMember && activeDeleteSubNode === topicName;
+          const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${topicName}`];
+          const topicIcon = getCategoryIcon(topicName, topicCfg && topicCfg.icon);
+          const countBadgeHTML = showCounts
+            ? `<span class="category-count">লেখা: ${escapeHTML(toBanglaNumber(itemArr.length))} টি</span>`
+            : '';
+
+          const btn = document.createElement('div');
+          btn.className = 'category-btn' + (isShowingDelete ? ' show-delete' : '');
+          btn.setAttribute('role', 'button');
+          btn.setAttribute('tabindex', '0');
+
+          const memberSubTools = isMember
+            ? `<div class="cat-member-tools">
+                 <button type="button" class="cat-fields-btn">⚙️ ঘর</button>
+                 <button type="button" class="cat-rename-btn">✏️ নাম ও আইকন</button>
+               </div>`
+            : '';
+
+          btn.innerHTML = `
+            <div class="category-icon">${buildIconHTML(topicIcon, topicName)}</div>
+            <span class="category-name">${escapeHTML(topicName)}</span>
+            ${countBadgeHTML}
+            ${memberSubTools}
+            <div class="category-delete-bar">
+              <button type="button" class="cat-confirm-delete-btn">🗑️ Delete</button>
+              <button type="button" class="cat-cancel-delete-btn">বাতিল</button>
+            </div>
+          `;
+
+          const cfgBtn = btn.querySelector('.cat-fields-btn');
+          if (cfgBtn) {
+            cfgBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+            cfgBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openSubNodeFieldConfigModal('topic', topicName);
+            });
+          }
+
+          const renameBtn = btn.querySelector('.cat-rename-btn');
+          if (renameBtn) {
+            renameBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+            renameBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openRenameSubNodeModal('topic', topicName);
+            });
+          }
+
+          btn.querySelector('.cat-confirm-delete-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteSubNode(topicName);
+          });
+          btn.querySelector('.cat-cancel-delete-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            activeDeleteSubNode = null;
+            renderCategorySubView();
+          });
+
+          let pressTimer = null;
+          let longPressed = false;
+          btn.addEventListener('pointerdown', (e) => {
+            if (!isMember || e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
+            longPressed = false;
+            btn.classList.add('holding');
+            pressTimer = setTimeout(() => {
+              longPressed = true;
+              btn.classList.remove('holding');
+              activeDeleteSubNode = topicName;
+              renderCategorySubView();
+            }, LONG_PRESS_DURATION);
+          });
+          const cancelPress = () => {
+            btn.classList.remove('holding');
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          };
+          btn.addEventListener('pointerup', cancelPress);
+          btn.addEventListener('pointerleave', cancelPress);
+          btn.addEventListener('pointercancel', cancelPress);
+
+          btn.addEventListener('click', (e) => {
+            if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
+            if (longPressed) { longPressed = false; return; }
+            if (isMember && activeDeleteSubNode === topicName) return;
+            currentSubTopic = topicName;
+            activeDeleteSubNode = null;
+            renderCategorySubView();
+          });
+
+          grid.appendChild(btn);
+        });
+        syncSmartScrollIndicator();
+        return;
+      }
+
+      const topicCfg = categoryConfig[`${currentCategory}::${currentSubGroup}::${currentSubTopic}`];
+      const leafIcon = getCategoryIcon(currentSubTopic, topicCfg && topicCfg.icon);
+      titleEl.innerHTML = `${buildInlineIconBadgeHTML(leafIcon, currentSubTopic)} <span>${escapeHTML(currentSubTopic)}</span>`;
       subCreateBox.style.display = 'none';
       subOptionsBox.style.display = 'none';
       subSection.style.display = 'none';
       leafSection.style.display = 'block';
-      if (emptyFolderConvertBar) emptyFolderConvertBar.style.display = 'none';
-      if (emptyLeafConvertBar) {
-        emptyLeafConvertBar.style.display = (isMember && Array.isArray(activeNode) && activeNode.length === 0) ? 'block' : 'none';
-      }
 
       const leafFields = getTopicLeafFieldsConfig();
       document.getElementById('titleFieldBlock').style.display = leafFields.hasTitle ? 'block' : 'none';
       document.getElementById('authorFieldBlock').style.display = leafFields.hasAuthor ? 'block' : 'none';
       document.getElementById('eraFieldBlock').style.display = leafFields.hasEra ? 'block' : 'none';
-      document.getElementById('mainTextLabel').textContent = `📜 মূল ${leafName} বা লেখা`;
+      document.getElementById('mainTextLabel').textContent = `📜 মূল ${currentSubTopic} বা লেখা`;
       renderItems();
     }
 
@@ -8093,42 +9804,37 @@
         }
 
         if (isTopicTreeNode(rawVal)) {
-          const sanitizeTreeNode = (node, depth = 0) => {
-            if (depth > 60) {
-              return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোর গভীরতা অনেক বেশি।" };
+          const cleanChildren = {};
+          for (const [rawGrpName, rawGrpVal] of Object.entries(rawVal.children)) {
+            const grpName = toSafeString(rawGrpName).trim();
+            if (!grpName) {
+              return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের উপ-বিভাগ পাওয়া গেছে।" };
             }
-            const cleanChildren = {};
-            for (const [rawChildName, rawChildVal] of Object.entries(node.children || {})) {
-              const childName = toSafeString(rawChildName).trim();
-              if (!childName) {
-                return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের বাটন পাওয়া গেছে।" };
-              }
-              if (isTopicTreeNode(rawChildVal)) {
-                const subRes = sanitizeTreeNode(rawChildVal, depth + 1);
-                if (!subRes.valid) return subRes;
-                cleanChildren[childName] = subRes.node;
-              } else if (Array.isArray(rawChildVal)) {
-                const listRes = sanitizeList(rawChildVal);
-                if (!listRes.valid) return listRes;
-                cleanChildren[childName] = listRes.list;
-              } else {
-                return { valid: false, errorMessage: `"${childName}" উপ-বিভাগের কাঠামো সঠিক নয়।` };
-              }
+            if (!isTopicTreeNode(rawGrpVal)) {
+              return { valid: false, errorMessage: `"${grpName}" উপ-বিভাগের কাঠামো সঠিক নয়।` };
             }
-            const outNode = {
-              kind: depth === 0 ? 'topic_root' : 'topic_group',
-              children: cleanChildren
+            const cleanGrand = {};
+            for (const [rawTopicName, rawTopicList] of Object.entries(rawGrpVal.children)) {
+              const topicName = toSafeString(rawTopicName).trim();
+              if (!topicName) {
+                return { valid: false, errorMessage: "বিষয়ভিত্তিক কাঠামোয় খালি নামের বিষয় পাওয়া গেছে।" };
+              }
+              const listRes = sanitizeList(rawTopicList);
+              if (!listRes.valid) return listRes;
+              cleanGrand[topicName] = listRes.list;
+            }
+            const grpNode = {
+              kind: 'topic_group',
+              hasTitle: Boolean(rawGrpVal.hasTitle),
+              hasAuthor: Boolean(rawGrpVal.hasAuthor),
+              hasEra: Boolean(rawGrpVal.hasEra),
+              children: cleanGrand
             };
-            if (depth > 0 || node.hasTitle !== undefined) outNode.hasTitle = Boolean(node.hasTitle);
-            if (depth > 0 || node.hasAuthor !== undefined) outNode.hasAuthor = Boolean(node.hasAuthor);
-            if (depth > 0 || node.hasEra !== undefined) outNode.hasEra = Boolean(node.hasEra);
-            const nodeIcon = sanitizeIconValue(node.icon);
-            if (nodeIcon) outNode.icon = nodeIcon;
-            return { valid: true, node: outNode };
-          };
-          const treeRes = sanitizeTreeNode(rawVal, 0);
-          if (!treeRes.valid) return treeRes;
-          sanitizedItems[catName] = treeRes.node;
+            const grpIcon = sanitizeIconValue(rawGrpVal.icon);
+            if (grpIcon) grpNode.icon = grpIcon;
+            cleanChildren[grpName] = grpNode;
+          }
+          sanitizedItems[catName] = { kind: 'topic_root', children: cleanChildren };
         } else {
           const listRes = sanitizeList(rawVal);
           if (!listRes.valid) return listRes;
@@ -8213,7 +9919,8 @@
       if (!savedOk) return;
 
       currentCategory = "";
-      currentPath = [];
+      currentSubGroup = "";
+      currentSubTopic = "";
       favSelectedCategory = "all";
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
@@ -8301,25 +10008,56 @@
     }
 
     function countCategoryItems(catName) {
-      return countTreeItems(archiveItems[catName]);
+      const val = archiveItems[catName];
+      if (Array.isArray(val)) return val.length;
+      if (isTopicTreeNode(val)) {
+        let total = 0;
+        for (const grp of Object.values(val.children)) {
+          if (isTopicTreeNode(grp)) {
+            for (const leafArr of Object.values(grp.children)) {
+              if (Array.isArray(leafArr)) total += leafArr.length;
+            }
+          }
+        }
+        return total;
+      }
+      return 0;
     }
 
     function collectAllFavouriteEntries() {
       const results = [];
-      traverseTreeLeaves(archiveItems, (list, catName, pathArr) => {
+
+      const scanList = (list, catName, subGroup = "", subTopic = "") => {
+        if (!Array.isArray(list)) return;
         list.forEach((item, idx) => {
           if (item && item.isFavourite) {
             results.push({
               item,
               category: catName,
-              path: pathArr,
-              displayCategory: getDisplayCategoryLabel(catName, pathArr),
+              subGroup,
+              subTopic,
+              displayCategory: getDisplayCategoryLabel(catName, subGroup, subTopic),
               filterGroup: catName,
               originalIndex: idx
             });
           }
         });
-      });
+      };
+
+      for (const [catName, val] of Object.entries(archiveItems)) {
+        if (isTopicTreeNode(val)) {
+          for (const [grpName, grpNode] of Object.entries(val.children)) {
+            if (isTopicTreeNode(grpNode)) {
+              for (const [topicName, leafArr] of Object.entries(grpNode.children)) {
+                scanList(leafArr, catName, grpName, topicName);
+              }
+            }
+          }
+        } else {
+          scanList(val, catName, "", "");
+        }
+      }
+
       return results;
     }
 
@@ -8608,12 +10346,30 @@
         "🗑️ বিভাগ মুছে ফেলুন",
         `"${catName}" বিভাগ এবং এর ভেতরের সব ${toBanglaNumber(totalItems)}টি সংরক্ষিত লেখা স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?`,
         async () => {
-          const dbIds = collectSupabaseDbIds(archiveItems[catName]);
-          for (const id of dbIds) {
-            await deleteProverbFromSupabase(id);
+          const val = archiveItems[catName];
+          if (Array.isArray(val)) {
+            for (const entry of val) {
+              if (entry && entry.dbId !== null && entry.dbId !== undefined) {
+                await deleteProverbFromSupabase(entry.dbId);
+              }
+            }
+          } else if (isTopicTreeNode(val)) {
+            for (const grp of Object.values(val.children)) {
+              if (isTopicTreeNode(grp)) {
+                for (const leafArr of Object.values(grp.children)) {
+                  if (Array.isArray(leafArr)) {
+                    for (const entry of leafArr) {
+                      if (entry && entry.dbId !== null && entry.dbId !== undefined) {
+                        await deleteProverbFromSupabase(entry.dbId);
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
           delete archiveItems[catName];
-          deleteDescendantConfigs(catName);
+          delete categoryConfig[catName];
           activeDeleteCategory = null;
           updateFavouriteBadges();
           saveData();
@@ -8686,8 +10442,17 @@
 
             const val = archiveItems[cat];
             if (isTopicTreeNode(val)) {
-              if (nodeMatchesQuery(cat, val, normQuery, compactQuery)) {
-                return true;
+              for (const [grpName, grpNode] of Object.entries(val.children)) {
+                if (normalizeSearchQuery(grpName).includes(normQuery) || compactSearchString(grpName).includes(compactQuery)) {
+                  return true;
+                }
+                if (isTopicTreeNode(grpNode)) {
+                  for (const topicName of Object.keys(grpNode.children)) {
+                    if (normalizeSearchQuery(topicName).includes(normQuery) || compactSearchString(topicName).includes(compactQuery)) {
+                      return true;
+                    }
+                  }
+                }
               }
             }
             return false;
@@ -8815,7 +10580,8 @@
       activeView = "category";
       syncBodyViewClass();
       currentCategory = catName;
-      currentPath = [];
+      currentSubGroup = "";
+      currentSubTopic = "";
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('mainPage').style.display = 'none';
@@ -8837,7 +10603,8 @@
       activeView = "favourite";
       syncBodyViewClass();
       currentCategory = "";
-      currentPath = [];
+      currentSubGroup = "";
+      currentSubTopic = "";
       favSelectedCategory = "all";
       document.getElementById('mainPage').style.display = 'none';
       document.getElementById('categoryPage').style.display = 'none';
@@ -8901,7 +10668,8 @@
       activeView = "main";
       syncBodyViewClass();
       currentCategory = "";
-      currentPath = [];
+      currentSubGroup = "";
+      currentSubTopic = "";
       activeDeleteCategory = null;
       activeDeleteSubNode = null;
       document.getElementById('categoryPage').style.display = 'none';
@@ -8927,12 +10695,21 @@
       if (isPageTransitionGuardActive()) return;
       armPageTransitionGuard(GHOST_TAP_GUARD_MS);
       const rootVal = archiveItems[currentCategory];
-      if (isTopicTreeNode(rootVal) && currentPath.length > 0) {
-        currentPath = currentPath.slice(0, -1);
-        activeDeleteSubNode = null;
-        renderCategorySubView();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        return;
+      if (isTopicTreeNode(rootVal)) {
+        if (currentSubTopic) {
+          currentSubTopic = "";
+          activeDeleteSubNode = null;
+          renderCategorySubView();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
+        if (currentSubGroup) {
+          currentSubGroup = "";
+          activeDeleteSubNode = null;
+          renderCategorySubView();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
       }
       goHome();
     }
@@ -8979,7 +10756,7 @@
         }
 
         const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-          ? getDbCategoryString(currentCategory, currentPath)
+          ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
           : currentCategory;
 
         const sbRes = existingItem.dbId !== null && existingItem.dbId !== undefined
@@ -9020,7 +10797,7 @@
       }
 
       const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-        ? getDbCategoryString(currentCategory, currentPath)
+        ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
         : currentCategory;
 
       const sbInsertRes = await insertProverbToSupabase({
@@ -9072,11 +10849,27 @@
       if (!itemId) return;
       let targetItem = null;
 
-      traverseTreeLeaves(archiveItems, (list) => {
-        if (targetItem) return;
-        const found = list.find(it => it && it.id === itemId);
-        if (found) targetItem = found;
-      });
+      const findInList = (list) => {
+        if (!Array.isArray(list)) return null;
+        return list.find(it => it && it.id === itemId) || null;
+      };
+
+      for (const val of Object.values(archiveItems)) {
+        if (isTopicTreeNode(val)) {
+          for (const grp of Object.values(val.children)) {
+            if (isTopicTreeNode(grp)) {
+              for (const leafArr of Object.values(grp.children)) {
+                const found = findInList(leafArr);
+                if (found) { targetItem = found; break; }
+              }
+            }
+            if (targetItem) break;
+          }
+        } else {
+          targetItem = findInList(val);
+        }
+        if (targetItem) break;
+      }
 
       if (!targetItem) return;
 
@@ -9223,7 +11016,7 @@
           item.count = updatedFields.count;
 
           const catForDb = isTopicTreeNode(archiveItems[currentCategory])
-            ? `${getDbCategoryString(currentCategory, currentPath)}`
+            ? `${currentCategory} - ${currentSubGroup} - ${currentSubTopic}`
             : currentCategory;
 
           const sbUpdRes = await updateProverbInSupabase(item.dbId, {
@@ -9774,15 +11567,22 @@
     }
 
     function findItemByIdAnywhere(itemId) {
-      let result = null;
-      traverseTreeLeaves(archiveItems, (list, catName, pathArr) => {
-        if (result) return;
-        const found = list.find(i => i && i.id === itemId);
-        if (found) {
-          result = { item: found, displayCategory: getDisplayCategoryLabel(catName, pathArr) };
+      for (const [catName, val] of Object.entries(archiveItems)) {
+        if (isTopicTreeNode(val)) {
+          for (const [grpName, grpNode] of Object.entries(val.children)) {
+            if (isTopicTreeNode(grpNode)) {
+              for (const [tName, list] of Object.entries(grpNode.children)) {
+                const found = (list || []).find(i => i && i.id === itemId);
+                if (found) return { item: found, displayCategory: `${catName} › ${grpName} › ${tName}` };
+              }
+            }
+          }
+        } else if (Array.isArray(val)) {
+          const found = val.find(i => i && i.id === itemId);
+          if (found) return { item: found, displayCategory: catName };
         }
-      });
-      return result;
+      }
+      return null;
     }
 
     function renderERHistory() {
@@ -10115,6 +11915,1457 @@
     function syncReaderFavButton(item) { return syncReaderFavouriteButton(item); }
 
 
+
+    // =========================================================================
+    // 📚 Digital Book Creation System (Universal Multi-Level PDF Engine)
+    // =========================================================================
+    const PDF_PAGE_SIZES_MM = {
+      A4: { w: 210, h: 297 },
+      A5: { w: 148, h: 210 },
+      Letter: { w: 215.9, h: 279.4 }
+    };
+
+    const DEFAULT_PDF_SETTINGS = {
+      bookTitle: 'বাংলা সাহিত্য সংরক্ষণাগার',
+      authorName: 'নির্বাচিত সাহিত্য সংকলন',
+      subtitle: 'আমার ব্যক্তিগত ডিজিটাল বই',
+      coverTemplate: 'royal',
+      coverImage: '',
+      pageSize: 'A4',
+      orientation: 'portrait',
+      fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif",
+      fontSize: 12,
+      textColor: '#111827',
+      bgColor: '#ffffff',
+      marginMm: 18,
+      lineHeight: 1.9,
+      paraGap: 10,
+      showHeader: true,
+      showFooter: true,
+      showPageNum: true,
+      hideCoverPageNum: true,
+      pageNumPos: 'center'
+    };
+
+    let pdfCollection = loadPdfCollection();
+    let pdfBookSettings = loadPdfBookSettings();
+    let pdfSavedCollections = loadPdfSavedCollections();
+    let pdfActiveCollectionId = (safeGetStorage(STORAGE_KEYS.pdfActiveCollectionId).value || '').trim();
+    let pdfSelectionMode = false;
+    let pdfOriginalDocumentTitle = document.title;
+    let pdfActiveTab = 'contents';
+    let pdfPreviewZoom = 'fit';
+    let pdfLastBuiltPages = [];
+    let pdfDragFromIndex = -1;
+    let pdfIsExporting = false;
+
+    function loadPdfBookSettings() {
+      const res = safeGetStorage(STORAGE_KEYS.pdfBookSettings);
+      if (!res.ok || !res.value) return { ...DEFAULT_PDF_SETTINGS };
+      try {
+        const parsed = JSON.parse(res.value);
+        if (!isPlainObject(parsed)) return { ...DEFAULT_PDF_SETTINGS };
+        return { ...DEFAULT_PDF_SETTINGS, ...parsed };
+      } catch (err) {
+        return { ...DEFAULT_PDF_SETTINGS };
+      }
+    }
+
+    function savePdfBookSettings() {
+      safeSetStorage(STORAGE_KEYS.pdfBookSettings, JSON.stringify(pdfBookSettings));
+    }
+
+    function loadPdfSavedCollections() {
+      const res = safeGetStorage(STORAGE_KEYS.pdfSavedCollections);
+      if (!res.ok || !res.value) return [];
+      try {
+        const parsed = JSON.parse(res.value);
+        return Array.isArray(parsed) ? parsed.filter(c => c && typeof c === 'object' && c.id) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function savePdfSavedCollections() {
+      safeSetStorage(STORAGE_KEYS.pdfSavedCollections, JSON.stringify(pdfSavedCollections));
+    }
+
+    function setPdfSelectionMode(enabled) {
+      pdfSelectionMode = Boolean(enabled);
+      document.body.classList.toggle('pdf-selection-mode', pdfSelectionMode);
+      updatePdfBadges();
+      syncAllPdfCardButtons();
+    }
+
+    function togglePdfSelectionMode() {
+      if (pdfSelectionMode) {
+        exitPdfSelectionMode();
+      } else {
+        setPdfSelectionMode(true);
+      }
+    }
+
+    function exitPdfSelectionMode() {
+      setPdfSelectionMode(false);
+    }
+
+    function loadPdfCollection() {
+      const res = safeGetStorage(STORAGE_KEYS.pdfCollection);
+      if (!res.ok || !res.value) return [];
+      try {
+        const parsed = JSON.parse(res.value);
+        if (!Array.isArray(parsed)) return [];
+        const seen = new Set();
+        return parsed.filter(entry => {
+          if (!entry || typeof entry !== 'object') return false;
+          const id = toSafeString(entry.id).trim();
+          if (!id || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function savePdfCollection() {
+      safeSetStorage(STORAGE_KEYS.pdfCollection, JSON.stringify(pdfCollection));
+    }
+
+    // Recursively finds any item across 1, 2, 3, 4, or arbitrary nested category levels
+    function pdfFindItemRecursive(node, itemId, pathParts = []) {
+      if (!node || typeof node !== 'object') return null;
+
+      if (Array.isArray(node)) {
+        const found = node.find(it => it && it.id === itemId);
+        if (found) {
+          return {
+            item: found,
+            displayCategory: pathParts.filter(Boolean).join(' › ')
+          };
+        }
+        return null;
+      }
+
+      if (isPlainObject(node.children)) {
+        for (const [childName, childVal] of Object.entries(node.children)) {
+          const hit = pdfFindItemRecursive(childVal, itemId, [...pathParts, childName]);
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      for (const [key, val] of Object.entries(node)) {
+        if (key === 'kind' || key === 'icon' || key === 'hasTitle' || key === 'hasAuthor' || key === 'hasEra') continue;
+        if (Array.isArray(val) || isPlainObject(val)) {
+          const label = pathParts.length === 0 ? getCategoryDisplayName(key) : key;
+          const hit = pdfFindItemRecursive(val, itemId, [...pathParts, label]);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+
+    function isItemInPdfCollection(itemId) {
+      if (!itemId) return false;
+      return pdfCollection.some(entry => entry.id === itemId);
+    }
+
+    function togglePdfCollectionItem(item, displayCategory = "") {
+      if (!item || !item.id) return;
+      const existingIdx = pdfCollection.findIndex(entry => entry.id === item.id);
+
+      if (existingIdx !== -1) {
+        pdfCollection.splice(existingIdx, 1);
+      } else {
+        pdfCollection.push({
+          id: item.id,
+          displayCategory: toSafeString(displayCategory).trim(),
+          title: toSafeString(item.title),
+          author: toSafeString(item.author),
+          era: toSafeString(item.era),
+          source: toSafeString(item.source),
+          tag: toSafeString(item.tag),
+          text: toSafeString(item.text),
+          notes: Array.isArray(item.notes) ? [...item.notes] : []
+        });
+      }
+
+      savePdfCollection();
+      updatePdfBadges();
+      syncAllPdfCardButtons();
+
+      const modal = document.getElementById('pdfCollectionModal');
+      if (modal && modal.style.display === 'flex') {
+        renderPdfCollectionModal();
+        if (pdfActiveTab === 'preview') renderPdfPreview();
+      }
+    }
+
+    function removeFromPdfCollection(itemId) {
+      const idx = pdfCollection.findIndex(entry => entry.id === itemId);
+      if (idx === -1) return;
+      pdfCollection.splice(idx, 1);
+      savePdfCollection();
+      updatePdfBadges();
+      syncAllPdfCardButtons();
+      renderPdfCollectionModal();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function movePdfCollectionItem(fromIdx, toIdx) {
+      if (fromIdx === toIdx) return;
+      if (fromIdx < 0 || fromIdx >= pdfCollection.length) return;
+      if (toIdx < 0 || toIdx >= pdfCollection.length) return;
+      const [moved] = pdfCollection.splice(fromIdx, 1);
+      pdfCollection.splice(toIdx, 0, moved);
+      savePdfCollection();
+      renderPdfCollectionModal();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function confirmClearPdfCollection() {
+      if (pdfCollection.length === 0) return;
+      openConfirmModal(
+        "🗑️ PDF সংগ্রহ পরিষ্কার করুন",
+        `আপনার PDF সংগ্রহে থাকা ${toBanglaNumber(pdfCollection.length)} টি লেখা তালিকা থেকে সরানো হবে। মূল ওয়েবসাইটের কোনো লেখা মুছবে না।`,
+        () => {
+          pdfCollection = [];
+          pdfActiveCollectionId = '';
+          safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, '');
+          savePdfCollection();
+          updatePdfBadges();
+          syncAllPdfCardButtons();
+          renderPdfCollectionModal();
+          if (pdfActiveTab === 'preview') renderPdfPreview();
+        },
+        "হ্যাঁ, পরিষ্কার করুন"
+      );
+    }
+
+    function updatePdfBadges() {
+      const count = pdfCollection.length;
+      const bnCount = toBanglaNumber(count);
+      const hasItems = count > 0;
+
+      const pillText = pdfSelectionMode
+        ? (hasItems ? `চালু (${bnCount})` : 'চালু')
+        : (hasItems ? `${bnCount} টি` : 'বন্ধ');
+
+      ['menuPdfModePill', 'catMenuPdfModePill', 'favMenuPdfModePill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = pillText;
+          el.classList.toggle('on', pdfSelectionMode);
+        }
+      });
+
+      const selCountText = document.getElementById('pdfSelCountText');
+      if (selCountText) selCountText.textContent = `${bnCount} টি নির্বাচিত`;
+
+      const selMakeBtn = document.getElementById('pdfSelMakeBtn');
+      if (selMakeBtn) selMakeBtn.disabled = !hasItems;
+
+      const modalBadge = document.getElementById('pdfModalCountBadge');
+      if (modalBadge) modalBadge.textContent = `${bnCount} টি লেখা`;
+
+      const genBtn = document.getElementById('pdfGenerateBtn');
+      if (genBtn) genBtn.disabled = !hasItems || pdfIsExporting;
+      const shareBtn = document.getElementById('pdfShareBtn');
+      if (shareBtn) shareBtn.disabled = !hasItems || pdfIsExporting;
+      const printBtn = document.getElementById('pdfPrintVectorBtn');
+      if (printBtn) printBtn.disabled = !hasItems || pdfIsExporting;
+      const clearBtn = document.getElementById('pdfClearAllBtn');
+      if (clearBtn) clearBtn.disabled = !hasItems || pdfIsExporting;
+    }
+
+    function syncAllPdfCardButtons() {
+      document.querySelectorAll('.pdf-select-checkbox[data-pdf-id]').forEach(cb => {
+        const itemId = cb.getAttribute('data-pdf-id');
+        const added = isItemInPdfCollection(itemId);
+        cb.checked = added;
+        const label = cb.closest('.pdf-select-check');
+        if (label) {
+          label.title = added ? 'PDF সংগ্রহ থেকে সরান' : 'PDF সংগ্রহে নির্বাচন করুন';
+          label.setAttribute('aria-label', label.title);
+        }
+        const card = cb.closest('.item-card');
+        if (card) card.classList.toggle('is-pdf-selected', added);
+      });
+    }
+
+    function resolvePdfEntry(entry) {
+      const live = pdfFindItemRecursive(archiveItems, entry.id, []);
+      if (live && live.item) {
+        return {
+          id: live.item.id,
+          displayCategory: live.displayCategory || entry.displayCategory || '',
+          title: toSafeString(live.item.title),
+          author: toSafeString(live.item.author),
+          era: toSafeString(live.item.era),
+          source: toSafeString(live.item.source),
+          tag: toSafeString(live.item.tag),
+          text: toSafeString(live.item.text),
+          notes: Array.isArray(live.item.notes) ? live.item.notes : []
+        };
+      }
+      return entry;
+    }
+
+    function getPdfPageDimensionsMm() {
+      const base = PDF_PAGE_SIZES_MM[pdfBookSettings.pageSize] || PDF_PAGE_SIZES_MM.A4;
+      if (pdfBookSettings.orientation === 'landscape') {
+        return { w: base.h, h: base.w };
+      }
+      return { w: base.w, h: base.h };
+    }
+
+    function getSafePdfFilename(ext = 'pdf') {
+      const rawTitle = (pdfBookSettings.bookTitle || 'বাংলা-সাহিত্য-সংগ্রহ').trim();
+      const cleaned = rawTitle
+        .replace(/[\\/:*?"<>|]+/g, ' ')
+        .replace(/\s+/g, '-')
+        .slice(0, 60)
+        .replace(/^-+|-+$/g, '') || 'bangla-sahitya-book';
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      return `${cleaned}-${stamp}.${ext}`;
+    }
+
+    function openPdfCollectionModal(initialTab = 'contents') {
+      closeAllDropdowns();
+      syncPdfSettingsFormFromState();
+      updatePdfBadges();
+      renderPdfCollectionModal();
+      renderPdfCoverMiniPreview();
+      renderPdfSavedCollectionsList();
+
+      const modal = document.getElementById('pdfCollectionModal');
+      if (modal) modal.style.display = 'flex';
+      document.body.classList.add('pdf-modal-open');
+      switchPdfStudioTab(initialTab);
+    }
+
+    function closePdfCollectionModal() {
+      const modal = document.getElementById('pdfCollectionModal');
+      if (modal) modal.style.display = 'none';
+      document.body.classList.remove('pdf-modal-open');
+    }
+
+    function switchPdfStudioTab(tabName) {
+      const validTabs = ['contents', 'cover', 'settings', 'preview', 'saved'];
+      pdfActiveTab = validTabs.includes(tabName) ? tabName : 'contents';
+
+      document.querySelectorAll('.pdf-tab-btn[data-pdf-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-pdf-tab') === pdfActiveTab);
+      });
+
+      const panelMap = {
+        contents: 'pdfTabContents',
+        cover: 'pdfTabCover',
+        settings: 'pdfTabSettings',
+        preview: 'pdfTabPreview',
+        saved: 'pdfTabSaved'
+      };
+      Object.entries(panelMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === pdfActiveTab);
+      });
+
+      if (pdfActiveTab === 'contents') renderPdfCollectionModal();
+      else if (pdfActiveTab === 'cover') renderPdfCoverMiniPreview();
+      else if (pdfActiveTab === 'preview') renderPdfPreview();
+      else if (pdfActiveTab === 'saved') renderPdfSavedCollectionsList();
+    }
+
+    function syncPdfSettingsFormFromState() {
+      const s = pdfBookSettings;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+
+      setVal('pdfBookTitleInput', s.bookTitle);
+      setVal('pdfBookAuthorInput', s.authorName);
+      setVal('pdfBookSubtitleInput', s.subtitle);
+      setVal('pdfPageSizeSelect', s.pageSize);
+      setVal('pdfFontSelect', s.fontFamily);
+      setVal('pdfFontSizeRange', s.fontSize);
+      setVal('pdfMarginRange', s.marginMm);
+      setVal('pdfLineHeightRange', s.lineHeight);
+      setVal('pdfParaGapRange', s.paraGap);
+      setVal('pdfTextColorInput', s.textColor);
+      setVal('pdfBgColorInput', s.bgColor);
+      setChk('pdfShowHeader', s.showHeader);
+      setChk('pdfShowFooter', s.showFooter);
+      setChk('pdfShowPageNum', s.showPageNum);
+      setChk('pdfHideCoverPageNum', s.hideCoverPageNum);
+
+      const rmBtn = document.getElementById('pdfRemoveCoverImgBtn');
+      if (rmBtn) rmBtn.style.display = s.coverImage ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('#pdfCoverTemplateGrid .pdf-tpl-card').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tpl') === s.coverTemplate);
+      });
+      document.querySelectorAll('.pdf-seg-btn[data-orient]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-orient') === s.orientation);
+      });
+      document.querySelectorAll('.pdf-seg-btn[data-ppos]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-ppos') === s.pageNumPos);
+      });
+
+      const marginVal = document.getElementById('pdfMarginVal');
+      if (marginVal) marginVal.textContent = `${toBanglaNumber(s.marginMm)} মিমি`;
+      const fontSizeVal = document.getElementById('pdfFontSizeVal');
+      if (fontSizeVal) fontSizeVal.textContent = `${toBanglaNumber(s.fontSize)} pt`;
+      const lineHeightVal = document.getElementById('pdfLineHeightVal');
+      if (lineHeightVal) lineHeightVal.textContent = toBanglaNumber(Number(s.lineHeight).toFixed(1));
+      const paraGapVal = document.getElementById('pdfParaGapVal');
+      if (paraGapVal) paraGapVal.textContent = `${toBanglaNumber(s.paraGap)} px`;
+    }
+
+    function onPdfSettingChange() {
+      const getVal = (id, fb) => { const el = document.getElementById(id); return el ? el.value : fb; };
+      const getChk = (id, fb) => { const el = document.getElementById(id); return el ? el.checked : fb; };
+
+      pdfBookSettings.bookTitle = getVal('pdfBookTitleInput', DEFAULT_PDF_SETTINGS.bookTitle);
+      pdfBookSettings.authorName = getVal('pdfBookAuthorInput', DEFAULT_PDF_SETTINGS.authorName);
+      pdfBookSettings.subtitle = getVal('pdfBookSubtitleInput', '');
+      pdfBookSettings.pageSize = getVal('pdfPageSizeSelect', 'A4');
+      pdfBookSettings.fontFamily = getVal('pdfFontSelect', DEFAULT_PDF_SETTINGS.fontFamily);
+      pdfBookSettings.fontSize = parseFloat(getVal('pdfFontSizeRange', 12)) || 12;
+      pdfBookSettings.marginMm = parseInt(getVal('pdfMarginRange', 18), 10) || 18;
+      pdfBookSettings.lineHeight = parseFloat(getVal('pdfLineHeightRange', 1.9)) || 1.9;
+      pdfBookSettings.paraGap = parseInt(getVal('pdfParaGapRange', 10), 10) || 10;
+      pdfBookSettings.textColor = getVal('pdfTextColorInput', '#111827');
+      pdfBookSettings.bgColor = getVal('pdfBgColorInput', '#ffffff');
+      pdfBookSettings.showHeader = getChk('pdfShowHeader', true);
+      pdfBookSettings.showFooter = getChk('pdfShowFooter', true);
+      pdfBookSettings.showPageNum = getChk('pdfShowPageNum', true);
+      pdfBookSettings.hideCoverPageNum = getChk('pdfHideCoverPageNum', true);
+
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      renderPdfCoverMiniPreview();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function selectPdfCoverTemplate(tpl) {
+      pdfBookSettings.coverTemplate = tpl;
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      renderPdfCoverMiniPreview();
+    }
+
+    function setPdfOrientation(orient) {
+      pdfBookSettings.orientation = orient === 'landscape' ? 'landscape' : 'portrait';
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function setPdfPageNumPos(pos) {
+      pdfBookSettings.pageNumPos = ['left', 'center', 'right'].includes(pos) ? pos : 'center';
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function setPdfColor(field, color) {
+      if (field === 'textColor') pdfBookSettings.textColor = color;
+      else if (field === 'bgColor') pdfBookSettings.bgColor = color;
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      if (pdfActiveTab === 'preview') renderPdfPreview();
+    }
+
+    function triggerPdfCoverImagePicker() {
+      const inp = document.getElementById('pdfCoverImageInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    async function handlePdfCoverImageSelected(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast("❌ অনুগ্রহ করে একটি বৈধ ছবি নির্বাচন করুন।", true);
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast("❌ ছবিটি অনেক বড়। ছোট ছবি নির্বাচন করুন।", true);
+        return;
+      }
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 720, 0.82);
+        pdfBookSettings.coverImage = compressed;
+        savePdfBookSettings();
+        syncPdfSettingsFormFromState();
+        renderPdfCoverMiniPreview();
+        showToast("🖼️ প্রচ্ছদের ছবি যুক্ত হয়েছে!");
+      } catch (err) {
+        showToast("❌ ছবিটি প্রক্রিয়াকরণ করা যায়নি।", true);
+      }
+    }
+
+    function removePdfCoverImage() {
+      pdfBookSettings.coverImage = '';
+      savePdfBookSettings();
+      syncPdfSettingsFormFromState();
+      renderPdfCoverMiniPreview();
+    }
+
+    function buildCoverInnerHTML(totalEntriesBn, dateStr, isMini = false) {
+      const s = pdfBookSettings;
+      const title = escapeHTML(s.bookTitle || 'বাংলা সাহিত্য সংরক্ষণাগার');
+      const author = escapeHTML(s.authorName || '');
+      const subtitle = escapeHTML(s.subtitle || '');
+      const hasImg = Boolean(s.coverImage && isSafeImageSource(s.coverImage));
+      const tpl = s.coverTemplate || 'royal';
+
+      const miniScale = isMini ? 'font-size:0.55em;' : '';
+      return `
+        <div class="book-cover-inner tpl-${escapeHTML(tpl)}" style="${miniScale}${isMini ? 'padding:14px 10px;' : ''}">
+          ${hasImg ? `<img class="book-cover-bg-img" src="${escapeHTML(s.coverImage)}" alt="">` : ''}
+          <div class="book-cover-content">
+            <div class="book-cover-ornament">❦ ✦ ❦</div>
+            <div class="book-cover-kicker">বাংলা সাহিত্য সংরক্ষণাগার</div>
+            <div class="book-cover-title" style="${isMini ? 'font-size:13pt;margin:2px 0;' : ''}">${title}</div>
+            ${subtitle ? `<div class="book-cover-subtitle" style="${isMini ? 'font-size:7.5pt;' : ''}">${subtitle}</div>` : ''}
+            ${hasImg ? `<div class="book-cover-photo-frame" style="${isMini ? 'max-height:54px;margin:4px auto;' : ''}"><img src="${escapeHTML(s.coverImage)}" alt="প্রচ্ছদ ছবি"></div>` : ''}
+            <div class="book-cover-rule" style="${isMini ? 'width:38px;margin:3px 0;' : ''}"></div>
+            ${author ? `<div class="book-cover-author" style="${isMini ? 'font-size:8pt;' : ''}">${author}</div>` : ''}
+            <div class="book-cover-meta" style="${isMini ? 'font-size:6.5pt;margin-top:6px;' : ''}">
+              মোট লেখা: ${escapeHTML(totalEntriesBn)} টি<br>
+              সংকলনের তারিখ: ${escapeHTML(dateStr)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPdfCoverMiniPreview() {
+      const box = document.getElementById('pdfCoverMiniPreview');
+      if (!box) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+      const totalBn = toBanglaNumber(pdfCollection.length);
+      box.style.fontFamily = pdfBookSettings.fontFamily;
+      box.innerHTML = buildCoverInnerHTML(totalBn, dateStr, true);
+    }
+
+    // =========================================================================
+    // TAB 1: Drag-and-Drop Reorderable Contents List
+    // =========================================================================
+    function renderPdfCollectionModal() {
+      const listEl = document.getElementById('pdfCollectionList');
+      if (!listEl) return;
+
+      updatePdfBadges();
+      listEl.innerHTML = '';
+      const count = pdfCollection.length;
+
+      if (count === 0) {
+        listEl.innerHTML = `<div class="empty-state">📚 আপনার PDF সংগ্রহে এখনো কোনো লেখা যুক্ত করা হয়নি। থ্রি ডট (⋮) মেনু থেকে <strong>PDF সংগ্রহ</strong> চালু করে পছন্দের লেখার পাশের চেকবক্সে টিক দিন।</div>`;
+        return;
+      }
+
+      pdfCollection.forEach((rawEntry, idx) => {
+        const entry = resolvePdfEntry(rawEntry);
+        const row = document.createElement('div');
+        row.className = 'pdf-collection-item';
+        row.draggable = true;
+        row.setAttribute('data-pdf-idx', String(idx));
+
+        row.addEventListener('dragstart', (e) => {
+          pdfDragFromIndex = idx;
+          row.classList.add('is-dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(idx));
+          }
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('is-dragging');
+          listEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+          pdfDragFromIndex = -1;
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          row.classList.add('drag-over');
+        });
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('drag-over');
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          const from = pdfDragFromIndex !== -1
+            ? pdfDragFromIndex
+            : parseInt((e.dataTransfer && e.dataTransfer.getData('text/plain')) || '-1', 10);
+          if (from >= 0 && from !== idx) {
+            movePdfCollectionItem(from, idx);
+          }
+        });
+
+        const handle = document.createElement('div');
+        handle.className = 'pdf-drag-handle';
+        handle.textContent = '⋮⋮';
+        handle.title = 'টেনে ক্রম পরিবর্তন করুন';
+        row.appendChild(handle);
+
+        const previewSnippet = (entry.text || '').replace(/\s+/g, ' ').trim();
+        const displayTitle = entry.title || (previewSnippet.length > 52 ? previewSnippet.slice(0, 52) + '…' : previewSnippet) || 'শিরোনামহীন লেখা';
+
+        const metaParts = [];
+        if (entry.displayCategory) metaParts.push(entry.displayCategory);
+        if (entry.tag) metaParts.push(entry.tag);
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'pdf-item-info';
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'pdf-item-meta';
+        metaEl.textContent = `${toBanglaNumber(idx + 1)}. ${metaParts.join(' • ') || 'সাধারণ বিভাগ'}`;
+        infoDiv.appendChild(metaEl);
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'pdf-item-title';
+        titleEl.textContent = displayTitle;
+        infoDiv.appendChild(titleEl);
+
+        if (entry.author) {
+          const authorEl = document.createElement('div');
+          authorEl.className = 'pdf-item-author';
+          authorEl.textContent = `✍️ ${entry.author}`;
+          infoDiv.appendChild(authorEl);
+        }
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'pdf-item-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'pdf-move-btn';
+        upBtn.textContent = '↑';
+        upBtn.title = 'উপরে নিন';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => movePdfCollectionItem(idx, idx - 1));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'pdf-move-btn';
+        downBtn.textContent = '↓';
+        downBtn.title = 'নিচে নিন';
+        downBtn.disabled = idx === count - 1;
+        downBtn.addEventListener('click', () => movePdfCollectionItem(idx, idx + 1));
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'pdf-item-remove-btn';
+        rmBtn.textContent = '✕';
+        rmBtn.title = 'সংগ্রহ থেকে বাদ দিন';
+        rmBtn.setAttribute('aria-label', 'সংগ্রহ থেকে বাদ দিন');
+        rmBtn.addEventListener('click', () => removeFromPdfCollection(rawEntry.id));
+
+        actionsDiv.appendChild(upBtn);
+        actionsDiv.appendChild(downBtn);
+        actionsDiv.appendChild(rmBtn);
+
+        row.appendChild(infoDiv);
+        row.appendChild(actionsDiv);
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // EXACT DOM PAGINATION ENGINE (Preview == PDF == Print — Real TOC Page #s)
+    // =========================================================================
+    function createBookPageElement(opts) {
+      const {
+        pageNumber,
+        isCover = false,
+        dims,
+        settings,
+        innerHTML = '',
+        contentNode = null,
+        id = ''
+      } = opts;
+
+      const page = document.createElement('div');
+      page.className = 'book-page' + (isCover ? ' is-cover' : '');
+      if (id) page.id = id;
+      page.style.setProperty('--bp-width', `${dims.w}mm`);
+      page.style.setProperty('--bp-height', `${dims.h}mm`);
+      page.style.setProperty('--bp-margin', `${settings.marginMm}mm`);
+      page.style.setProperty('--bp-font', settings.fontFamily);
+      page.style.setProperty('--bp-font-size', `${settings.fontSize}pt`);
+      page.style.setProperty('--bp-line-height', String(settings.lineHeight));
+      page.style.setProperty('--bp-para-gap', `${settings.paraGap}px`);
+      page.style.setProperty('--bp-color', settings.textColor);
+      page.style.setProperty('--bp-bg', settings.bgColor);
+
+      if (isCover) {
+        page.innerHTML = innerHTML;
+        if (settings.showPageNum && !settings.hideCoverPageNum) {
+          const pNum = document.createElement('div');
+          pNum.className = 'book-cover-page-num';
+          pNum.style.textAlign = settings.pageNumPos || 'center';
+          pNum.textContent = toBanglaNumber(pageNumber);
+          page.appendChild(pNum);
+        }
+        return page;
+      }
+
+      if (settings.showHeader) {
+        const hdr = document.createElement('div');
+        hdr.className = 'book-page-header';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'bp-hf-title';
+        titleSpan.textContent = settings.bookTitle || 'বাংলা সাহিত্য সংরক্ষণাগার';
+        const rightSpan = document.createElement('span');
+        rightSpan.textContent = '';
+        hdr.appendChild(titleSpan);
+        hdr.appendChild(rightSpan);
+        page.appendChild(hdr);
+      }
+
+      const content = document.createElement('div');
+      content.className = 'book-page-content';
+      if (contentNode) content.appendChild(contentNode);
+      else content.innerHTML = innerHTML;
+      page.appendChild(content);
+
+      if (settings.showFooter || settings.showPageNum) {
+        const ftr = document.createElement('div');
+        ftr.className = 'book-page-footer';
+        const left = document.createElement('div');
+        left.className = 'bp-ft-left';
+        const center = document.createElement('div');
+        center.className = 'bp-ft-center';
+        const right = document.createElement('div');
+        right.className = 'bp-ft-right';
+
+        if (settings.showFooter) {
+          const archiveText = 'বাংলা সাহিত্য সংরক্ষণাগার';
+          if (settings.pageNumPos === 'left') right.textContent = archiveText;
+          else left.textContent = archiveText;
+        }
+
+        if (settings.showPageNum) {
+          const numSpan = document.createElement('span');
+          numSpan.className = 'book-page-num-pill';
+          numSpan.textContent = `পৃষ্ঠা ${toBanglaNumber(pageNumber)}`;
+          if (settings.pageNumPos === 'left') left.appendChild(numSpan);
+          else if (settings.pageNumPos === 'right') right.appendChild(numSpan);
+          else center.appendChild(numSpan);
+        }
+
+        ftr.appendChild(left);
+        ftr.appendChild(center);
+        ftr.appendChild(right);
+        page.appendChild(ftr);
+      }
+
+      return page;
+    }
+
+    function buildEntryBlocks(entry) {
+      const blocks = [];
+      const catBadgeLine = [entry.displayCategory, entry.tag].filter(Boolean).join(' • ');
+
+      if (catBadgeLine || entry.title || entry.author) {
+        const hdr = document.createElement('div');
+        hdr.className = 'bp-entry-header';
+        if (catBadgeLine) {
+          const c = document.createElement('div');
+          c.className = 'bp-entry-cat';
+          c.textContent = catBadgeLine;
+          hdr.appendChild(c);
+        }
+        if (entry.title) {
+          const t = document.createElement('h2');
+          t.className = 'bp-entry-title';
+          t.textContent = entry.title;
+          hdr.appendChild(t);
+        }
+        if (entry.author) {
+          const a = document.createElement('div');
+          a.className = 'bp-entry-author';
+          a.textContent = `— ${entry.author}`;
+          hdr.appendChild(a);
+        }
+        blocks.push(hdr);
+      }
+
+      const rawText = toSafeString(entry.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const paragraphs = rawText.split(/\n{2,}/).filter(p => p.trim().length > 0);
+      if (paragraphs.length === 0 && rawText.trim()) {
+        paragraphs.push(rawText.trim());
+      }
+      paragraphs.forEach(pText => {
+        const p = document.createElement('p');
+        p.className = 'bp-entry-para';
+        p.textContent = pText.trim();
+        blocks.push(p);
+      });
+
+      if (entry.era) {
+        const box = document.createElement('div');
+        box.className = 'bp-entry-meta-box';
+        box.textContent = `সময়কাল: ${entry.era}`;
+        blocks.push(box);
+      }
+      if (entry.source) {
+        const box = document.createElement('div');
+        box.className = 'bp-entry-meta-box';
+        box.textContent = `উৎস / রেফারেন্স: ${entry.source}`;
+        blocks.push(box);
+      }
+      if (Array.isArray(entry.notes) && entry.notes.length > 0) {
+        const box = document.createElement('div');
+        box.className = 'bp-entry-meta-box';
+        box.textContent = entry.notes.join('\n');
+        blocks.push(box);
+      }
+
+      return blocks;
+    }
+
+    function splitLongParagraphForHeight(pEl, container, maxHeightPx) {
+      const text = pEl.textContent || '';
+      const words = text.split(/(\s+)/);
+      if (words.length <= 4) return [pEl];
+
+      const testP = pEl.cloneNode(false);
+      container.appendChild(testP);
+
+      const chunks = [];
+      let current = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const candidate = current + words[i];
+        testP.textContent = candidate;
+        if (container.scrollHeight > maxHeightPx + 1 && current.trim().length > 0) {
+          chunks.push(current.trim());
+          current = words[i].trimStart();
+          testP.textContent = current;
+        } else {
+          current = candidate;
+        }
+      }
+      if (current.trim().length > 0) chunks.push(current.trim());
+      container.removeChild(testP);
+
+      if (chunks.length <= 1) return [pEl];
+      return chunks.map(c => {
+        const clone = pEl.cloneNode(false);
+        clone.textContent = c;
+        return clone;
+      });
+    }
+
+    function buildPaginatedBookPages() {
+      const resolvedEntries = pdfCollection.map(resolvePdfEntry).filter(e => e && toSafeString(e.text).trim());
+      const dims = getPdfPageDimensionsMm();
+      const s = { ...pdfBookSettings };
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+      const totalEntriesBn = toBanglaNumber(resolvedEntries.length);
+
+      const measureBox = document.getElementById('pdfMeasureContainer');
+      measureBox.innerHTML = '';
+      measureBox.classList.add('measuring');
+
+      // Probe exact usable content height inside a real styled .book-page
+      const probePage = createBookPageElement({
+        pageNumber: 2,
+        isCover: false,
+        dims,
+        settings: s,
+        innerHTML: ''
+      });
+      measureBox.appendChild(probePage);
+      const probeContent = probePage.querySelector('.book-page-content');
+      const maxContentH = probeContent.clientHeight;
+      measureBox.removeChild(probePage);
+
+      // Estimate how many TOC pages we need
+      const tocMeasureWrap = document.createElement('div');
+      tocMeasureWrap.className = 'bp-toc-list';
+      const tocPageEl = createBookPageElement({ pageNumber: 2, isCover: false, dims, settings: s, contentNode: tocMeasureWrap });
+      const tocHeading = document.createElement('div');
+      tocHeading.className = 'bp-toc-heading';
+      tocHeading.textContent = 'সূচিপত্র';
+      tocPageEl.querySelector('.book-page-content').prepend(tocHeading);
+      measureBox.appendChild(tocPageEl);
+      const tocInner = tocPageEl.querySelector('.book-page-content');
+
+      const tocGroups = [];
+      let curTocGroup = [];
+      resolvedEntries.forEach((entry, idx) => {
+        const rawText = toSafeString(entry.text).replace(/\s+/g, ' ').trim();
+        const tocTitle = entry.title || (rawText.length > 56 ? rawText.slice(0, 56) + '…' : rawText) || `লেখা ${toBanglaNumber(idx + 1)}`;
+        const linkEl = document.createElement('div');
+        linkEl.className = 'bp-toc-link';
+        linkEl.innerHTML = `
+          <div class="bp-toc-left">
+            <span class="bp-toc-item-title">${escapeHTML(toBanglaNumber(idx + 1))}. ${escapeHTML(tocTitle)}</span>
+            ${entry.displayCategory ? `<span class="bp-toc-item-cat">${escapeHTML(entry.displayCategory)}${entry.author ? ' • ' + escapeHTML(entry.author) : ''}</span>` : (entry.author ? `<span class="bp-toc-item-cat">${escapeHTML(entry.author)}</span>` : '')}
+          </div>
+          <span class="bp-toc-page-num">পৃষ্ঠা ৯৯৯</span>
+        `;
+        tocMeasureWrap.appendChild(linkEl);
+        if (curTocGroup.length > 0 && tocInner.scrollHeight > maxContentH + 1) {
+          tocMeasureWrap.removeChild(linkEl);
+          tocGroups.push(curTocGroup);
+          curTocGroup = [{ entry, idx, tocTitle }];
+          tocMeasureWrap.innerHTML = '';
+          tocMeasureWrap.appendChild(linkEl);
+        } else {
+          curTocGroup.push({ entry, idx, tocTitle });
+        }
+      });
+      if (curTocGroup.length > 0) tocGroups.push(curTocGroup);
+      if (tocGroups.length === 0) tocGroups.push([]);
+      measureBox.removeChild(tocPageEl);
+
+      // Paginate actual content entries starting after Cover (1) + TOC pages
+      const contentStartPageNum = 1 + tocGroups.length + 1;
+      const tocEntriesWithPage = [];
+      const contentPageNodes = [];
+
+      resolvedEntries.forEach((entry, idx) => {
+        const entryStartPageNum = contentStartPageNum + contentPageNodes.length;
+        const rawText = toSafeString(entry.text).replace(/\s+/g, ' ').trim();
+        const tocTitle = entry.title || (rawText.length > 56 ? rawText.slice(0, 56) + '…' : rawText) || `লেখা ${toBanglaNumber(idx + 1)}`;
+        tocEntriesWithPage.push({
+          idx,
+          tocTitle,
+          displayCategory: entry.displayCategory || '',
+          author: entry.author || '',
+          pageNumber: entryStartPageNum
+        });
+
+        const blocks = buildEntryBlocks(entry);
+        let curPageNum = entryStartPageNum;
+        let curContent = document.createElement('div');
+        let curPage = createBookPageElement({
+          pageNumber: curPageNum,
+          isCover: false,
+          dims,
+          settings: s,
+          contentNode: curContent,
+          id: `book-page-${curPageNum}`
+        });
+        measureBox.appendChild(curPage);
+        const curContainer = curPage.querySelector('.book-page-content');
+
+        const flushPage = () => {
+          measureBox.removeChild(curPage);
+          contentPageNodes.push(curPage);
+          curPageNum = contentStartPageNum + contentPageNodes.length;
+          curContent = document.createElement('div');
+          curPage = createBookPageElement({
+            pageNumber: curPageNum,
+            isCover: false,
+            dims,
+            settings: s,
+            contentNode: curContent,
+            id: `book-page-${curPageNum}`
+          });
+          measureBox.appendChild(curPage);
+        };
+
+        for (let b = 0; b < blocks.length; b++) {
+          const block = blocks[b];
+          curContent.appendChild(block);
+          const liveContainer = curPage.querySelector('.book-page-content');
+          if (liveContainer.scrollHeight > maxContentH + 1) {
+            curContent.removeChild(block);
+            if (curContent.childNodes.length > 0) {
+              flushPage();
+              curContent.appendChild(block);
+              const nextContainer = curPage.querySelector('.book-page-content');
+              if (nextContainer.scrollHeight > maxContentH + 1 && block.tagName === 'P') {
+                curContent.removeChild(block);
+                const splitParts = splitLongParagraphForHeight(block, curContent, maxContentH);
+                splitParts.forEach((part, pIdx) => {
+                  if (pIdx > 0) flushPage();
+                  curContent.appendChild(part);
+                });
+              }
+            } else if (block.tagName === 'P') {
+              const splitParts = splitLongParagraphForHeight(block, curContent, maxContentH);
+              splitParts.forEach((part, pIdx) => {
+                if (pIdx > 0) flushPage();
+                curContent.appendChild(part);
+              });
+            } else {
+              curContent.appendChild(block);
+            }
+          }
+        }
+
+        measureBox.removeChild(curPage);
+        contentPageNodes.push(curPage);
+      });
+
+      measureBox.classList.remove('measuring');
+      measureBox.innerHTML = '';
+
+      // 1. Cover Page
+      const pages = [];
+      pages.push(createBookPageElement({
+        pageNumber: 1,
+        isCover: true,
+        dims,
+        settings: s,
+        innerHTML: buildCoverInnerHTML(totalEntriesBn, dateStr, false),
+        id: 'book-page-1'
+      }));
+
+      // 2. Automatic Table of Contents Page(s) with exact clickable page numbers
+      tocGroups.forEach((group, gIdx) => {
+        const tocWrap = document.createElement('div');
+        const heading = document.createElement('div');
+        heading.className = 'bp-toc-heading';
+        heading.textContent = gIdx === 0 ? 'সূচিপত্র' : 'সূচিপত্র (চলমান)';
+        tocWrap.appendChild(heading);
+
+        const list = document.createElement('div');
+        list.className = 'bp-toc-list';
+        group.forEach(itemRef => {
+          const info = tocEntriesWithPage.find(x => x.idx === itemRef.idx);
+          const targetPage = info ? info.pageNumber : contentStartPageNum;
+          const a = document.createElement('a');
+          a.className = 'bp-toc-link';
+          a.href = `#book-page-${targetPage}`;
+          a.innerHTML = `
+            <div class="bp-toc-left">
+              <span class="bp-toc-item-title">${escapeHTML(toBanglaNumber(itemRef.idx + 1))}. ${escapeHTML(itemRef.tocTitle)}</span>
+              ${info && (info.displayCategory || info.author) ? `<span class="bp-toc-item-cat">${escapeHTML([info.displayCategory, info.author].filter(Boolean).join(' • '))}</span>` : ''}
+            </div>
+            <span class="bp-toc-page-num">${escapeHTML(toBanglaNumber(targetPage))}</span>
+          `;
+          a.addEventListener('click', (e) => {
+            const targetInPreview = document.querySelector(`#pdfPreviewStage [data-preview-page="${targetPage}"]`);
+            if (targetInPreview) {
+              e.preventDefault();
+              targetInPreview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+          list.appendChild(a);
+        });
+        tocWrap.appendChild(list);
+
+        const tocPageNum = 2 + gIdx;
+        pages.push(createBookPageElement({
+          pageNumber: tocPageNum,
+          isCover: false,
+          dims,
+          settings: s,
+          contentNode: tocWrap,
+          id: `book-page-${tocPageNum}`
+        }));
+      });
+
+      // 3. Content Pages
+      contentPageNodes.forEach(p => pages.push(p));
+
+      pdfLastBuiltPages = pages;
+      return pages;
+    }
+
+    // =========================================================================
+    // TAB 4: Live PDF Preview (Exact same DOM nodes as Export & Print)
+    // =========================================================================
+    function setPdfPreviewZoom(zoom) {
+      pdfPreviewZoom = zoom;
+      renderPdfPreview();
+    }
+
+    function renderPdfPreview() {
+      const stage = document.getElementById('pdfPreviewStage');
+      const statsEl = document.getElementById('pdfPreviewStats');
+      if (!stage) return;
+
+      stage.innerHTML = '';
+      if (pdfCollection.length === 0) {
+        if (statsEl) statsEl.textContent = 'মোট ০ পৃষ্ঠা';
+        stage.innerHTML = `<div class="empty-state" style="width:100%;max-width:420px;background:#fff;">Preview দেখার জন্য প্রথমে অন্তত একটি লেখা নির্বাচন করুন।</div>`;
+        return;
+      }
+
+      const pages = buildPaginatedBookPages();
+      const dims = getPdfPageDimensionsMm();
+      const pxPerMm = 96 / 25.4;
+      const naturalW = dims.w * pxPerMm;
+      const naturalH = dims.h * pxPerMm;
+      const stageAvailW = Math.max(260, stage.clientWidth - 28);
+      const scale = pdfPreviewZoom === 'fit'
+        ? Math.min(0.85, Math.max(0.32, stageAvailW / naturalW))
+        : Number(pdfPreviewZoom) || 0.55;
+
+      if (statsEl) {
+        statsEl.textContent = `মোট ${toBanglaNumber(pages.length)} পৃষ্ঠা • ${pdfBookSettings.pageSize} (${pdfBookSettings.orientation === 'landscape' ? 'Landscape' : 'Portrait'})`;
+      }
+
+      pages.forEach((pageNode, idx) => {
+        const frame = document.createElement('div');
+        frame.className = 'pdf-preview-page-frame';
+        frame.setAttribute('data-preview-page', String(idx + 1));
+
+        const slot = document.createElement('div');
+        slot.className = 'pdf-preview-page-slot';
+        slot.style.width = `${Math.round(naturalW * scale)}px`;
+        slot.style.height = `${Math.round(naturalH * scale)}px`;
+
+        pageNode.style.transform = `scale(${scale.toFixed(4)})`;
+        slot.appendChild(pageNode);
+
+        const label = document.createElement('div');
+        label.className = 'pdf-preview-page-label';
+        label.textContent = idx === 0 ? 'প্রচ্ছদ (পৃষ্ঠা ১)' : `পৃষ্ঠা ${toBanglaNumber(idx + 1)} / ${toBanglaNumber(pages.length)}`;
+
+        frame.appendChild(slot);
+        frame.appendChild(label);
+        stage.appendChild(frame);
+      });
+    }
+
+    // =========================================================================
+    // TAB 5: Saved Collections (Save, Load, Duplicate, Delete)
+    // =========================================================================
+    function saveCurrentPdfCollectionAs() {
+      const inp = document.getElementById('pdfSaveNameInput');
+      const name = (inp ? inp.value.trim() : '') || (pdfBookSettings.bookTitle || '').trim();
+      if (!name) {
+        showToast("সংগ্রহের একটি নাম লিখুন।", true);
+        return;
+      }
+      if (pdfCollection.length === 0) {
+        showToast("সংরক্ষণের আগে অন্তত একটি লেখা নির্বাচন করুন।", true);
+        return;
+      }
+
+      const payload = {
+        id: `pdfcol_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        items: pdfCollection.map(e => ({ ...e })),
+        settings: { ...pdfBookSettings },
+        updatedAt: new Date().toISOString()
+      };
+
+      pdfSavedCollections.unshift(payload);
+      pdfActiveCollectionId = payload.id;
+      safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, pdfActiveCollectionId);
+      savePdfSavedCollections();
+      if (inp) inp.value = '';
+      renderPdfSavedCollectionsList();
+      showToast(`💾 "${name}" সংগ্রহ সংরক্ষিত হয়েছে!`);
+    }
+
+    function loadSavedPdfCollection(colId) {
+      const found = pdfSavedCollections.find(c => c.id === colId);
+      if (!found) return;
+      pdfCollection = Array.isArray(found.items) ? found.items.map(e => ({ ...e })) : [];
+      pdfBookSettings = { ...DEFAULT_PDF_SETTINGS, ...(found.settings || {}) };
+      pdfActiveCollectionId = found.id;
+      safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, pdfActiveCollectionId);
+      savePdfCollection();
+      savePdfBookSettings();
+      updatePdfBadges();
+      syncAllPdfCardButtons();
+      syncPdfSettingsFormFromState();
+      renderPdfCollectionModal();
+      renderPdfCoverMiniPreview();
+      renderPdfSavedCollectionsList();
+      showToast(`📂 "${found.name}" খোলা হয়েছে!`);
+      switchPdfStudioTab('contents');
+    }
+
+    function duplicateSavedPdfCollection(colId) {
+      const found = pdfSavedCollections.find(c => c.id === colId);
+      if (!found) return;
+      const copy = {
+        id: `pdfcol_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: `${found.name} (কপি)`,
+        items: Array.isArray(found.items) ? found.items.map(e => ({ ...e })) : [],
+        settings: { ...(found.settings || DEFAULT_PDF_SETTINGS) },
+        updatedAt: new Date().toISOString()
+      };
+      pdfSavedCollections.unshift(copy);
+      savePdfSavedCollections();
+      renderPdfSavedCollectionsList();
+      showToast(`📑 "${copy.name}" তৈরি হয়েছে!`);
+    }
+
+    function deleteSavedPdfCollection(colId) {
+      const found = pdfSavedCollections.find(c => c.id === colId);
+      if (!found) return;
+      openConfirmModal(
+        "🗑️ সংরক্ষিত সংগ্রহ মুছুন",
+        `"${found.name}" সংগ্রহটি মুছে ফেলতে চান? মূল ওয়েবসাইটের কোনো লেখা মুছবে না।`,
+        () => {
+          pdfSavedCollections = pdfSavedCollections.filter(c => c.id !== colId);
+          if (pdfActiveCollectionId === colId) {
+            pdfActiveCollectionId = '';
+            safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, '');
+          }
+          savePdfSavedCollections();
+          renderPdfSavedCollectionsList();
+        },
+        "হ্যাঁ, মুছুন"
+      );
+    }
+
+    function renderPdfSavedCollectionsList() {
+      const box = document.getElementById('pdfSavedCollectionsList');
+      if (!box) return;
+      box.innerHTML = '';
+
+      if (pdfSavedCollections.length === 0) {
+        box.innerHTML = `<div class="empty-state">এখনো কোনো PDF সংগ্রহ সংরক্ষণ করা হয়নি। উপরে নাম লিখে সংরক্ষণ করুন।</div>`;
+        return;
+      }
+
+      pdfSavedCollections.forEach(col => {
+        const card = document.createElement('div');
+        card.className = 'pdf-saved-card' + (col.id === pdfActiveCollectionId ? ' is-active' : '');
+        const itemCount = Array.isArray(col.items) ? col.items.length : 0;
+        const dateLabel = col.updatedAt
+          ? new Date(col.updatedAt).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' })
+          : '';
+        const sizeLabel = (col.settings && col.settings.pageSize) ? col.settings.pageSize : 'A4';
+
+        card.innerHTML = `
+          <div class="pdf-saved-info">
+            <div class="pdf-saved-name">${escapeHTML(col.name)}</div>
+            <div class="pdf-saved-meta">${toBanglaNumber(itemCount)} টি লেখা • ${escapeHTML(sizeLabel)}${dateLabel ? ' • ' + escapeHTML(dateLabel) : ''}</div>
+          </div>
+          <div class="pdf-saved-actions">
+            <button type="button" class="pdf-mini-action-btn primary">খুলুন</button>
+            <button type="button" class="pdf-mini-action-btn">কপি</button>
+            <button type="button" class="pdf-mini-action-btn danger">মুছুন</button>
+          </div>
+        `;
+        const btns = card.querySelectorAll('button');
+        btns[0].addEventListener('click', () => loadSavedPdfCollection(col.id));
+        btns[1].addEventListener('click', () => duplicateSavedPdfCollection(col.id));
+        btns[2].addEventListener('click', () => deleteSavedPdfCollection(col.id));
+        box.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // EXPORT ENGINE: Real Bengali PDF Blob (Download & Share) + Vector Print
+    // =========================================================================
+    function setPdfExportStatus(show, msg = '') {
+      const el = document.getElementById('pdfExportStatus');
+      if (!el) return;
+      if (msg) el.textContent = msg;
+      el.classList.toggle('show', show);
+    }
+
+    async function waitForBengaliFonts() {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 2200))]);
+      }
+    }
+
+    async function buildRealPdfBlob() {
+      if (typeof window.html2canvas !== 'function' || !(window.jspdf && window.jspdf.jsPDF)) {
+        return null;
+      }
+
+      await waitForBengaliFonts();
+      const pages = buildPaginatedBookPages();
+      if (!pages.length) return null;
+
+      const dims = getPdfPageDimensionsMm();
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: pdfBookSettings.orientation === 'landscape' ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: [dims.w, dims.h],
+        compress: true
+      });
+
+      const captureHost = document.getElementById('pdfMeasureContainer');
+      captureHost.innerHTML = '';
+      captureHost.classList.add('measuring');
+
+      try {
+        for (let i = 0; i < pages.length; i++) {
+          setPdfExportStatus(true, `⏳ PDF তৈরি হচ্ছে... (পৃষ্ঠা ${toBanglaNumber(i + 1)} / ${toBanglaNumber(pages.length)})`);
+          const clone = pages[i].cloneNode(true);
+          clone.style.transform = 'none';
+          captureHost.innerHTML = '';
+          captureHost.appendChild(clone);
+
+          const canvas = await window.html2canvas(clone, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: pdfBookSettings.bgColor || '#ffffff',
+            logging: false
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.92);
+          if (i > 0) pdf.addPage([dims.w, dims.h], pdfBookSettings.orientation === 'landscape' ? 'landscape' : 'portrait');
+          pdf.addImage(imgData, 'JPEG', 0, 0, dims.w, dims.h, undefined, 'FAST');
+        }
+      } finally {
+        captureHost.classList.remove('measuring');
+        captureHost.innerHTML = '';
+      }
+
+      return pdf.output('blob');
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    }
+
+    async function downloadGeneratedPdf() {
+      if (pdfCollection.length === 0) {
+        showToast("প্রথমে অন্তত একটি লেখা PDF সংগ্রহে যোগ করুন।", true);
+        return;
+      }
+      if (pdfIsExporting) return;
+      pdfIsExporting = true;
+      updatePdfBadges();
+      setPdfExportStatus(true, '⏳ বাংলা ফন্ট ও পৃষ্ঠা সাজানো হচ্ছে...');
+
+      try {
+        const blob = await buildRealPdfBlob();
+        if (blob) {
+          const filename = getSafePdfFilename('pdf');
+          triggerBlobDownload(blob, filename);
+          showToast("📥 PDF সফলভাবে ডাউনলোড হয়েছে!");
+        } else {
+          // Offline / CDN fallback -> Vector Print-to-PDF
+          showToast("ℹ️ সরাসরি PDF লাইব্রেরি পাওয়া যায়নি — প্রিন্ট থেকে Save as PDF ব্যবহার করুন।", true);
+          printVectorPdfFromCollection();
+        }
+      } catch (err) {
+        console.error("PDF generation error:", err);
+        showToast("⚠️ PDF ডাউনলোডে সমস্যা হয়েছে — প্রিন্ট থেকে Save as PDF ব্যবহার করুন।", true);
+      } finally {
+        pdfIsExporting = false;
+        setPdfExportStatus(false);
+        updatePdfBadges();
+      }
+    }
+
+    async function shareGeneratedPdf() {
+      if (pdfCollection.length === 0) {
+        showToast("প্রথমে অন্তত একটি লেখা PDF সংগ্রহে যোগ করুন।", true);
+        return;
+      }
+      if (pdfIsExporting) return;
+      pdfIsExporting = true;
+      updatePdfBadges();
+      setPdfExportStatus(true, '⏳ শেয়ার করার জন্য PDF প্রস্তুত হচ্ছে...');
+
+      try {
+        const blob = await buildRealPdfBlob();
+        if (!blob) {
+          showToast("ℹ️ শেয়ারের জন্য PDF লাইব্রেরি পাওয়া যায়নি — Print / Save as PDF ব্যবহার করুন।", true);
+          printVectorPdfFromCollection();
+          return;
+        }
+        const filename = getSafePdfFilename('pdf');
+        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && typeof navigator.share === 'function') {
+          await navigator.share({
+            title: pdfBookSettings.bookTitle || 'বাংলা সাহিত্য সংগ্রহ',
+            text: `${pdfBookSettings.bookTitle || 'বাংলা সাহিত্য সংগ্রহ'} — বাংলা সাহিত্য সংরক্ষণাগার`,
+            files: [pdfFile]
+          });
+          showToast("✅ PDF সফলভাবে শেয়ার হয়েছে!");
+        } else {
+          triggerBlobDownload(blob, filename);
+          showToast("ℹ️ এই ডিভাইসে সরাসরি শেয়ার সমর্থিত নয় — PDF ফাইল ডাউনলোড করা হয়েছে।", true);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          // User canceled share sheet
+        } else {
+          console.error("PDF share error:", err);
+          showToast("⚠️ শেয়ার করা যায়নি — Download ব্যবহার করুন।", true);
+        }
+      } finally {
+        pdfIsExporting = false;
+        setPdfExportStatus(false);
+        updatePdfBadges();
+      }
+    }
+
+    function cleanupPdfPrintState() {
+      document.body.classList.remove('pdf-printing');
+      document.title = pdfOriginalDocumentTitle || 'বাংলা সাহিত্য সংরক্ষণাগার';
+    }
+
+    async function printVectorPdfFromCollection() {
+      if (pdfCollection.length === 0) {
+        showToast("প্রথমে অন্তত একটি লেখা PDF সংগ্রহে যোগ করুন।", true);
+        return;
+      }
+      const printContainer = document.getElementById('pdfPrintContainer');
+      if (!printContainer) return;
+
+      await waitForBengaliFonts();
+      const pages = buildPaginatedBookPages();
+      printContainer.innerHTML = '';
+      pages.forEach(p => {
+        const clone = p.cloneNode(true);
+        clone.style.transform = 'none';
+        printContainer.appendChild(clone);
+      });
+
+      // Set dynamic @page size so Print-to-PDF matches selected size & orientation
+      let dynStyle = document.getElementById('pdfDynamicPageStyle');
+      if (!dynStyle) {
+        dynStyle = document.createElement('style');
+        dynStyle.id = 'pdfDynamicPageStyle';
+        document.head.appendChild(dynStyle);
+      }
+      const dims = getPdfPageDimensionsMm();
+      dynStyle.textContent = `@media print { @page { size: ${dims.w}mm ${dims.h}mm; margin: 0; } }`;
+
+      closePdfCollectionModal();
+      pdfOriginalDocumentTitle = document.title;
+      document.title = getSafePdfFilename('pdf').replace(/\.pdf$/i, '');
+      document.body.classList.add('pdf-printing');
+
+      window.addEventListener('afterprint', cleanupPdfPrintState, { once: true });
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (err) {
+          cleanupPdfPrintState();
+          showToast("PDF প্রিন্ট ডায়ালগ খোলা যায়নি।", true);
+        }
+        setTimeout(() => {
+          if (document.body.classList.contains('pdf-printing')) cleanupPdfPrintState();
+        }, 3000);
+      }, 150);
+    }
+
+    // Backwards-compatible alias for any old reference
+    async function generatePdfFromCollection() {
+      return downloadGeneratedPdf();
+    }
+
     function buildLiteratureCardElement(item, serialText, catBadgeText, options = {}) {
       const {
         showCatBadge = false,
@@ -10128,8 +13379,34 @@
         totalCount = 1
       } = options;
 
+      const inPdf = isItemInPdfCollection(item.id);
       const card = document.createElement('div');
-      card.className = 'item-card';
+      card.className = 'item-card' + (inPdf ? ' is-pdf-selected' : '');
+
+      const pdfCheckLabel = document.createElement('label');
+      pdfCheckLabel.className = 'pdf-select-check';
+      pdfCheckLabel.title = inPdf ? 'PDF সংগ্রহ থেকে সরান' : 'PDF সংগ্রহে নির্বাচন করুন';
+      pdfCheckLabel.setAttribute('aria-label', pdfCheckLabel.title);
+      pdfCheckLabel.addEventListener('click', (e) => e.stopPropagation());
+
+      const pdfCheckbox = document.createElement('input');
+      pdfCheckbox.type = 'checkbox';
+      pdfCheckbox.className = 'pdf-select-checkbox';
+      pdfCheckbox.checked = inPdf;
+      pdfCheckbox.setAttribute('data-pdf-id', item.id || '');
+      pdfCheckbox.addEventListener('change', (e) => {
+        e.stopPropagation();
+        togglePdfCollectionItem(item, catBadgeText);
+      });
+
+      const pdfCheckVisual = document.createElement('span');
+      pdfCheckVisual.className = 'pdf-select-visual';
+      pdfCheckVisual.setAttribute('aria-hidden', 'true');
+      pdfCheckVisual.textContent = '✓';
+
+      pdfCheckLabel.appendChild(pdfCheckbox);
+      pdfCheckLabel.appendChild(pdfCheckVisual);
+      card.appendChild(pdfCheckLabel);
 
       const serialDiv = document.createElement('div');
       serialDiv.className = 'serial-number' + (isFavPage ? ' fav-serial' : '');
@@ -10351,7 +13628,7 @@
         return;
       }
 
-      const catLabel = getDisplayCategoryLabel(currentCategory, currentPath);
+      const catLabel = getDisplayCategoryLabel(currentCategory, currentSubGroup, currentSubTopic);
 
       filtered.forEach(({ item, originalIndex }) => {
         const serialNum = toBanglaNumber(originalIndex + 1);
@@ -10510,6 +13787,7 @@
         closeEditItemModal();
         closeConfirmModal();
         closeRestoreConfirmModal();
+        closePdfCollectionModal();
       }
     });
 
@@ -10518,6 +13796,7 @@
     updateMemberUI();
     renderCategories();
     updateFavouriteBadges();
+    updatePdfBadges();
     hideSmartScrollPillNow();
 
     if (initialState.storageUnavailable) {
@@ -10533,4 +13812,4 @@
     subscribeToSupabaseRealtime();
   </script>
 </body>
-</html> 
+</html>
