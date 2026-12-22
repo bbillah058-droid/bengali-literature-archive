@@ -5736,6 +5736,10 @@
       .tb-controls { width: 100%; }
     }
 
+    body.pdf-hidden-for-reader .pdf-select-check,
+    body.pdf-hidden-for-reader #pdfSelectionBar {
+      display: none !important;
+    }
   </style>
 </head> 
 <body>
@@ -5766,7 +5770,7 @@
             <span>⭐ প্রিয় তালিকা পাতা</span>
             <span id="menuFavCountPill" class="mode-pill">০</span>
           </button>
-          <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+          <button type="button" id="mainPdfMenuBtn" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
             <span>📚 PDF সংগ্রহ</span>
             <span id="menuPdfModePill" class="mode-pill">বন্ধ</span>
           </button>
@@ -5781,6 +5785,10 @@
             <button type="button" class="dropdown-item" role="menuitem" onclick="toggleBackupVisibleToReader()">
               <span>👁️ পাঠকের কাছে ব্যাকআপ</span>
               <span id="menuBackupVisPill" class="mode-pill">লুকানো</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" onclick="togglePdfVisibleToReader()">
+              <span>📚 ডিজিটাল বই (PDF) পাঠকদের দেখান</span>
+              <span id="menuPdfVisPill" class="mode-pill">🙈 লুকানো</span>
             </button>
             <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); exportBackupJSON();">
               <span>⬇️ Backup Export</span>
@@ -5935,7 +5943,7 @@
                   <span>⭐ প্রিয় তালিকা পাতা</span>
                   <span id="catMenuFavCountPill" class="mode-pill">০</span>
                 </button>
-                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+                <button type="button" id="catPdfMenuBtn" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
                   <span>📚 PDF সংগ্রহ</span>
                   <span id="catMenuPdfModePill" class="mode-pill">বন্ধ</span>
                 </button>
@@ -5949,6 +5957,10 @@
                   <button type="button" class="dropdown-item" role="menuitem" onclick="toggleCategoryCountVisibility()">
                     <span>🔢 বাটনে সংরক্ষিত সংখ্যা</span>
                     <span id="catMenuCountVisPill" class="mode-pill">লুকানো</span>
+                  </button>
+                  <button type="button" class="dropdown-item" role="menuitem" onclick="togglePdfVisibleToReader()">
+                    <span>📚 ডিজিটাল বই (PDF) পাঠকদের দেখান</span>
+                    <span id="catMenuPdfVisPill" class="mode-pill">🙈 লুকানো</span>
                   </button>
                   <button type="button" class="dropdown-item" role="menuitem" onclick="toggleCurrentCategoryField('hasTitle')">
                     <span>📌 শিরোনাম ঘর</span>
@@ -6148,7 +6160,7 @@
                   <span>🏠 মূল পাতায় যান</span>
                   <span class="mode-pill" style="color: var(--primary);">হোম</span>
                 </button>
-                <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
+                <button type="button" id="favPdfMenuBtn" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); togglePdfSelectionMode();">
                   <span>📚 PDF সংগ্রহ</span>
                   <span id="favMenuPdfModePill" class="mode-pill">বন্ধ</span>
                 </button>
@@ -7239,6 +7251,7 @@
       readerProseAlign: 'sahityaReaderProseAlign',
       readerToolbarCollapsed: 'sahityaReaderToolbarCollapsed',
       backupVisibleToReader: 'sahityaBackupVisibleToReader',
+      pdfVisibleToReader: 'sahityaPdfVisibleToReader',
       readerLineHeight: 'sahityaReaderLineHeightV2',
       readerParaSpacing: 'sahityaReaderParaSpacingV2',
       readerWidth: 'sahityaReaderWidthV2',
@@ -8971,6 +8984,15 @@
         data.forEach(row => {
           const key = toSafeString(row.category_key).trim();
           if (!key) return;
+          if (key === SUPABASE_PDF_VISIBILITY_KEY) {
+            const pdfSetting = isPlainObject(row.settings_json) ? row.settings_json : {};
+            if (typeof pdfSetting.pdfVisibleToReader === 'boolean') {
+              pdfVisibleToReader = pdfSetting.pdfVisibleToReader;
+              safeSetStorage(STORAGE_KEYS.pdfVisibleToReader, String(pdfVisibleToReader));
+              applyPdfVisibilityUI();
+            }
+            return;
+          }
           const prev = categoryConfig[key] || { hasTitle: false, hasAuthor: false, hasEra: false, kind: 'standard' };
           const s = isPlainObject(row.settings_json) ? row.settings_json : {};
           categoryConfig[key] = validateConfigEntry({
@@ -10839,6 +10861,121 @@
       );
     }
 
+    const SUPABASE_PDF_VISIBILITY_KEY = '__site_settings_pdf_visibility__';
+    let pdfVisibleToReader = (safeGetStorage(STORAGE_KEYS.pdfVisibleToReader).value === 'true');
+    let currentPdfActorScope = null;
+
+    function canAccessPdfStudio() {
+      return Boolean(isMember || pdfVisibleToReader);
+    }
+
+    function getPdfStorageScope() {
+      if (isMember && supabaseSession && supabaseSession.user && supabaseSession.user.id) {
+        return `member_${supabaseSession.user.id}`;
+      }
+      return 'public';
+    }
+
+    function getScopedPdfStorageKey(baseKey) {
+      return `${baseKey}::${getPdfStorageScope()}`;
+    }
+
+    function reloadPdfStateForCurrentActor(force = false) {
+      const nextScope = getPdfStorageScope();
+      if (!force && currentPdfActorScope === nextScope) return;
+      currentPdfActorScope = nextScope;
+      if (typeof loadPdfCollection === 'function') {
+        pdfCollection = loadPdfCollection();
+        pdfBookSettings = loadPdfBookSettings();
+        pdfSavedCollections = loadPdfSavedCollections();
+        pdfActiveCollectionId = (safeGetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId)).value || '').trim();
+        if (typeof updatePdfBadges === 'function') updatePdfBadges();
+        if (typeof syncAllPdfCardButtons === 'function') syncAllPdfCardButtons();
+        if (typeof syncPdfSettingsFormFromState === 'function') syncPdfSettingsFormFromState();
+        if (typeof renderPdfSavedCollectionsList === 'function') renderPdfSavedCollectionsList();
+        const modal = document.getElementById('pdfCollectionModal');
+        if (modal && modal.style.display === 'flex' && typeof renderPdfCollectionModal === 'function') {
+          renderPdfCollectionModal();
+          if (typeof renderPdfCoverMiniPreview === 'function') renderPdfCoverMiniPreview();
+        }
+      }
+    }
+
+    function applyPdfVisibilityUI() {
+      const allowed = canAccessPdfStudio();
+      document.body.classList.toggle('pdf-hidden-for-reader', !allowed);
+
+      ['mainPdfMenuBtn', 'catPdfMenuBtn', 'favPdfMenuBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = allowed ? '' : 'none';
+      });
+
+      ['menuPdfVisPill', 'catMenuPdfVisPill'].forEach(id => {
+        const pill = document.getElementById(id);
+        if (pill) {
+          pill.textContent = pdfVisibleToReader ? '👁️ প্রকাশিত' : '🙈 লুকানো';
+          pill.classList.toggle('on', pdfVisibleToReader);
+        }
+      });
+
+      if (!allowed) {
+        if (typeof exitPdfSelectionMode === 'function') exitPdfSelectionMode();
+        if (typeof closePdfCollectionModal === 'function') closePdfCollectionModal();
+      }
+    }
+
+    async function syncPdfVisibilityToSupabase(isVisible) {
+      if (!sbClient) return { ok: false, skipped: true };
+      try {
+        const payload = {
+          category_key: SUPABASE_PDF_VISIBILITY_KEY,
+          display_name: 'ডিজিটাল বই (PDF) পাঠকদের দৃশ্যমানতা',
+          media_mode: 'icon',
+          icon_value: null,
+          image_url: null,
+          settings_json: {
+            pdfVisibleToReader: Boolean(isVisible)
+          },
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sbClient
+          .from(SUPABASE_CATEGORY_TABLE)
+          .upsert(payload, { onConflict: 'category_key' });
+        if (error) return { ok: false, reason: error.message };
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, reason: err && err.message ? err.message : 'network_error' };
+      }
+    }
+
+    async function togglePdfVisibleToReader() {
+      if (!isMember) {
+        showToast("শুধুমাত্র অনুমোদিত Member এই সেটিংস পরিবর্তন করতে পারবেন।", true);
+        return;
+      }
+      pdfVisibleToReader = !pdfVisibleToReader;
+      const res = safeSetStorage(STORAGE_KEYS.pdfVisibleToReader, String(pdfVisibleToReader));
+      applyPdfVisibilityUI();
+      if (!res.ok) {
+        notifyStorageError(res.errorType);
+      }
+      const syncRes = await syncPdfVisibilityToSupabase(pdfVisibleToReader);
+      if (syncRes && syncRes.ok) {
+        showToast(
+          pdfVisibleToReader
+            ? "👁️ প্রকাশিত: ডিজিটাল বই (PDF) এখন সাধারণ পাঠকদের জন্য উন্মুক্ত।"
+            : "🙈 লুকানো: ডিজিটাল বই (PDF) এখন শুধুমাত্র মেম্বারদের জন্য সংরক্ষিত।"
+        );
+      } else {
+        showToast(
+          pdfVisibleToReader
+            ? "👁️ লোকালভাবে প্রকাশিত হয়েছে (Supabase-এ সংরক্ষণ করা যায়নি)।"
+            : "🙈 লোকালভাবে লুকানো হয়েছে (Supabase-এ সংরক্ষণ করা যায়নি)।",
+          true
+        );
+      }
+    }
+
     function serializeNodeForBackup(val) {
       if (isTopicTreeNode(val)) {
         const cleanChildren = {};
@@ -11518,6 +11655,8 @@
 
       applyCategoryCountVisibilityUI();
       applyBackupVisibilityUI();
+      reloadPdfStateForCurrentActor();
+      applyPdfVisibilityUI();
 
       if (activeView === 'category' && currentCategory) {
         renderCategorySubView();
@@ -13156,7 +13295,7 @@
     let pdfCollection = loadPdfCollection();
     let pdfBookSettings = loadPdfBookSettings();
     let pdfSavedCollections = loadPdfSavedCollections();
-    let pdfActiveCollectionId = (safeGetStorage(STORAGE_KEYS.pdfActiveCollectionId).value || '').trim();
+    let pdfActiveCollectionId = (safeGetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId)).value || '').trim();
     let pdfSelectionMode = false;
     let pdfOriginalDocumentTitle = document.title;
     let pdfActiveTab = 'contents';
@@ -13166,7 +13305,7 @@
     let pdfIsExporting = false;
 
     function loadPdfBookSettings() {
-      const res = safeGetStorage(STORAGE_KEYS.pdfBookSettings);
+      const res = safeGetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfBookSettings));
       if (!res.ok || !res.value) return { ...DEFAULT_PDF_SETTINGS };
       try {
         const parsed = JSON.parse(res.value);
@@ -13178,11 +13317,11 @@
     }
 
     function savePdfBookSettings() {
-      safeSetStorage(STORAGE_KEYS.pdfBookSettings, JSON.stringify(pdfBookSettings));
+      safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfBookSettings), JSON.stringify(pdfBookSettings));
     }
 
     function loadPdfSavedCollections() {
-      const res = safeGetStorage(STORAGE_KEYS.pdfSavedCollections);
+      const res = safeGetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfSavedCollections));
       if (!res.ok || !res.value) return [];
       try {
         const parsed = JSON.parse(res.value);
@@ -13193,7 +13332,7 @@
     }
 
     function savePdfSavedCollections() {
-      safeSetStorage(STORAGE_KEYS.pdfSavedCollections, JSON.stringify(pdfSavedCollections));
+      safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfSavedCollections), JSON.stringify(pdfSavedCollections));
     }
 
     function setPdfSelectionMode(enabled) {
@@ -13204,6 +13343,10 @@
     }
 
     function togglePdfSelectionMode() {
+      if (!canAccessPdfStudio()) {
+        showToast("🙈 ডিজিটাল বই (PDF) সুবিধাটি বর্তমানে পাঠকদের জন্য লুকানো আছে।", true);
+        return;
+      }
       if (pdfSelectionMode) {
         exitPdfSelectionMode();
       } else {
@@ -13216,7 +13359,7 @@
     }
 
     function loadPdfCollection() {
-      const res = safeGetStorage(STORAGE_KEYS.pdfCollection);
+      const res = safeGetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfCollection));
       if (!res.ok || !res.value) return [];
       try {
         const parsed = JSON.parse(res.value);
@@ -13235,7 +13378,7 @@
     }
 
     function savePdfCollection() {
-      safeSetStorage(STORAGE_KEYS.pdfCollection, JSON.stringify(pdfCollection));
+      safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfCollection), JSON.stringify(pdfCollection));
     }
 
     // Recursively finds any item across 1, 2, 3, 4, or arbitrary nested category levels
@@ -13348,7 +13491,7 @@
         () => {
           pdfCollection = [];
           pdfActiveCollectionId = '';
-          safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, '');
+          safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId), '');
           savePdfCollection();
           updatePdfBadges();
           syncAllPdfCardButtons();
@@ -13449,6 +13592,10 @@
     }
 
     function openPdfCollectionModal(initialTab = 'contents') {
+      if (!canAccessPdfStudio()) {
+        showToast("🙈 ডিজিটাল বই (PDF) সুবিধাটি বর্তমানে পাঠকদের জন্য লুকানো আছে।", true);
+        return;
+      }
       closeAllDropdowns();
       syncPdfSettingsFormFromState();
       updatePdfBadges();
@@ -14275,7 +14422,7 @@
 
       pdfSavedCollections.unshift(payload);
       pdfActiveCollectionId = payload.id;
-      safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, pdfActiveCollectionId);
+      safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId), pdfActiveCollectionId);
       savePdfSavedCollections();
       if (inp) inp.value = '';
       renderPdfSavedCollectionsList();
@@ -14288,7 +14435,7 @@
       pdfCollection = Array.isArray(found.items) ? found.items.map(e => ({ ...e })) : [];
       pdfBookSettings = { ...DEFAULT_PDF_SETTINGS, ...(found.settings || {}) };
       pdfActiveCollectionId = found.id;
-      safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, pdfActiveCollectionId);
+      safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId), pdfActiveCollectionId);
       savePdfCollection();
       savePdfBookSettings();
       updatePdfBadges();
@@ -14327,7 +14474,7 @@
           pdfSavedCollections = pdfSavedCollections.filter(c => c.id !== colId);
           if (pdfActiveCollectionId === colId) {
             pdfActiveCollectionId = '';
-            safeSetStorage(STORAGE_KEYS.pdfActiveCollectionId, '');
+            safeSetStorage(getScopedPdfStorageKey(STORAGE_KEYS.pdfActiveCollectionId), '');
           }
           savePdfSavedCollections();
           renderPdfSavedCollectionsList();
@@ -15204,4 +15351,4 @@
 
   </script>
 </body>
-</html>
+</html> 
