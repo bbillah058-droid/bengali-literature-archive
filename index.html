@@ -5826,8 +5826,318 @@
       .tb-controls { width: 100%; }
     }
 
+
+    /* =====================================================================
+       LITERATURE IMAGE FIELD, CARD DISPLAY, E-READER, LIGHTBOX & PDF IMAGE
+       ===================================================================== */
+    .lit-image-field-box {
+      background: var(--input-bg);
+      border: 1.5px dashed var(--input-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .lit-image-field-box:focus-within {
+      border-color: var(--primary-light);
+    }
+
+    .lit-img-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lit-img-upload-btn {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(37, 99, 235, 0.34);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .lit-img-upload-btn:hover {
+      background: var(--primary-light);
+      color: #ffffff;
+    }
+
+    .lit-img-camera-btn {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(5, 150, 105, 0.34);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .lit-img-camera-btn:hover {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .lit-img-remove-btn {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.34);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .lit-img-remove-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .lit-img-url-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lit-img-url-row input[type="url"] {
+      flex: 1;
+      padding: 9px 12px !important;
+      font-size: 0.88rem !important;
+      background-color: var(--card-bg) !important;
+    }
+
+    .lit-img-preview-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .lit-img-preview-box.has-image {
+      display: flex;
+    }
+
+    .lit-img-preview-img {
+      max-width: 100%;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      cursor: zoom-in;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lit-img-status-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* Card Literature Image */
+    .item-image-wrap {
+      margin: 8px 0 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--quote-bg);
+      border: 1px solid var(--border-color);
+      padding: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .item-image {
+      max-width: 100%;
+      max-height: 340px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .item-image:hover {
+      transform: scale(1.015);
+    }
+
+    /* E-Reader Literature Image */
+    .er-item-image-wrap {
+      display: none;
+      margin: 6px auto 18px;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .er-item-image-wrap.visible {
+      display: block;
+    }
+
+    .er-item-image {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid var(--er-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      cursor: zoom-in;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .er-item-image-caption {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--er-muted);
+      font-weight: 600;
+    }
+
+    /* Image Lightbox Modal */
+    .img-lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .img-lightbox-overlay.open {
+      display: flex;
+    }
+
+    .img-lightbox-inner {
+      position: relative;
+      max-width: 95vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .img-lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2610;
+      transition: background 0.18s ease;
+    }
+
+    .img-lightbox-close:hover {
+      background: rgba(220, 38, 38, 0.9);
+    }
+
+    .img-lightbox-img {
+      max-width: 92vw;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.6);
+      background: #0f172a;
+    }
+
+    .img-lightbox-caption {
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      max-width: 86vw;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    /* PDF Book Entry Image */
+    .bp-entry-image-wrap {
+      margin: 3mm auto 4mm;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      width: 100%;
+    }
+
+    .bp-entry-image {
+      max-width: 100%;
+      max-height: 82mm;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 2.5mm;
+      display: block;
+      margin: 0 auto;
+      border: 0.6pt solid #cbd5e1;
+    }
+
+    @media (max-width: 480px) {
+      .lit-img-url-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .lit-img-upload-btn,
+      .lit-img-camera-btn,
+      .lit-img-remove-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 8px 10px;
+      }
+      .item-image {
+        max-height: 260px;
+      }
+      .er-item-image {
+        max-height: 320px;
+      }
+    }
   </style>
-</head>
+</head> 
 <body>
 
   <a href="#mainContent" class="skip-to-content">মূল কনটেন্টে যান</a>
@@ -5898,6 +6208,10 @@
   <input type="file" id="iconGalleryFileInput" accept="image/*" style="display: none;" onchange="handleIconGalleryFileSelected(event)">
   <input type="file" id="catCustomIconFileInput" accept=".svg,.png,image/svg+xml,image/png,image/webp,image/jpeg" style="display: none;" onchange="handleCatCustomIconUpload(event)">
   <input type="file" id="catCustomImageFileInput" accept="image/*" style="display: none;" onchange="handleCatCustomImageUpload(event)">
+  <input type="file" id="newItemImageFileInput" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
+  <input type="file" id="newItemImageCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
+  <input type="file" id="editItemImageFileInput" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
+  <input type="file" id="editItemImageCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
 
   <noscript>
     <div class="noscript-archive-box">
@@ -5934,6 +6248,10 @@
             <label class="custom-check">
               <input type="checkbox" id="catHasEra">
               <span>⏳ সময়কাল ঘর</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" id="catHasImage">
+              <span>🖼️ ছবি বা চিত্রের ঘর</span>
             </label>
           </div>
         </div>
@@ -6052,6 +6370,10 @@
                     <span>⏳ সময়কাল ঘর</span>
                     <span id="menuEraStatus" class="mode-pill">বন্ধ</span>
                   </button>
+                  <button type="button" class="dropdown-item" role="menuitem" onclick="toggleCurrentCategoryField('hasImage')">
+                    <span>🖼️ ছবি বা চিত্রের ঘর</span>
+                    <span id="menuImageStatus" class="mode-pill">বন্ধ</span>
+                  </button>
                 </div>
                 <div id="catMemberMenuSection" style="display: none;">
                   <div class="dropdown-divider"></div>
@@ -6122,6 +6444,10 @@
               <input type="checkbox" id="subNodeHasEra">
               <span>⏳ সময়কাল ঘর</span>
             </label>
+            <label class="custom-check">
+              <input type="checkbox" id="subNodeHasImage">
+              <span>🖼️ ছবি বা চিত্রের ঘর</span>
+            </label>
           </div>
         </div>
 
@@ -6178,6 +6504,36 @@
             </label>
             <textarea id="newItemText" rows="4" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="এখানে মূল লেখাটি লিখুন..."></textarea>
             <div id="charCounter" class="char-counter">০ টি অক্ষর</div>
+          </div>
+
+          <div id="imageFieldBlock" class="field-block" style="display: none;">
+            <label class="field-label" for="newItemImageUrl">
+              <span>🖼️ ছবি বা চিত্র যুক্ত করুন</span>
+              <span class="optional-tag">ঐচ্ছিক</span>
+            </label>
+            <div class="lit-image-field-box">
+              <div class="lit-img-actions">
+                <button type="button" class="lit-img-upload-btn" onclick="openItemImagePicker('new', 'gallery')">
+                  📤 আপলোড / গ্যালারি
+                </button>
+                <button type="button" class="lit-img-camera-btn" onclick="openItemImagePicker('new', 'camera')">
+                  📷 ক্যামেরা
+                </button>
+                <button type="button" id="newItemImageRemoveBtn" class="lit-img-remove-btn" style="display: none;" onclick="removeItemImage('new')">
+                  🗑️ ছবি মুছুন
+                </button>
+              </div>
+              <div class="lit-img-url-row">
+                <input type="url" id="newItemImageUrl" placeholder="অথবা অনলাইন ছবির URL দিন (https://...)" aria-label="অনলাইন ছবির URL">
+                <button type="button" class="media-apply-btn" onclick="applyItemImageUrl('new')">
+                  🌐 URL সেট
+                </button>
+              </div>
+              <div id="newItemImagePreviewBox" class="lit-img-preview-box">
+                <img id="newItemImagePreview" class="lit-img-preview-img" alt="নির্বাচিত ছবির প্রিভিউ" onclick="openImageLightbox(this.src, document.getElementById('newItemTitle').value.trim() || 'নির্বাচিত ছবি')">
+                <div id="newItemImageStatusHint" class="lit-img-status-hint">বড় করে দেখতে ছবির উপর ক্লিক করুন</div>
+              </div>
+            </div>
           </div>
 
           <div id="eraFieldBlock" class="field-block" style="display: none;">
@@ -6600,6 +6956,10 @@
             <input type="checkbox" id="editSubNodeHasEra">
             <span>⏳ সময়কাল ঘর</span>
           </label>
+          <label class="custom-check">
+            <input type="checkbox" id="editSubNodeHasImage">
+            <span>🖼️ ছবি বা চিত্রের ঘর</span>
+          </label>
         </div>
       </div>
 
@@ -6690,6 +7050,11 @@
               <div class="er-ornament-divider" aria-hidden="true">❧</div>
               <div id="erPaperSubtitle" class="er-paper-subtitle">বাংলা সাহিত্য সংরক্ষণাগার</div>
               <div id="readerBadges" class="er-meta-strip"></div>
+            </div>
+
+            <div id="erItemImageWrap" class="er-item-image-wrap">
+              <img id="erItemImage" class="er-item-image" alt="" loading="lazy">
+              <div class="er-item-image-caption">🔍 বড় করে দেখতে ছবির উপর ক্লিক করুন</div>
             </div>
 
             <div id="erTextCanvas" class="er-text-canvas align-left"></div>
@@ -6860,6 +7225,36 @@
         <textarea id="editItemText" rows="4" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="মূল লেখা..."></textarea>
       </div>
 
+      <div id="editImageBlock" class="field-block">
+        <label class="field-label" for="editItemImageUrl">
+          <span>🖼️ ছবি বা চিত্র</span>
+          <span class="optional-tag">ঐচ্ছিক</span>
+        </label>
+        <div class="lit-image-field-box">
+          <div class="lit-img-actions">
+            <button type="button" class="lit-img-upload-btn" onclick="openItemImagePicker('edit', 'gallery')">
+              📤 পরিবর্তন / গ্যালারি
+            </button>
+            <button type="button" class="lit-img-camera-btn" onclick="openItemImagePicker('edit', 'camera')">
+              📷 ক্যামেরা
+            </button>
+            <button type="button" id="editItemImageRemoveBtn" class="lit-img-remove-btn" style="display: none;" onclick="removeItemImage('edit')">
+              🗑️ ছবি মুছুন
+            </button>
+          </div>
+          <div class="lit-img-url-row">
+            <input type="url" id="editItemImageUrl" placeholder="অথবা অনলাইন ছবির URL দিন (https://...)" aria-label="সম্পাদনা অনলাইন ছবির URL">
+            <button type="button" class="media-apply-btn" onclick="applyItemImageUrl('edit')">
+              🌐 URL সেট
+            </button>
+          </div>
+          <div id="editItemImagePreviewBox" class="lit-img-preview-box">
+            <img id="editItemImagePreview" class="lit-img-preview-img" alt="সম্পাদিত ছবির প্রিভিউ" onclick="openImageLightbox(this.src, document.getElementById('editItemTitle').value.trim() || 'নির্বাচিত ছবি')">
+            <div id="editItemImageStatusHint" class="lit-img-status-hint">বড় করে দেখতে ছবির উপর ক্লিক করুন</div>
+          </div>
+        </div>
+      </div>
+
       <div id="editEraBlock" class="field-block">
         <label class="field-label" for="editItemEra">⏳ সময়কাল</label>
         <input type="text" id="editItemEra" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="যেমন: প্রাচীন যুগ, মধ্যযুগ, আধুনিক যুগ...">
@@ -6968,6 +7363,10 @@
           <label class="custom-check">
             <input type="checkbox" id="editCatHasEra">
             <span>⏳ সময়কাল ঘর</span>
+          </label>
+          <label class="custom-check">
+            <input type="checkbox" id="editCatHasImage">
+            <span>🖼️ ছবি বা চিত্রের ঘর</span>
           </label>
         </div>
       </div>
@@ -7300,6 +7699,15 @@
   <!-- Hidden Exact Measurement Container (for real automatic TOC page numbers) -->
   <div id="pdfMeasureContainer" aria-hidden="true"></div>
 
+  <!-- Full-size Image Lightbox Modal -->
+  <div id="imageLightboxModal" class="img-lightbox-overlay" role="dialog" aria-modal="true" aria-label="বড় করে ছবি দেখুন" onclick="closeImageLightbox()">
+    <button type="button" class="img-lightbox-close" onclick="event.stopPropagation(); closeImageLightbox();" aria-label="ছবি বন্ধ করুন">✕</button>
+    <div class="img-lightbox-inner" onclick="event.stopPropagation()">
+      <img id="imageLightboxImg" class="img-lightbox-img" alt="">
+      <div id="imageLightboxCaption" class="img-lightbox-caption"></div>
+    </div>
+  </div>
+
   <!-- Hidden Print Container (Exact same .book-page nodes as Preview) -->
   <div id="pdfPrintContainer" aria-hidden="true"></div>
 
@@ -7368,10 +7776,10 @@
     };
 
     const defaultConfig = {
-      "প্রবাদ বাক্য": { hasTitle: false, hasAuthor: false, hasEra: false, kind: "standard" },
-      "কবিতা": { hasTitle: true, hasAuthor: true, hasEra: false, kind: "standard" },
-      "ছোটগল্প": { hasTitle: true, hasAuthor: true, hasEra: false, kind: "standard" },
-      "ছড়া ও ধাঁধা": { hasTitle: false, hasAuthor: false, hasEra: false, kind: "standard" }
+      "প্রবাদ বাক্য": { hasTitle: false, hasAuthor: false, hasEra: false, hasImage: false, kind: "standard" },
+      "কবিতা": { hasTitle: true, hasAuthor: true, hasEra: false, hasImage: true, kind: "standard" },
+      "ছোটগল্প": { hasTitle: true, hasAuthor: true, hasEra: false, hasImage: true, kind: "standard" },
+      "ছড়া ও ধাঁধা": { hasTitle: false, hasAuthor: false, hasEra: false, hasImage: false, kind: "standard" }
     };
 
     const defaultItems = {
@@ -7458,7 +7866,7 @@
       if (commaIdx === -1) return false;
       const header = trimmed.slice(0, commaIdx).toLowerCase();
       const body = trimmed.slice(commaIdx + 1).trim();
-      if (!body || body.length > 450000) return false;
+      if (!body || body.length > 950000) return false;
       const allowedMime = /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64$/i.test(header);
       if (!allowedMime) return false;
       return /^[a-zA-Z0-9+/=\s]+$/.test(body);
@@ -7553,6 +7961,11 @@
         ? toSafeString(rawEntry.era).trim()
         : toSafeString(rawEntry.period).trim();
 
+      const rawImgVal = rawEntry.image !== undefined
+        ? toSafeString(rawEntry.image).trim()
+        : toSafeString(rawEntry.image_url).trim();
+      const safeImageVal = isSafeImageSource(rawImgVal) ? rawImgVal : "";
+
       return {
         id: toSafeString(rawEntry.id).trim() || generateItemId(),
         dbId: rawEntry.dbId !== undefined ? rawEntry.dbId : null,
@@ -7561,6 +7974,7 @@
         author: toSafeString(rawEntry.author).trim(),
         era: eraVal,
         source: sourceVal,
+        image: safeImageVal,
         text,
         notes,
         count,
@@ -7593,6 +8007,7 @@
         hasTitle: Boolean(rawCfg.hasTitle),
         hasAuthor: Boolean(rawCfg.hasAuthor),
         hasEra: Boolean(rawCfg.hasEra),
+        hasImage: Boolean(rawCfg.hasImage),
         kind,
         mediaMode
       };
@@ -7898,6 +8313,7 @@
             const curHasTitle = typeof nodeVal.hasTitle === 'boolean' ? nodeVal.hasTitle : Boolean(nodeFields.hasTitle);
             const curHasAuthor = typeof nodeVal.hasAuthor === 'boolean' ? nodeVal.hasAuthor : Boolean(nodeFields.hasAuthor);
             const curHasEra = typeof nodeVal.hasEra === 'boolean' ? nodeVal.hasEra : Boolean(nodeFields.hasEra);
+            const curHasImage = typeof nodeVal.hasImage === 'boolean' ? nodeVal.hasImage : Boolean(nodeFields.hasImage);
             const cleanChildren = {};
             for (const [rawCName, rawCVal] of Object.entries(nodeVal.children)) {
               const cName = toSafeString(rawCName).trim();
@@ -7905,7 +8321,8 @@
               cleanChildren[cName] = normalizeTopicNodeRec(rawCVal, false, {
                 hasTitle: curHasTitle,
                 hasAuthor: curHasAuthor,
-                hasEra: curHasEra
+                hasEra: curHasEra,
+                hasImage: curHasImage
               });
             }
             const cleanItems = [];
@@ -7921,6 +8338,7 @@
               hasTitle: curHasTitle,
               hasAuthor: curHasAuthor,
               hasEra: curHasEra,
+              hasImage: curHasImage,
               children: cleanChildren,
               items: cleanItems
             };
@@ -8245,6 +8663,20 @@
     }
 
     function mergeProverbRowsIntoArchive(rows) {
+      const existingByDbId = new Map();
+      const collectExisting = (list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(it => {
+          if (it && it.dbId !== null && it.dbId !== undefined) {
+            existingByDbId.set(String(it.dbId), it);
+          }
+        });
+      };
+      Object.values(archiveItems || {}).forEach(v => {
+        if (isTopicTreeNode(v)) walkAllItemListsInNode(v, [], (list) => collectExisting(list));
+        else collectExisting(v);
+      });
+
       const mergedItems = {};
       const mergedConfig = {};
 
@@ -8328,23 +8760,40 @@
           targetList = mergedItems[catVal];
         }
         const entryId = rowId !== null ? `proverb-${rowId}` : generateItemId();
+        const prevItem = rowId !== null ? existingByDbId.get(String(rowId)) : null;
+        const rowImgRaw = row.image_url !== undefined ? toSafeString(row.image_url).trim() : "";
+        const mergedImg = isSafeImageSource(rowImgRaw)
+          ? rowImgRaw
+          : (!supabaseSupportsImageUrl && prevItem && isSafeImageSource(prevItem.image) ? prevItem.image : "");
         targetList.push({
           id: entryId,
           dbId: rowId,
           tag: regionVal,
-          title: "",
-          author: "",
-          era: "",
+          title: prevItem ? (prevItem.title || "") : "",
+          author: prevItem ? (prevItem.author || "") : "",
+          era: prevItem ? (prevItem.era || "") : "",
           source: sourceVal,
+          image: mergedImg,
           text: textVal,
-          notes: [],
-          count: 1,
+          notes: prevItem && Array.isArray(prevItem.notes) ? [...prevItem.notes] : [],
+          count: prevItem ? Math.max(1, Number(prevItem.count) || 1) : 1,
           isFavourite: localFavIds.has(entryId),
-          ownedByMe: false
+          ownedByMe: prevItem ? Boolean(prevItem.ownedByMe) : false
         });
       });
 
       return { items: mergedItems, config: mergedConfig };
+    }
+
+    let supabaseSupportsImageUrl = true;
+    let supabaseSupportsTreeHasImage = true;
+
+    function isMissingColumnError(err, colName) {
+      if (!err) return false;
+      const code = String(err.code || "");
+      const msg = `${err.message || ""} ${err.details || ""} ${err.hint || ""}`.toLowerCase();
+      return (code === "42703" || code === "PGRST204" || msg.includes("does not exist") || msg.includes("schema cache"))
+        && (!colName || msg.includes(String(colName).toLowerCase()));
     }
 
     async function selectProverbsFromSupabase() {
@@ -8354,10 +8803,23 @@
         return { ok: false, rows: [], reason };
       }
       try {
-        const { data, error } = await sbClient
+        const selectCols = supabaseSupportsImageUrl
+          ? "id, region, content, source, created_at, category, image_url"
+          : "id, region, content, source, created_at, category";
+        let { data, error } = await sbClient
           .from(SUPABASE_STATE_TABLE)
-          .select("id, region, content, source, created_at, category")
+          .select(selectCols)
           .order("id", { ascending: true });
+
+        if (error && supabaseSupportsImageUrl && isMissingColumnError(error, "image_url")) {
+          supabaseSupportsImageUrl = false;
+          const retry = await sbClient
+            .from(SUPABASE_STATE_TABLE)
+            .select("id, region, content, source, created_at, category")
+            .order("id", { ascending: true });
+          data = retry.data;
+          error = retry.error;
+        }
 
         if (error) {
           console.error("Supabase SELECT error:", error);
@@ -8370,25 +8832,43 @@
       }
     }
 
-    async function insertProverbToSupabase({ category, region, content, source }) {
+    async function insertProverbToSupabase({ category, region, content, source, image_url }) {
       if (!sbClient) {
         const reason = "Supabase Client initialize হয়নি।";
         console.error("Supabase INSERT error:", reason);
         return { ok: false, data: null, reason };
       }
       try {
-        const payload = {
+        const basePayload = {
           category: toSafeString(category).trim() || "প্রবাদ বাক্য",
           region: toSafeString(region).trim(),
           content: toSafeString(content).trim(),
           source: toSafeString(source).trim()
         };
+        const cleanImg = isSafeImageSource(image_url) ? toSafeString(image_url).trim() : null;
+        const payload = supabaseSupportsImageUrl
+          ? { ...basePayload, image_url: cleanImg }
+          : basePayload;
+        const selectCols = supabaseSupportsImageUrl
+          ? "id, region, content, source, created_at, category, image_url"
+          : "id, region, content, source, created_at, category";
 
-        const { data, error } = await sbClient
+        let { data, error } = await sbClient
           .from(SUPABASE_STATE_TABLE)
           .insert(payload)
-          .select("id, region, content, source, created_at, category")
+          .select(selectCols)
           .single();
+
+        if (error && supabaseSupportsImageUrl && isMissingColumnError(error, "image_url")) {
+          supabaseSupportsImageUrl = false;
+          const retry = await sbClient
+            .from(SUPABASE_STATE_TABLE)
+            .insert(basePayload)
+            .select("id, region, content, source, created_at, category")
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
 
         if (error) {
           console.error("Supabase INSERT error:", error);
@@ -8401,29 +8881,48 @@
       }
     }
 
-    async function updateProverbInSupabase(dbId, { category, region, content, source }) {
+    async function updateProverbInSupabase(dbId, { category, region, content, source, image_url }) {
       if (!sbClient) {
         const reason = "Supabase Client initialize হয়নি।";
         console.error("Supabase UPDATE error:", reason);
         return { ok: false, data: null, reason };
       }
       if (dbId === null || dbId === undefined || dbId === "") {
-        return await insertProverbToSupabase({ category, region, content, source });
+        return await insertProverbToSupabase({ category, region, content, source, image_url });
       }
       try {
-        const payload = {
+        const basePayload = {
           category: toSafeString(category).trim() || "প্রবাদ বাক্য",
           region: toSafeString(region).trim(),
           content: toSafeString(content).trim(),
           source: toSafeString(source).trim()
         };
+        const cleanImg = isSafeImageSource(image_url) ? toSafeString(image_url).trim() : null;
+        const payload = supabaseSupportsImageUrl
+          ? { ...basePayload, image_url: cleanImg }
+          : basePayload;
+        const selectCols = supabaseSupportsImageUrl
+          ? "id, region, content, source, created_at, category, image_url"
+          : "id, region, content, source, created_at, category";
 
-        const { data, error } = await sbClient
+        let { data, error } = await sbClient
           .from(SUPABASE_STATE_TABLE)
           .update(payload)
           .eq("id", dbId)
-          .select("id, region, content, source, created_at, category")
+          .select(selectCols)
           .maybeSingle();
+
+        if (error && supabaseSupportsImageUrl && isMissingColumnError(error, "image_url")) {
+          supabaseSupportsImageUrl = false;
+          const retry = await sbClient
+            .from(SUPABASE_STATE_TABLE)
+            .update(basePayload)
+            .eq("id", dbId)
+            .select("id, region, content, source, created_at, category")
+            .maybeSingle();
+          data = retry.data;
+          error = retry.error;
+        }
 
         if (error) {
           console.error("Supabase UPDATE error:", error);
@@ -9058,6 +9557,7 @@
             hasTitle: Boolean(cfg.hasTitle),
             hasAuthor: Boolean(cfg.hasAuthor),
             hasEra: Boolean(cfg.hasEra),
+            hasImage: Boolean(cfg.hasImage),
             kind: cfg.kind || 'standard'
           },
           updated_at: new Date().toISOString()
@@ -9632,6 +10132,7 @@
             has_title: typeof node.hasTitle === 'boolean' ? node.hasTitle : true,
             has_author: typeof node.hasAuthor === 'boolean' ? node.hasAuthor : true,
             has_era: typeof node.hasEra === 'boolean' ? node.hasEra : false,
+            ...(supabaseSupportsTreeHasImage ? { has_image: typeof node.hasImage === 'boolean' ? node.hasImage : false } : {}),
             is_leaf: Boolean(node.isLeaf)
           });
           let idx = 0;
@@ -9645,9 +10146,21 @@
       }
       if (rows.length === 0) return { ok: true, count: 0 };
       try {
-        const { error } = await sbClient
+        let { error } = await sbClient
           .from(SUPABASE_TREE_TABLE)
           .upsert(rows, { onConflict: 'node_path' });
+        if (error && supabaseSupportsTreeHasImage && isMissingColumnError(error, 'has_image')) {
+          supabaseSupportsTreeHasImage = false;
+          const fallbackRows = rows.map(r => {
+            const copy = { ...r };
+            delete copy.has_image;
+            return copy;
+          });
+          const retry = await sbClient
+            .from(SUPABASE_TREE_TABLE)
+            .upsert(fallbackRows, { onConflict: 'node_path' });
+          error = retry.error;
+        }
         if (error) {
           // Table may not exist yet before running supabase_migration.sql — stay silent & keep local storage
           console.warn('topic_tree_nodes sync skipped:', error.message || error);
@@ -9675,11 +10188,24 @@
     async function loadTopicTreeFromSupabaseOnStartup() {
       if (!sbClient) return;
       try {
-        const { data, error } = await sbClient
+        const treeCols = supabaseSupportsTreeHasImage
+          ? 'root_category, node_path, parent_path, name, depth, sort_order, icon, has_title, has_author, has_era, has_image, is_leaf'
+          : 'root_category, node_path, parent_path, name, depth, sort_order, icon, has_title, has_author, has_era, is_leaf';
+        let { data, error } = await sbClient
           .from(SUPABASE_TREE_TABLE)
-          .select('root_category, node_path, parent_path, name, depth, sort_order, icon, has_title, has_author, has_era, is_leaf')
+          .select(treeCols)
           .order('depth', { ascending: true })
           .order('sort_order', { ascending: true });
+        if (error && supabaseSupportsTreeHasImage && isMissingColumnError(error, 'has_image')) {
+          supabaseSupportsTreeHasImage = false;
+          const retry = await sbClient
+            .from(SUPABASE_TREE_TABLE)
+            .select('root_category, node_path, parent_path, name, depth, sort_order, icon, has_title, has_author, has_era, is_leaf')
+            .order('depth', { ascending: true })
+            .order('sort_order', { ascending: true });
+          data = retry.data;
+          error = retry.error;
+        }
         if (error || !Array.isArray(data) || data.length === 0) return;
 
         isRemoteSyncing = true;
@@ -9710,6 +10236,7 @@
               newRoot.hasTitle = Boolean(r.has_title);
               newRoot.hasAuthor = Boolean(r.has_author);
               newRoot.hasEra = Boolean(r.has_era);
+              newRoot.hasImage = typeof r.has_image === 'boolean' ? r.has_image : Boolean(categoryConfig[rootName] && categoryConfig[rootName].hasImage);
               newRoot.isLeaf = Boolean(r.is_leaf);
               if (r.icon) newRoot.icon = sanitizeIconValue(r.icon);
               if (!categoryConfig[rootName]) {
@@ -9724,6 +10251,7 @@
               hasTitle: Boolean(r.has_title),
               hasAuthor: Boolean(r.has_author),
               hasEra: Boolean(r.has_era),
+              hasImage: typeof r.has_image === 'boolean' ? r.has_image : Boolean(categoryConfig[r.node_path] && categoryConfig[r.node_path].hasImage),
               isLeaf: Boolean(r.is_leaf),
               children: {},
               items: savedItemsMap[r.node_path] || []
@@ -9764,7 +10292,8 @@
       return {
         hasTitle: typeof nodeCfg.hasTitle === 'boolean' ? nodeCfg.hasTitle : (node && typeof node.hasTitle === 'boolean' ? node.hasTitle : true),
         hasAuthor: typeof nodeCfg.hasAuthor === 'boolean' ? nodeCfg.hasAuthor : (node && typeof node.hasAuthor === 'boolean' ? node.hasAuthor : true),
-        hasEra: typeof nodeCfg.hasEra === 'boolean' ? nodeCfg.hasEra : (node && typeof node.hasEra === 'boolean' ? node.hasEra : false)
+        hasEra: typeof nodeCfg.hasEra === 'boolean' ? nodeCfg.hasEra : (node && typeof node.hasEra === 'boolean' ? node.hasEra : false),
+        hasImage: typeof nodeCfg.hasImage === 'boolean' ? nodeCfg.hasImage : (node && typeof node.hasImage === 'boolean' ? node.hasImage : false)
       };
     }
 
@@ -9926,6 +10455,7 @@
         hasTitle: typeof parentNode.hasTitle === 'boolean' ? parentNode.hasTitle : true,
         hasAuthor: typeof parentNode.hasAuthor === 'boolean' ? parentNode.hasAuthor : true,
         hasEra: typeof parentNode.hasEra === 'boolean' ? parentNode.hasEra : false,
+        hasImage: typeof parentNode.hasImage === 'boolean' ? parentNode.hasImage : false,
         children: {},
         items: []
       };
@@ -10267,6 +10797,8 @@
       document.getElementById('editSubNodeHasTitle').checked = typeof existingCfg.hasTitle === 'boolean' ? existingCfg.hasTitle : Boolean(node.hasTitle);
       document.getElementById('editSubNodeHasAuthor').checked = typeof existingCfg.hasAuthor === 'boolean' ? existingCfg.hasAuthor : Boolean(node.hasAuthor);
       document.getElementById('editSubNodeHasEra').checked = typeof existingCfg.hasEra === 'boolean' ? existingCfg.hasEra : Boolean(node.hasEra);
+      const editSubImgChk = document.getElementById('editSubNodeHasImage');
+      if (editSubImgChk) editSubImgChk.checked = typeof existingCfg.hasImage === 'boolean' ? existingCfg.hasImage : Boolean(node.hasImage);
       document.getElementById('subNodeFieldConfigModal').style.display = 'flex';
       document.getElementById('editSubNodeHasTitle').focus();
     }
@@ -10290,14 +10822,17 @@
       const hasTitle = document.getElementById('editSubNodeHasTitle').checked;
       const hasAuthor = document.getElementById('editSubNodeHasAuthor').checked;
       const hasEra = document.getElementById('editSubNodeHasEra').checked;
+      const hasImageEl = document.getElementById('editSubNodeHasImage');
+      const hasImage = hasImageEl ? hasImageEl.checked : false;
 
       node.hasTitle = hasTitle;
       node.hasAuthor = hasAuthor;
       node.hasEra = hasEra;
+      node.hasImage = hasImage;
 
       const cfgKey = getNodeConfigKey(targetRoot, pathArr);
       const prevIcon = categoryConfig[cfgKey] && categoryConfig[cfgKey].icon;
-      const nextCfg = { hasTitle, hasAuthor, hasEra, kind: 'topic_node' };
+      const nextCfg = { hasTitle, hasAuthor, hasEra, hasImage, kind: 'topic_node' };
       if (prevIcon) nextCfg.icon = prevIcon;
       categoryConfig[cfgKey] = nextCfg;
 
@@ -10337,6 +10872,8 @@
       const nTitle = document.getElementById('subNodeHasTitle').checked;
       const nAuthor = document.getElementById('subNodeHasAuthor').checked;
       const nEra = document.getElementById('subNodeHasEra').checked;
+      const nImageEl = document.getElementById('subNodeHasImage');
+      const nImage = nImageEl ? nImageEl.checked : false;
 
       currentNode.children[name] = {
         kind: 'topic_node',
@@ -10344,6 +10881,7 @@
         hasTitle: nTitle,
         hasAuthor: nAuthor,
         hasEra: nEra,
+        hasImage: nImage,
         children: {},
         items: []
       };
@@ -10354,6 +10892,7 @@
         hasTitle: nTitle,
         hasAuthor: nAuthor,
         hasEra: nEra,
+        hasImage: nImage,
         kind: 'topic_node'
       };
 
@@ -10739,6 +11278,13 @@
         document.getElementById('titleFieldBlock').style.display = leafFields.hasTitle ? 'block' : 'none';
         document.getElementById('authorFieldBlock').style.display = leafFields.hasAuthor ? 'block' : 'none';
         document.getElementById('eraFieldBlock').style.display = leafFields.hasEra ? 'block' : 'none';
+        const leafImgBlock = document.getElementById('imageFieldBlock');
+        if (leafImgBlock) leafImgBlock.style.display = leafFields.hasImage ? 'block' : 'none';
+        const menuImageStatus = document.getElementById('menuImageStatus');
+        if (menuImageStatus) {
+          menuImageStatus.textContent = leafFields.hasImage ? 'চালু' : 'বন্ধ';
+          menuImageStatus.classList.toggle('on', Boolean(leafFields.hasImage));
+        }
         document.getElementById('mainTextLabel').textContent = `📜 মূল ${currentLabel} বা লেখা`;
         renderItems();
       } else {
@@ -10965,6 +11511,7 @@
         if (typeof val.hasTitle === 'boolean') out.hasTitle = val.hasTitle;
         if (typeof val.hasAuthor === 'boolean') out.hasAuthor = val.hasAuthor;
         if (typeof val.hasEra === 'boolean') out.hasEra = val.hasEra;
+        if (typeof val.hasImage === 'boolean') out.hasImage = val.hasImage;
         if (val.isLeaf) out.isLeaf = true;
         const safeIcon = sanitizeIconValue(val.icon);
         if (safeIcon) out.icon = safeIcon;
@@ -11169,6 +11716,7 @@
               hasTitle: Boolean(nodeVal.hasTitle),
               hasAuthor: Boolean(nodeVal.hasAuthor),
               hasEra: Boolean(nodeVal.hasEra),
+              hasImage: Boolean(nodeVal.hasImage),
               children: cleanChildren,
               items: cleanItems
             };
@@ -11649,6 +12197,8 @@
       const hasTitle = document.getElementById('catHasTitle').checked;
       const hasAuthor = document.getElementById('catHasAuthor').checked;
       const hasEra = document.getElementById('catHasEra').checked;
+      const hasImageEl = document.getElementById('catHasImage');
+      const hasImage = hasImageEl ? hasImageEl.checked : false;
 
       if (!name) {
         showToast("অনুগ্রহ করে বিভাগের নাম লিখুন!", true);
@@ -11660,11 +12210,12 @@
       }
 
       archiveItems[name] = [];
-      categoryConfig[name] = { hasTitle, hasAuthor, hasEra, kind: "standard" };
+      categoryConfig[name] = { hasTitle, hasAuthor, hasEra, hasImage, kind: "standard" };
       input.value = '';
       document.getElementById('catHasTitle').checked = false;
       document.getElementById('catHasAuthor').checked = false;
       document.getElementById('catHasEra').checked = false;
+      if (hasImageEl) hasImageEl.checked = false;
       saveData();
       renderCategories();
       showToast(`"${name}" বিভাগ তৈরি হয়েছে!`);
@@ -11717,6 +12268,8 @@
       document.getElementById('editCatHasTitle').checked = Boolean(cfg.hasTitle);
       document.getElementById('editCatHasAuthor').checked = Boolean(cfg.hasAuthor);
       document.getElementById('editCatHasEra').checked = Boolean(cfg.hasEra);
+      const editCatImgEl = document.getElementById('editCatHasImage');
+      if (editCatImgEl) editCatImgEl.checked = Boolean(cfg.hasImage);
       document.getElementById('fieldConfigModal').style.display = 'flex';
       document.getElementById('editCatHasTitle').focus();
     }
@@ -11732,6 +12285,8 @@
       cfg.hasTitle = document.getElementById('editCatHasTitle').checked;
       cfg.hasAuthor = document.getElementById('editCatHasAuthor').checked;
       cfg.hasEra = document.getElementById('editCatHasEra').checked;
+      const editCatImgEl = document.getElementById('editCatHasImage');
+      cfg.hasImage = editCatImgEl ? editCatImgEl.checked : false;
       saveData();
       closeFieldConfigModal();
       renderCategories();
@@ -11952,14 +12507,17 @@
       const titleBlock = document.getElementById('titleFieldBlock');
       const authorBlock = document.getElementById('authorFieldBlock');
       const eraBlock = document.getElementById('eraFieldBlock');
+      const imageBlock = document.getElementById('imageFieldBlock');
       const mainLabel = document.getElementById('mainTextLabel');
       const menuTitle = document.getElementById('menuTitleStatus');
       const menuAuthor = document.getElementById('menuAuthorStatus');
       const menuEra = document.getElementById('menuEraStatus');
+      const menuImage = document.getElementById('menuImageStatus');
 
       titleBlock.style.display = cfg.hasTitle ? 'block' : 'none';
       authorBlock.style.display = cfg.hasAuthor ? 'block' : 'none';
       eraBlock.style.display = cfg.hasEra ? 'block' : 'none';
+      if (imageBlock) imageBlock.style.display = cfg.hasImage ? 'block' : 'none';
 
       if (menuTitle) {
         menuTitle.textContent = cfg.hasTitle ? 'চালু' : 'বন্ধ';
@@ -11972,6 +12530,10 @@
       if (menuEra) {
         menuEra.textContent = cfg.hasEra ? 'চালু' : 'বন্ধ';
         menuEra.classList.toggle('on', Boolean(cfg.hasEra));
+      }
+      if (menuImage) {
+        menuImage.textContent = cfg.hasImage ? 'চালু' : 'বন্ধ';
+        menuImage.classList.toggle('on', Boolean(cfg.hasImage));
       }
 
       if (catName === "কবিতা") mainLabel.textContent = "📜 কবিতার পঙ্‌ক্তি বা অংশ";
@@ -11986,6 +12548,7 @@
       document.getElementById('newItemEra').value = '';
       document.getElementById('newItemSource').value = '';
       document.getElementById('newItemNote').value = '';
+      resetItemImageField('new');
       updateCharCounter();
     }
 
@@ -12039,6 +12602,162 @@
       goHome();
     }
 
+    // =========================================================================
+    // LITERATURE IMAGE FIELD CONTROLLER (Upload, Gallery, Camera, URL, Lightbox)
+    // =========================================================================
+    let newItemImageValue = "";
+    let editItemImageValue = "";
+
+    function getItemImageFieldEls(mode) {
+      const prefix = mode === 'edit' ? 'editItemImage' : 'newItemImage';
+      return {
+        urlInput: document.getElementById(prefix + 'Url'),
+        previewBox: document.getElementById(prefix + 'PreviewBox'),
+        previewImg: document.getElementById(prefix + 'Preview'),
+        removeBtn: document.getElementById(prefix + 'RemoveBtn'),
+        statusHint: document.getElementById(prefix + 'StatusHint'),
+        fileInput: document.getElementById(prefix + 'FileInput'),
+        cameraInput: document.getElementById(prefix + 'CameraInput')
+      };
+    }
+
+    function setItemImageState(mode, val, statusHintText = "") {
+      const clean = isSafeImageSource(val) ? toSafeString(val).trim() : "";
+      if (mode === 'edit') editItemImageValue = clean;
+      else newItemImageValue = clean;
+      syncItemImagePreviewUI(mode, statusHintText);
+    }
+
+    function syncItemImagePreviewUI(mode, statusHintText = "") {
+      const val = mode === 'edit' ? editItemImageValue : newItemImageValue;
+      const els = getItemImageFieldEls(mode);
+      if (!els.previewBox || !els.previewImg) return;
+
+      if (val && isSafeImageSource(val)) {
+        els.previewImg.onerror = () => {
+          els.previewBox.classList.remove('has-image');
+          if (els.statusHint) els.statusHint.textContent = "⚠️ ছবিটি লোড করা যায়নি।";
+          showToast("⚠️ ছবির লিংকটি লোড হয়নি। অন্য ছবি বা সঠিক URL দিন।", true);
+        };
+        els.previewImg.src = val;
+        els.previewBox.classList.add('has-image');
+        if (els.removeBtn) els.removeBtn.style.display = 'inline-flex';
+        if (els.urlInput && isHttpImageUrl(val)) {
+          els.urlInput.value = val;
+        } else if (els.urlInput && isDataImageUrl(val)) {
+          els.urlInput.value = '';
+          els.urlInput.placeholder = 'গ্যালারি/ক্যামেরা থেকে ছবি নেওয়া হয়েছে (বা নতুন URL দিন)';
+        }
+        if (els.statusHint) {
+          els.statusHint.textContent = statusHintText || "বড় করে দেখতে ছবির উপর ক্লিক করুন";
+        }
+      } else {
+        els.previewImg.onerror = null;
+        els.previewImg.removeAttribute('src');
+        els.previewBox.classList.remove('has-image');
+        if (els.removeBtn) els.removeBtn.style.display = 'none';
+        if (els.urlInput) els.urlInput.placeholder = 'অথবা অনলাইন ছবির URL দিন (https://...)';
+        if (els.statusHint) els.statusHint.textContent = '';
+      }
+    }
+
+    function resetItemImageField(mode) {
+      const els = getItemImageFieldEls(mode);
+      if (els.urlInput) els.urlInput.value = '';
+      if (els.fileInput) els.fileInput.value = '';
+      if (els.cameraInput) els.cameraInput.value = '';
+      setItemImageState(mode, "");
+    }
+
+    function openItemImagePicker(mode, source = 'gallery') {
+      const els = getItemImageFieldEls(mode);
+      const target = source === 'camera' ? els.cameraInput : els.fileInput;
+      if (!target) return;
+      target.value = '';
+      target.click();
+    }
+
+    async function handleItemImageFileSelected(event, mode) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast("❌ অনুগ্রহ করে একটি বৈধ ছবি নির্বাচন করুন!", true);
+        return;
+      }
+      if (typeof file.size === 'number' && file.size > 12 * 1024 * 1024) {
+        showToast("❌ ছবিটি অনেক বড় (১২ MB-এর বেশি)। ছোট ছবি নির্বাচন করুন!", true);
+        return;
+      }
+
+      const els = getItemImageFieldEls(mode);
+      if (els.statusHint) els.statusHint.textContent = "⏳ ছবি প্রক্রিয়াকরণ করা হচ্ছে...";
+      if (els.previewBox) els.previewBox.classList.add('has-image');
+
+      try {
+        // Prefer Supabase Storage for large images, fallback to compressed Data URL
+        const uploadedUrl = await tryUploadMediaToSupabaseStorage(file, "literature");
+        if (uploadedUrl) {
+          setItemImageState(mode, uploadedUrl, "☁️ Supabase Storage-এ আপলোড হয়েছে — বড় করে দেখতে ক্লিক করুন");
+          showToast("☁️ ছবি সফলভাবে Supabase Storage-এ আপলোড হয়েছে!");
+          return;
+        }
+        const compressedUrl = await compressImageFileToDataUrl(file, 960, 0.80);
+        setItemImageState(mode, compressedUrl, "💾 ছবি সংরক্ষণের জন্য প্রস্তুত (কম্প্রেসড) — বড় করে দেখতে ক্লিক করুন");
+        showToast("🖼️ ছবিটি সফলভাবে নির্বাচিত হয়েছে!");
+      } catch (err) {
+        console.error("Literature image processing error:", err);
+        syncItemImagePreviewUI(mode);
+        showToast("❌ ছবিটি প্রক্রিয়াকরণ করা যায়নি। অন্য ছবি চেষ্টা করুন!", true);
+      }
+    }
+
+    function applyItemImageUrl(mode) {
+      const els = getItemImageFieldEls(mode);
+      if (!els.urlInput) return;
+      let urlVal = els.urlInput.value.trim();
+      if (!urlVal) {
+        showToast("⚠️ অনুগ্রহ করে অনলাইন ছবির URL দিন!", true);
+        return;
+      }
+      if (!/^https?:\/\//i.test(urlVal) && !urlVal.startsWith('data:image/')) {
+        urlVal = 'https://' + urlVal;
+        els.urlInput.value = urlVal;
+      }
+      if (!isSafeImageSource(urlVal)) {
+        showToast("❌ সঠিক http:// বা https:// ছবির লিংক দিন!", true);
+        return;
+      }
+      setItemImageState(mode, urlVal, "🌐 অনলাইন ছবির URL যুক্ত হয়েছে — বড় করে দেখতে ক্লিক করুন");
+      showToast("🌐 অনলাইন ছবি প্রিভিউতে যুক্ত হয়েছে!");
+    }
+
+    function removeItemImage(mode) {
+      resetItemImageField(mode);
+      showToast("🗑️ ছবি মুছে ফেলা হয়েছে।");
+    }
+
+    function openImageLightbox(src, caption = "") {
+      if (!src || !isSafeImageSource(src)) return;
+      const modal = document.getElementById('imageLightboxModal');
+      const img = document.getElementById('imageLightboxImg');
+      const cap = document.getElementById('imageLightboxCaption');
+      if (!modal || !img) return;
+      img.src = src;
+      img.alt = caption || 'সাহিত্যকর্মের ছবি';
+      if (cap) {
+        cap.textContent = caption || '';
+        cap.style.display = caption ? 'block' : 'none';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeImageLightbox() {
+      const modal = document.getElementById('imageLightboxModal');
+      const img = document.getElementById('imageLightboxImg');
+      if (modal) modal.classList.remove('open');
+      if (img) img.removeAttribute('src');
+    }
+
     async function addItem() {
       const targetList = getActiveItemsList();
       if (!targetList) {
@@ -12057,6 +12776,7 @@
       const text = document.getElementById('newItemText').value.trim();
       const sourceVal = document.getElementById('newItemSource').value.trim();
       const note = document.getElementById('newItemNote').value.trim();
+      const imageVal = (activeFields.hasImage && isSafeImageSource(newItemImageValue)) ? newItemImageValue : "";
 
       if (!text) {
         showToast("অনুগ্রহ করে মূল লেখাটি লিখুন!", true);
@@ -12075,6 +12795,7 @@
         if (eraVal && !existingItem.era) existingItem.era = eraVal;
         if (tag && !existingItem.tag) existingItem.tag = tag;
         if (sourceVal && !existingItem.source) existingItem.source = sourceVal;
+        if (imageVal && !existingItem.image) existingItem.image = imageVal;
         if (note) {
           if (!Array.isArray(existingItem.notes)) existingItem.notes = [];
           if (!existingItem.notes.includes(note)) existingItem.notes.push(note);
@@ -12089,13 +12810,15 @@
               category: catForDb,
               region: existingItem.tag || "",
               content: existingItem.text,
-              source: existingItem.source || ""
+              source: existingItem.source || "",
+              image_url: existingItem.image || ""
             })
           : await insertProverbToSupabase({
               category: catForDb,
               region: existingItem.tag || "",
               content: existingItem.text,
-              source: existingItem.source || ""
+              source: existingItem.source || "",
+              image_url: existingItem.image || ""
             });
 
         if (sbRes.ok && sbRes.data && sbRes.data.id !== undefined) {
@@ -12109,6 +12832,7 @@
         document.getElementById('newItemText').value = '';
         document.getElementById('newItemSource').value = '';
         document.getElementById('newItemNote').value = '';
+        resetItemImageField('new');
         updateCharCounter();
         saveData();
         renderItems();
@@ -12129,7 +12853,8 @@
         category: catForDb,
         region: tag,
         content: text,
-        source: sourceVal
+        source: sourceVal,
+        image_url: imageVal
       });
 
       const createdDbId = (sbInsertRes.ok && sbInsertRes.data && sbInsertRes.data.id !== undefined)
@@ -12144,6 +12869,7 @@
         author: authorVal,
         era: eraVal,
         source: sourceVal,
+        image: imageVal,
         text,
         notes: note ? [note] : [],
         count: 1,
@@ -12159,6 +12885,7 @@
       document.getElementById('newItemText').value = '';
       document.getElementById('newItemSource').value = '';
       document.getElementById('newItemNote').value = '';
+      resetItemImageField('new');
       updateCharCounter();
       saveData();
       renderItems();
@@ -12276,6 +13003,13 @@
       document.getElementById('editTitleBlock').style.display = (activeFields.hasTitle || item.title) ? 'block' : 'none';
       document.getElementById('editAuthorBlock').style.display = (activeFields.hasAuthor || item.author) ? 'block' : 'none';
       document.getElementById('editEraBlock').style.display = (activeFields.hasEra || item.era) ? 'block' : 'none';
+      const editImgBlock = document.getElementById('editImageBlock');
+      const itemHasValidImg = Boolean(item.image && isSafeImageSource(item.image));
+      if (editImgBlock) editImgBlock.style.display = (activeFields.hasImage || itemHasValidImg) ? 'block' : 'none';
+      resetItemImageField('edit');
+      if (itemHasValidImg) {
+        setItemImageState('edit', item.image, "বর্তমান সংরক্ষিত ছবি — পরিবর্তন বা মুছতে উপরের বাটন ব্যবহার করুন");
+      }
 
       document.getElementById('editItemTitle').value = item.title || '';
       document.getElementById('editItemAuthor').value = item.author || '';
@@ -12313,6 +13047,7 @@
         text: newText,
         era: document.getElementById('editItemEra').value.trim(),
         source: document.getElementById('editItemSource').value.trim(),
+        image: isSafeImageSource(editItemImageValue) ? editItemImageValue : "",
         noteText: document.getElementById('editItemNote').value.trim(),
         count: safeCount
       };
@@ -12333,6 +13068,7 @@
           item.text = updatedFields.text;
           item.era = updatedFields.era;
           item.source = updatedFields.source;
+          item.image = updatedFields.image;
           item.notes = updatedFields.noteText ? [updatedFields.noteText] : [];
           item.count = updatedFields.count;
 
@@ -12344,7 +13080,8 @@
             category: catForDb,
             region: item.tag || "",
             content: item.text,
-            source: item.source || ""
+            source: item.source || "",
+            image_url: item.image || ""
           });
 
           if (sbUpdRes.ok && sbUpdRes.data && sbUpdRes.data.id !== undefined) {
@@ -12684,6 +13421,11 @@
     function renderActivePageContent(direction = 0) {
       const canvas = document.getElementById('erTextCanvas');
       if (!canvas || !erPages.length) return;
+      const erImgWrapForPage = document.getElementById('erItemImageWrap');
+      if (erImgWrapForPage && activeReaderContext && activeReaderContext.item) {
+        const hasValidImg = Boolean(activeReaderContext.item.image && isSafeImageSource(activeReaderContext.item.image));
+        erImgWrapForPage.classList.toggle('visible', hasValidImg && erCurrentPage === 0);
+      }
       if (direction !== 0) {
         canvas.classList.add(direction > 0 ? 'er-page-transition' : 'er-page-transition-prev');
         setTimeout(() => {
@@ -12739,6 +13481,10 @@
         const startPage = (saved && typeof saved.page === 'number') ? saved.page : 0;
         buildERPagesAndRender(startPage);
       } else {
+        const erImgWrapScroll = document.getElementById('erItemImageWrap');
+        if (erImgWrapScroll) {
+          erImgWrapScroll.classList.toggle('visible', Boolean(item.image && isSafeImageSource(item.image)));
+        }
         canvas.innerHTML = formatRichTextHTML(item.text);
         const saved = erProgressMap[item.id];
         setTimeout(() => {
@@ -13132,6 +13878,26 @@
       if (item.author) { const b = document.createElement('span'); b.className = 'author-badge'; b.textContent = `✍️ ${item.author}`; badgesEl.appendChild(b); }
       if (item.era) { const b = document.createElement('span'); b.className = 'era-badge'; b.textContent = `⏳ ${item.era}`; badgesEl.appendChild(b); }
       if (item.source) { const b = document.createElement('span'); b.className = 'source-badge'; b.textContent = `📚 ${item.source}`; badgesEl.appendChild(b); }
+
+      const erImgWrap = document.getElementById('erItemImageWrap');
+      const erImgEl = document.getElementById('erItemImage');
+      if (erImgWrap && erImgEl) {
+        if (item.image && isSafeImageSource(item.image)) {
+          erImgEl.onerror = () => {
+            erImgWrap.classList.remove('visible');
+            erImgEl.removeAttribute('src');
+          };
+          erImgEl.src = item.image;
+          erImgEl.alt = item.title || displayCategory || 'সাহিত্যকর্মের ছবি';
+          erImgEl.onclick = () => openImageLightbox(item.image, item.title || displayCategory || '');
+          erImgWrap.classList.add('visible');
+        } else {
+          erImgEl.onerror = null;
+          erImgEl.removeAttribute('src');
+          erImgEl.onclick = null;
+          erImgWrap.classList.remove('visible');
+        }
+      }
 
       document.getElementById('readerEra').innerHTML = item.era ? `<div class="er-supp-box">⏳ <strong>সময়কাল:</strong> ${escapeHTML(item.era)}</div>` : '';
       document.getElementById('readerSource').innerHTML = item.source ? `<div class="er-supp-box">📚 <strong>উৎস / রেফারেন্স:</strong> ${escapeHTML(item.source)}</div>` : '';
@@ -13700,6 +14466,7 @@
           author: toSafeString(item.author),
           era: toSafeString(item.era),
           source: toSafeString(item.source),
+          image: isSafeImageSource(item.image) ? toSafeString(item.image).trim() : "",
           tag: toSafeString(item.tag),
           text: toSafeString(item.text),
           notes: Array.isArray(item.notes) ? [...item.notes] : []
@@ -13819,6 +14586,7 @@
           author: toSafeString(live.item.author),
           era: toSafeString(live.item.era),
           source: toSafeString(live.item.source),
+          image: isSafeImageSource(live.item.image) ? toSafeString(live.item.image).trim() : "",
           tag: toSafeString(live.item.tag),
           text: toSafeString(live.item.text),
           notes: Array.isArray(live.item.notes) ? live.item.notes : []
@@ -14343,6 +15111,19 @@
         blocks.push(hdr);
       }
 
+      if (entry.image && isSafeImageSource(entry.image)) {
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'bp-entry-image-wrap';
+        const imgEl = document.createElement('img');
+        imgEl.className = 'bp-entry-image';
+        imgEl.src = entry.image;
+        imgEl.alt = entry.title || entry.displayCategory || 'সাহিত্যকর্মের চিত্র';
+        imgEl.setAttribute('crossorigin', 'anonymous');
+        imgEl.onerror = () => imgWrap.remove();
+        imgWrap.appendChild(imgEl);
+        blocks.push(imgWrap);
+      }
+
       const rawText = toSafeString(entry.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
       const paragraphs = rawText.split(/\n{2,}/).filter(p => p.trim().length > 0);
       if (paragraphs.length === 0 && rawText.trim()) {
@@ -14821,6 +15602,20 @@
       }
     }
 
+    async function waitForImagesInContainer(container) {
+      if (!container) return;
+      const imgs = Array.from(container.querySelectorAll('img'));
+      if (!imgs.length) return;
+      await Promise.all(imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          const timer = setTimeout(resolve, 4500);
+          img.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+          img.addEventListener('error', () => { clearTimeout(timer); resolve(); }, { once: true });
+        });
+      }));
+    }
+
     async function buildRealPdfBlob() {
       if (typeof window.html2canvas !== 'function' || !(window.jspdf && window.jspdf.jsPDF)) {
         return null;
@@ -14850,6 +15645,7 @@
           clone.style.transform = 'none';
           captureHost.innerHTML = '';
           captureHost.appendChild(clone);
+          await waitForImagesInContainer(clone);
 
           const canvas = await window.html2canvas(clone, {
             scale: 2,
@@ -14978,6 +15774,7 @@
         clone.style.transform = 'none';
         printContainer.appendChild(clone);
       });
+      await waitForImagesInContainer(printContainer);
 
       // Set dynamic @page size so Print-to-PDF matches selected size & orientation
       let dynStyle = document.getElementById('pdfDynamicPageStyle');
@@ -15114,6 +15911,26 @@
         titleHeading.className = 'item-title';
         titleHeading.textContent = `📌 ${item.title}`;
         contentDiv.appendChild(titleHeading);
+      }
+
+      if (item.image && isSafeImageSource(item.image)) {
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'item-image-wrap';
+        const imgEl = document.createElement('img');
+        imgEl.className = 'item-image';
+        imgEl.src = item.image;
+        imgEl.alt = item.title || catBadgeText || 'সাহিত্যকর্মের ছবি';
+        imgEl.loading = 'lazy';
+        imgEl.title = 'বড় করে দেখতে ক্লিক করুন';
+        imgEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openImageLightbox(item.image, item.title || catBadgeText || '');
+        });
+        imgEl.addEventListener('error', () => {
+          imgWrap.remove();
+        });
+        imgWrap.appendChild(imgEl);
+        contentDiv.appendChild(imgWrap);
       }
 
       const previewInfo = buildPreviewText(item.text);
@@ -15422,6 +16239,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const lbModal = document.getElementById('imageLightboxModal');
+        if (lbModal && lbModal.classList.contains('open')) {
+          closeImageLightbox();
+          return;
+        }
         if (document.getElementById('readerModal').classList.contains('open')) return;
         closeAllDropdowns();
         closeModal();
@@ -15580,6 +16402,9 @@
         }
         if (item.era && String(item.era).trim()) {
           cw.temporalCoverage = String(item.era).trim();
+        }
+        if (item.image && isHttpImageUrl(item.image)) {
+          cw.image = String(item.image).trim();
         }
         if (cleanText) {
           cw.text = cleanText.slice(0, 500);
