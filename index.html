@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>বাংলা সাহিত্য সংরক্ষণাগার | কবিতা, গল্প, উপন্যাস ও বাংলা সাহিত্য</title>
   <meta name="description" content="বাংলা সাহিত্য সংরক্ষণাগার: বাংলার নিজস্ব কবিতা, গল্প, উপন্যাস, প্রবন্ধ, প্রবাদ-প্রবচন ও ঐতিহাসিক সাহিত্যকর্মের সমৃদ্ধ ডিজিটাল সংগ্রহশালা।">
+  <meta name="keywords" content="বাংলা সাহিত্য, বাংলা সাহিত্য সংরক্ষণাগার, Bangla Literature Archive, কবিতা, ছোটগল্প, উপন্যাস, প্রবন্ধ, প্রবাদ বাক্য, ছড়া ও ধাঁধা, Bengali poetry, Bengali proverbs">
   <meta name="author" content="বাংলা সাহিত্য সংরক্ষণাগার">
+  <!-- Google Search Console Verification: ভেরিফিকেশন কোড পেলে নিচের লাইনটি Uncomment করুন -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE_HERE"> -->
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#1e3a5f" media="(prefers-color-scheme: light)">
@@ -74,7 +77,24 @@
       "inLanguage": "bn-BD",
       "publisher": {
         "@id": "https://bbillah058-droid.github.io/bengali-literature-archive/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://bbillah058-droid.github.io/bengali-literature-archive/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
       }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://bbillah058-droid.github.io/bengali-literature-archive/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "মূল পাতা",
+          "item": "https://bbillah058-droid.github.io/bengali-literature-archive/"
+        }
+      ]
     },
     {
       "@type": "CollectionPage",
@@ -141,7 +161,7 @@
       --soft-pill: #f1f5f9;
       --text-main: #1e293b;
       --text-strong: #0f172a;
-      --text-muted: #64748b;
+      --text-muted: #4f5d70;
       --border-color: #e2e8f0;
       --input-border: #dbe2ea;
       --header-bg: linear-gradient(135deg, #1e3a5f 0%, #0f2542 100%);
@@ -6136,11 +6156,129 @@
         max-height: 320px;
       }
     }
+
+    /* === Upgraded UX, Accessibility, Performance & Mobile Safeguards === */
+    html {
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
+    body {
+      overflow-x: clip;
+    }
+    .category-btn:focus-visible,
+    .three-dot-btn:focus-visible,
+    .site-footer-nav a:focus-visible {
+      outline: 2.5px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+    .modal-overlay,
+    .er-reading-viewport,
+    .er-sidebar {
+      overscroll-behavior: contain;
+    }
+    .sync-status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .sync-status-banner.loading {
+      display: flex;
+      border-left: 4px solid var(--primary-light);
+    }
+    .sync-status-banner.error {
+      display: flex;
+      border-color: rgba(220, 38, 38, 0.35);
+      border-left: 4px solid var(--danger);
+      background: rgba(220, 38, 38, 0.06);
+      color: var(--text-strong);
+    }
+    .sync-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid var(--border-color);
+      border-top-color: var(--primary-light);
+      border-radius: 50%;
+      animation: syncSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes syncSpin {
+      to { transform: rotate(360deg); }
+    }
+    .sync-retry-btn {
+      background: var(--primary-light);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .category-search-meta {
+      display: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: -4px 0 10px 4px;
+    }
+    .category-search-meta.visible {
+      display: block;
+    }
+    .site-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+    }
+    .site-footer-nav a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+    .site-footer-nav a:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 480px) {
+      .three-dot-btn,
+      .er-icon-btn,
+      .search-clear-btn {
+        min-width: 36px;
+        min-height: 36px;
+      }
+      .pdf-move-btn,
+      .pdf-item-remove-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
-</head> 
+</head>
 <body>
 
-  <a href="#mainContent" class="skip-to-content">মূল কনটেন্টে যান</a>
   <header id="mainHeader" role="banner">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">📜</span>
@@ -6148,12 +6286,13 @@
     </div>
 
     <div class="header-actions">
+      <span id="offlineBadge" class="offline-pill" role="status" aria-live="polite" title="ইন্টারনেট সংযোগ বিচ্ছিন্ন">📡 অফলাইন</span>
       <button id="memberToggleBtn" type="button" class="member-toggle" style="display: none;" onclick="handleMemberClick()">
         🔒 Member Access
       </button>
 
       <div class="more-menu-wrap" onclick="event.stopPropagation()">
-        <button type="button" class="three-dot-btn" onclick="toggleDropdown('mainDropdown')" aria-label="সেটিংস মেনু">
+        <button type="button" class="three-dot-btn" onclick="toggleDropdown('mainDropdown')" aria-label="সেটিংস মেনু" aria-haspopup="menu" aria-expanded="false" aria-controls="mainDropdown" title="সেটিংস ও থিম মেনু">
           ⋮
         </button>
         <div id="mainDropdown" class="dropdown-menu" role="menu">
@@ -6204,14 +6343,14 @@
     </div>
   </header>
 
-  <input type="file" id="restoreFileInput" accept=".json,application/json" style="display: none;" onchange="handleRestoreFileSelected(event)">
-  <input type="file" id="iconGalleryFileInput" accept="image/*" style="display: none;" onchange="handleIconGalleryFileSelected(event)">
-  <input type="file" id="catCustomIconFileInput" accept=".svg,.png,image/svg+xml,image/png,image/webp,image/jpeg" style="display: none;" onchange="handleCatCustomIconUpload(event)">
-  <input type="file" id="catCustomImageFileInput" accept="image/*" style="display: none;" onchange="handleCatCustomImageUpload(event)">
-  <input type="file" id="newItemImageFileInput" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
-  <input type="file" id="newItemImageCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
-  <input type="file" id="editItemImageFileInput" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
-  <input type="file" id="editItemImageCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
+  <input type="file" id="restoreFileInput" aria-label="JSON ব্যাকআপ ফাইল নির্বাচন করুন" accept=".json,application/json" style="display: none;" onchange="handleRestoreFileSelected(event)">
+  <input type="file" id="iconGalleryFileInput" aria-label="আইকন গ্যালারির জন্য ছবি আপলোড করুন" accept="image/*" style="display: none;" onchange="handleIconGalleryFileSelected(event)">
+  <input type="file" id="catCustomIconFileInput" aria-label="বিভাগের কাস্টম আইকন আপলোড করুন" accept=".svg,.png,image/svg+xml,image/png,image/webp,image/jpeg" style="display: none;" onchange="handleCatCustomIconUpload(event)">
+  <input type="file" id="catCustomImageFileInput" aria-label="বিভাগের কাস্টম ছবি আপলোড করুন" accept="image/*" style="display: none;" onchange="handleCatCustomImageUpload(event)">
+  <input type="file" id="newItemImageFileInput" aria-label="নতুন সাহিত্যের জন্য ছবি নির্বাচন করুন" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
+  <input type="file" id="newItemImageCameraInput" aria-label="নতুন সাহিত্যের জন্য ক্যামেরায় ছবি তুলুন" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'new')">
+  <input type="file" id="editItemImageFileInput" aria-label="সম্পাদিত সাহিত্যের জন্য ছবি নির্বাচন করুন" accept="image/*" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
+  <input type="file" id="editItemImageCameraInput" aria-label="সম্পাদিত সাহিত্যের জন্য ক্যামেরায় ছবি তুলুন" accept="image/*" capture="environment" style="display: none;" onchange="handleItemImageFileSelected(event, 'edit')">
 
   <noscript>
     <div class="noscript-archive-box">
@@ -6287,6 +6426,8 @@
         <button type="button" id="categorySearchClearBtn" class="search-clear-btn" onclick="clearCategorySearch()" title="বিভাগ খোঁজা মুছুন" aria-label="বিভাগ খোঁজা মুছুন">✕</button>
       </div>
 
+      <div id="categorySearchMeta" class="category-search-meta" role="status" aria-live="polite"></div>
+      <div id="syncStatusBanner" class="sync-status-banner" role="status" aria-live="polite"></div>
       <div id="categoryGrid" class="category-grid" role="region" aria-label="সাহিত্যের বিভাগসমূহ"></div>
 
       <div id="backupRestoreSection" class="backup-section-box">
@@ -6330,7 +6471,7 @@
             </button>
 
             <div class="more-menu-wrap" onclick="event.stopPropagation()">
-              <button type="button" class="three-dot-btn light-surface" onclick="toggleDropdown('categoryDropdown')" aria-label="পাতার সেটিংস">
+              <button type="button" class="three-dot-btn light-surface" onclick="toggleDropdown('categoryDropdown')" aria-label="পাতার সেটিংস" aria-haspopup="menu" aria-expanded="false" aria-controls="categoryDropdown" title="পাতার সেটিংস মেনু">
                 ⋮
               </button>
               <div id="categoryDropdown" class="dropdown-menu" role="menu">
@@ -6565,7 +6706,7 @@
 
         <div class="search-wrapper">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input type="text" id="searchInput" class="search-input" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="সিরিয়াল নং (১ বা 1), শিরোনাম, লেখক, সময়কাল, বিভাগ বা শব্দের অংশ লিখে খুঁজুন...">
+          <input type="text" id="searchInput" class="search-input" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="লেখা, লেখক, শিরোনাম বা সিরিয়াল নং দিয়ে খুঁজুন" placeholder="সিরিয়াল নং (১ বা 1), শিরোনাম, লেখক, সময়কাল, বিভাগ বা শব্দের অংশ লিখে খুঁজুন...">
           <button type="button" id="searchClearBtn" class="search-clear-btn" onclick="clearSearch()" title="খোঁজা মুছুন" aria-label="খোঁজা মুছুন">✕</button>
         </div>
 
@@ -6585,7 +6726,7 @@
             </button>
 
             <div class="more-menu-wrap" onclick="event.stopPropagation()">
-              <button type="button" class="three-dot-btn light-surface" onclick="toggleDropdown('favPageDropdown')" aria-label="পাতার সেটিংস">
+              <button type="button" class="three-dot-btn light-surface" onclick="toggleDropdown('favPageDropdown')" aria-label="পাতার সেটিংস" aria-haspopup="menu" aria-expanded="false" aria-controls="favPageDropdown" title="পাতার সেটিংস মেনু">
                 ⋮
               </button>
               <div id="favPageDropdown" class="dropdown-menu" role="menu">
@@ -6622,7 +6763,7 @@
 
       <div class="search-wrapper">
         <span class="search-icon" aria-hidden="true">🔍</span>
-        <input type="text" id="favSearchInput" class="search-input" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="প্রিয় তালিকার মধ্যে বিভাগ, শিরোনাম, লেখক, সময়কাল বা লেখা খুঁজুন...">
+        <input type="text" id="favSearchInput" class="search-input" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="প্রিয় তালিকার মধ্যে খুঁজুন" placeholder="প্রিয় তালিকার মধ্যে বিভাগ, শিরোনাম, লেখক, সময়কাল বা লেখা খুঁজুন...">
         <button type="button" id="favSearchClearBtn" class="search-clear-btn" onclick="clearFavSearch()" title="খোঁজা মুছুন" aria-label="খোঁজা মুছুন">✕</button>
       </div>
 
@@ -6639,9 +6780,6 @@
 
   </main>
 
-  <footer class="site-seo-footer" role="contentinfo">
-    <p><strong>বাংলা সাহিত্য সংরক্ষণাগার</strong> (Bangla Literature Archive) — বাংলার নিজস্ব কবিতা, গল্প, উপন্যাস, প্রবন্ধ, প্রবাদ-প্রবচন ও ঐতিহাসিক সাহিত্যকর্মের একটি সমৃদ্ধ ডিজিটাল সংগ্রহশালা।</p>
-  </footer>
 
   <div id="smartScrollWrap" class="smart-scroll-pill-wrap" aria-hidden="false">
     <div id="smartScrollPill" class="smart-scroll-pill" role="slider" tabindex="0" aria-label="উপরে বা নিচে টেনে স্ক্রল করুন" title="উপরে টানলে উপরে এবং নিচে টানলে নিচে স্ক্রল হবে">
@@ -6697,7 +6835,7 @@
       </div>
 
       <div class="tb-root-add">
-        <input type="text" id="tbNewRootChildName" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="নতুন প্রধান শাখার নাম লিখুন (যেমন: লোকসংগীত, আধুনিক গান)...">
+        <input type="text" id="tbNewRootChildName" lang="bn" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="নতুন প্রধান শাখার নাম" placeholder="নতুন প্রধান শাখার নাম লিখুন (যেমন: লোকসংগীত, আধুনিক গান)...">
         <button type="button" class="tb-root-add-btn" onclick="tbAddRootChild()">➕ প্রধান শাখা যোগ করুন</button>
       </div>
 
@@ -6860,7 +6998,7 @@
                 <span>🔍 Crop / Zoom</span>
                 <strong id="catImgZoomVal">১০০%</strong>
               </div>
-              <input type="range" id="catImgZoomSlider" min="100" max="220" step="5" value="100" oninput="onCatImgControlChange()">
+              <input type="range" id="catImgZoomSlider" min="100" max="220" step="5" value="100" aria-label="ছবির জুম বা ক্রপ মাত্রা" oninput="onCatImgControlChange()">
             </div>
 
             <div class="img-slider-group">
@@ -6868,7 +7006,7 @@
                 <span>📏 Display Size</span>
                 <strong id="catImgSizeVal">৫৬ px</strong>
               </div>
-              <input type="range" id="catImgSizeSlider" min="44" max="84" step="2" value="56" oninput="onCatImgControlChange()">
+              <input type="range" id="catImgSizeSlider" min="44" max="84" step="2" value="56" aria-label="ছবির প্রদর্শনের আকার" oninput="onCatImgControlChange()">
             </div>
 
             <div class="img-slider-group">
@@ -6876,7 +7014,7 @@
                 <span>↔️ Position X</span>
                 <strong id="catImgPosXVal">৫০%</strong>
               </div>
-              <input type="range" id="catImgPosXSlider" min="0" max="100" step="2" value="50" oninput="onCatImgControlChange()">
+              <input type="range" id="catImgPosXSlider" min="0" max="100" step="2" value="50" aria-label="ছবির অনুভূমিক অবস্থান (X)" oninput="onCatImgControlChange()">
             </div>
 
             <div class="img-slider-group">
@@ -6884,7 +7022,7 @@
                 <span>↕️ Position Y</span>
                 <strong id="catImgPosYVal">৫০%</strong>
               </div>
-              <input type="range" id="catImgPosYSlider" min="0" max="100" step="2" value="50" oninput="onCatImgControlChange()">
+              <input type="range" id="catImgPosYSlider" min="0" max="100" step="2" value="50" aria-label="ছবির উল্লম্ব অবস্থান (Y)" oninput="onCatImgControlChange()">
             </div>
           </div>
 
@@ -7004,7 +7142,7 @@
 
     <!-- Search Inside Text Bar -->
     <div id="erSearchBar" class="er-search-bar">
-      <input type="text" id="erSearchInput" class="er-search-input" lang="bn" placeholder="এই লেখার ভেতরে শব্দ খুঁজুন..." oninput="performERTextSearch()">
+      <input type="text" id="erSearchInput" class="er-search-input" lang="bn" aria-label="এই লেখার ভেতরে শব্দ খুঁজুন" placeholder="এই লেখার ভেতরে শব্দ খুঁজুন..." oninput="performERTextSearch()">
       <span id="erSearchMeta" class="er-search-meta">০ / ০</span>
       <button type="button" class="er-mini-btn" onclick="stepERSearchMatch(-1)" title="আগের ফলাফল">↑</button>
       <button type="button" class="er-mini-btn" onclick="stepERSearchMatch(1)" title="পরের ফলাফল">↓</button>
@@ -7102,7 +7240,7 @@
 
           <div class="er-setting-group">
             <div class="er-setting-label"><span>বাংলা ফন্ট নির্বাচন</span></div>
-            <select id="erFontFamilySelect" class="er-select" onchange="setReaderFontFamily(this.value)">
+            <select id="erFontFamilySelect" aria-label="পাঠকের ফন্ট নির্বাচন করুন" class="er-select" onchange="setReaderFontFamily(this.value)">
               <option value="serif">Noto Serif Bengali (সেরিফ)</option>
               <option value="sans">Hind Siliguri (সানস)</option>
             </select>
@@ -7188,7 +7326,7 @@
       </div>
       <div class="er-notes-card-body">
         <div id="erNotesTabBody">
-          <textarea id="erNewNoteInput" class="er-notes-textarea" lang="bn" placeholder="এই সাহিত্য সম্পর্কে আপনার ব্যক্তিগত নোট বা অনুভূতি লিখুন (শুধু আপনার ডিভাইসে সংরক্ষিত থাকবে)..."></textarea>
+          <textarea id="erNewNoteInput" aria-label="ব্যক্তিগত নোট লিখুন" class="er-notes-textarea" lang="bn" placeholder="এই সাহিত্য সম্পর্কে আপনার ব্যক্তিগত নোট বা অনুভূতি লিখুন (শুধু আপনার ডিভাইসে সংরক্ষিত থাকবে)..."></textarea>
           <button type="button" class="action-btn" style="width:100%; justify-content:center; margin-top:8px; background: #0f4a2e;" onclick="saveERPersonalNote()">💾 নোট সংরক্ষণ করুন</button>
           <div id="erNotesList" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
         </div>
@@ -7515,7 +7653,7 @@
                     🗑️ ছবি সরান
                   </button>
                 </div>
-                <input type="file" id="pdfCoverImageInput" accept="image/*" style="display:none;" onchange="handlePdfCoverImageSelected(event)">
+                <input type="file" id="pdfCoverImageInput" aria-label="PDF প্রচ্ছদের ছবি নির্বাচন করুন" accept="image/*" style="display:none;" onchange="handlePdfCoverImageSelected(event)">
               </div>
             </div>
 
@@ -7666,7 +7804,7 @@
             💾 বর্তমান সংগ্রহের সব লেখা, ক্রম, প্রচ্ছদ ও PDF সেটিংস একটি নাম দিয়ে সংরক্ষণ করুন। পরে যেকোনো সময় খুলে নতুন লেখা যোগ/বাদ/ক্রম পরিবর্তন করতে পারবেন।
           </div>
           <div class="pdf-save-bar">
-            <input type="text" id="pdfSaveNameInput" class="pdf-text-input" lang="bn" placeholder="সংগ্রহের নাম লিখুন (যেমন: রবীন্দ্রনাথ সংকলন)">
+            <input type="text" id="pdfSaveNameInput" class="pdf-text-input" lang="bn" aria-label="সংগ্রহের নাম" placeholder="সংগ্রহের নাম লিখুন (যেমন: রবীন্দ্রনাথ সংকলন)">
             <button type="button" class="pdf-generate-btn" onclick="saveCurrentPdfCollectionAs()">
               💾 সংরক্ষণ করুন
             </button>
@@ -8445,7 +8583,7 @@
 
       let ereaderPaperTheme = 'paper';
       const eThemeRes = safeGetStorage(STORAGE_KEYS.ereaderPaperTheme);
-      if (eThemeRes.ok && ['paper', 'day', 'night'].includes(eThemeRes.value)) ereaderPaperTheme = eThemeRes.value;
+      if (eThemeRes.ok && ['paper', 'day', 'night', 'sepia'].includes(eThemeRes.value)) ereaderPaperTheme = eThemeRes.value;
 
       let readerShowNotes = true;
       const notesVisRes = safeGetStorage(STORAGE_KEYS.readerShowNotes);
@@ -8538,9 +8676,10 @@
     }
     function updateOfflineIndicator() {
       const online = navigator.onLine !== false;
-      document.querySelectorAll('#offlineBadge, #erOfflineBadge').forEach(el => {
-        el.classList.toggle('show', !online);
-      });
+      const mainBadge = document.getElementById('offlineBadge');
+      if (mainBadge) mainBadge.classList.toggle('show', !online);
+      const erPill = document.getElementById('erOfflinePill');
+      if (erPill) erPill.classList.toggle('visible', !online);
     }
     window.addEventListener('online', updateOfflineIndicator);
     window.addEventListener('offline', updateOfflineIndicator);
@@ -8549,7 +8688,8 @@
     let readerLineHeight = parseFloat((safeGetStorage(STORAGE_KEYS.readerLineHeight).value) || '1.9');
     if (Number.isNaN(readerLineHeight) || readerLineHeight < 1.5 || readerLineHeight > 2.6) readerLineHeight = 1.9;
     let readerParaSpacing = safeGetStorage(STORAGE_KEYS.readerParaSpacing).value || 'normal';
-    let readerWidth = safeGetStorage(STORAGE_KEYS.readerWidth).value || 'comfortable';
+    let readerWidth = safeGetStorage(STORAGE_KEYS.readerWidth).value || 'medium';
+    if (readerWidth === 'comfortable') readerWidth = 'medium';
     let readerTextAlign = safeGetStorage(STORAGE_KEYS.readerTextAlign).value || 'left';
     let readerMode = safeGetStorage(STORAGE_KEYS.readerMode).value || 'scroll';
     let erProgressMap = safeLoadJSON(STORAGE_KEYS.readerProgress, {});
@@ -8961,13 +9101,38 @@
       }
     }
 
+    function setSyncStatusBanner(state, message = '') {
+      const banner = document.getElementById('syncStatusBanner');
+      if (!banner) return;
+      banner.className = 'sync-status-banner';
+      banner.innerHTML = '';
+      if (state === 'loading') {
+        banner.classList.add('loading');
+        banner.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;"><span class="sync-spinner" aria-hidden="true"></span><span>${escapeHTML(message || 'সর্বশেষ সাহিত্যকর্ম লোড হচ্ছে...')}</span></span>`;
+      } else if (state === 'error') {
+        banner.classList.add('error');
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = message || '⚠️ অনলাইন সংরক্ষণাগারের সাথে সংযোগ করা যায়নি — সংরক্ষিত লোকাল ডেটা দেখানো হচ্ছে।';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'sync-retry-btn';
+        retryBtn.textContent = '🔄 আবার চেষ্টা করুন';
+        retryBtn.onclick = () => syncFromSupabaseOnStartup();
+        banner.appendChild(msgSpan);
+        banner.appendChild(retryBtn);
+      }
+    }
+
     async function syncFromSupabaseOnStartup() {
+      setSyncStatusBanner('loading', 'সর্বশেষ সাহিত্যকর্ম লোড হচ্ছে...');
       const res = await selectProverbsFromSupabase();
       if (!res.ok) {
+        setSyncStatusBanner('error', `⚠️ অনলাইন সিঙ্ক হয়নি (${res.reason}) — লোকাল ডেটা দেখানো হচ্ছে।`);
         showToast(`⚠️ Supabase থেকে তথ্য আনতে সমস্যা হয়েছে: ${res.reason}`, true);
         return;
       }
 
+      setSyncStatusBanner('idle');
       if (res.rows.length > 0) {
         const merged = mergeProverbRowsIntoArchive(res.rows);
         isRemoteSyncing = true;
@@ -9162,10 +9327,13 @@
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
               let quality = initialQuality;
-              let dataUrl = canvas.toDataURL('image/jpeg', quality);
+              const webpProbe = canvas.toDataURL('image/webp', quality);
+              const useWebp = webpProbe.startsWith('data:image/webp');
+              const mimeType = useWebp ? 'image/webp' : 'image/jpeg';
+              let dataUrl = useWebp ? webpProbe : canvas.toDataURL('image/jpeg', quality);
               while (dataUrl.length > 90000 && quality > 0.35) {
                 quality = Number((quality - 0.12).toFixed(2));
-                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                dataUrl = canvas.toDataURL(mimeType, quality);
               }
 
               if (!isDataImageUrl(dataUrl)) {
@@ -11251,6 +11419,14 @@
             btn.addEventListener('pointerleave', cancelPress);
             btn.addEventListener('pointercancel', cancelPress);
 
+            btn.addEventListener('keydown', (e) => {
+              if (e.target !== btn) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                btn.click();
+              }
+            });
+
             btn.addEventListener('click', (e) => {
               if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
               if (longPressed) { longPressed = false; return; }
@@ -11852,12 +12028,19 @@
       if (!targetMenu) return;
       const willOpen = !targetMenu.classList.contains('open');
       closeAllDropdowns();
-      if (willOpen) targetMenu.classList.add('open');
+      if (willOpen) {
+        targetMenu.classList.add('open');
+        const trigger = document.querySelector(`[aria-controls="${menuId}"]`);
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
+      }
     }
 
     function closeAllDropdowns() {
       document.querySelectorAll('.dropdown-menu.open').forEach(menu => {
         menu.classList.remove('open');
+      });
+      document.querySelectorAll('[aria-haspopup="menu"][aria-expanded="true"]').forEach(btn => {
+        btn.setAttribute('aria-expanded', 'false');
       });
     }
 
@@ -12317,7 +12500,8 @@
       const compactQuery = compactSearchString(rawQuery);
 
       const allCategories = Object.keys(archiveItems);
-      const categories = (normQuery || compactQuery)
+      const isCatSearching = Boolean(normQuery || compactQuery);
+      const categories = isCatSearching
         ? allCategories.filter(cat => {
             const dispCat = getCategoryDisplayName(cat);
             const normCat = normalizeSearchQuery(cat + ' ' + dispCat);
@@ -12333,6 +12517,17 @@
             return false;
           })
         : allCategories;
+
+      const catMetaEl = document.getElementById('categorySearchMeta');
+      if (catMetaEl) {
+        if (isCatSearching) {
+          catMetaEl.textContent = `খুঁজে পাওয়া গেছে: ${toBanglaNumber(categories.length)} টি বিভাগ`;
+          catMetaEl.classList.add('visible');
+        } else {
+          catMetaEl.classList.remove('visible');
+          catMetaEl.textContent = '';
+        }
+      }
 
       if (categories.length === 0) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">কোনো বিভাগ পাওয়া যায়নি।</div>`;
@@ -12441,6 +12636,14 @@
         btn.addEventListener('pointerup', cancelPress);
         btn.addEventListener('pointerleave', cancelPress);
         btn.addEventListener('pointercancel', cancelPress);
+
+        btn.addEventListener('keydown', (e) => {
+          if (e.target !== btn) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            btn.click();
+          }
+        });
 
         btn.addEventListener('click', (e) => {
           if (e.target.closest('.category-delete-bar') || e.target.closest('.cat-member-tools')) return;
@@ -13281,6 +13484,8 @@
       document.getElementById('readerThemePaperBtn').classList.toggle('active', ereaderPaperTheme === 'paper');
       document.getElementById('readerThemeDayBtn').classList.toggle('active', ereaderPaperTheme === 'day');
       document.getElementById('readerThemeNightBtn').classList.toggle('active', ereaderPaperTheme === 'night');
+      const sepiaBtnEl = document.getElementById('readerThemeSepiaBtn');
+      if (sepiaBtnEl) sepiaBtnEl.classList.toggle('active', ereaderPaperTheme === 'sepia');
       document.getElementById('erModeScrollBtn').classList.toggle('active', readerMode === 'scroll');
       document.getElementById('erModePageBtn').classList.toggle('active', readerMode === 'page');
       document.getElementById('erFocusBtn').classList.toggle('active', erFocusMode);
@@ -15921,6 +16126,7 @@
         imgEl.src = item.image;
         imgEl.alt = item.title || catBadgeText || 'সাহিত্যকর্মের ছবি';
         imgEl.loading = 'lazy';
+        imgEl.decoding = 'async';
         imgEl.title = 'বড় করে দেখতে ক্লিক করুন';
         imgEl.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -16305,6 +16511,20 @@
         this.setMeta('meta[name="googlebot"]', 'content', directive);
       },
 
+      updateUrl(params = {}) {
+        if (!window.history || !window.history.replaceState) return;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('cat');
+          url.searchParams.delete('path');
+          url.searchParams.delete('view');
+          if (params.cat) url.searchParams.set('cat', params.cat);
+          if (params.path) url.searchParams.set('path', params.path);
+          if (params.view) url.searchParams.set('view', params.view);
+          window.history.replaceState({}, '', url.toString());
+        } catch (err) {}
+      },
+
       setDynamicJsonLd(payload) {
         let script = document.getElementById('dynamic-item-jsonld');
         if (!payload) {
@@ -16320,51 +16540,97 @@
         script.textContent = JSON.stringify(payload);
       },
 
+      buildBreadcrumbLd(trail) {
+        const list = [
+          { "@type": "ListItem", "position": 1, "name": "মূল পাতা", "item": this.canonicalUrl }
+        ];
+        trail.forEach((step, idx) => {
+          list.push({
+            "@type": "ListItem",
+            "position": idx + 2,
+            "name": step.name,
+            "item": step.url || this.canonicalUrl
+          });
+        });
+        return { "@type": "BreadcrumbList", "itemListElement": list };
+      },
+
       syncHome() {
         document.title = this.baseTitle;
         this.setMeta('meta[name="description"]', 'content', this.baseDesc);
+        this.setMeta('link[rel="canonical"]', 'href', this.canonicalUrl);
         this.setMeta('meta[property="og:title"]', 'content', this.baseTitle);
         this.setMeta('meta[property="og:description"]', 'content', this.baseDesc);
+        this.setMeta('meta[property="og:url"]', 'content', this.canonicalUrl);
         this.setMeta('meta[property="og:type"]', 'content', 'website');
         this.setMeta('meta[name="twitter:title"]', 'content', this.baseTitle);
         this.setMeta('meta[name="twitter:description"]', 'content', this.baseDesc);
         this.setDynamicJsonLd(null);
+        this.updateUrl({});
         this.setRobotsForPortal();
       },
 
-      syncCategory(catName) {
+      syncCategory(catName, pathArr = []) {
         if (!catName) { this.syncHome(); return; }
         const disp = (typeof getCategoryDisplayName === 'function') ? getCategoryDisplayName(catName) : catName;
-        const pageTitle = `${disp} | বাংলা সাহিত্য সংরক্ষণাগার`;
-        const pageDesc = `${disp} বিভাগের বাংলা সাহিত্যকর্ম, উদ্ধৃতি ও সংরক্ষিত লেখা পড়ুন এবং খুঁজুন — বাংলা সাহিত্য সংরক্ষণাগার।`;
+        const cleanPath = Array.isArray(pathArr) ? pathArr.filter(Boolean) : [];
+        const fullLabel = [disp, ...cleanPath].join(' › ');
+        const pageTitle = `${fullLabel} | বাংলা সাহিত্য সংরক্ষণাগার`;
+        const pageDesc = `${fullLabel} বিভাগের বাংলা সাহিত্যকর্ম, উদ্ধৃতি ও সংরক্ষিত লেখা পড়ুন এবং খুঁজুন — বাংলা সাহিত্য সংরক্ষণাগার।`;
+        const qCat = encodeURIComponent(catName);
+        const catUrl = cleanPath.length
+          ? `${this.canonicalUrl}?cat=${qCat}&path=${encodeURIComponent(cleanPath.join('::'))}`
+          : `${this.canonicalUrl}?cat=${qCat}`;
+
         document.title = pageTitle;
         this.setMeta('meta[name="description"]', 'content', pageDesc);
+        this.setMeta('link[rel="canonical"]', 'href', catUrl);
         this.setMeta('meta[property="og:type"]', 'content', 'website');
         this.setMeta('meta[property="og:title"]', 'content', pageTitle);
         this.setMeta('meta[property="og:description"]', 'content', pageDesc);
+        this.setMeta('meta[property="og:url"]', 'content', catUrl);
         this.setMeta('meta[name="twitter:title"]', 'content', pageTitle);
         this.setMeta('meta[name="twitter:description"]', 'content', pageDesc);
+
+        const trail = [{ name: disp, url: `${this.canonicalUrl}?cat=${qCat}` }];
+        cleanPath.forEach((seg, i) => {
+          trail.push({
+            name: seg,
+            url: `${this.canonicalUrl}?cat=${qCat}&path=${encodeURIComponent(cleanPath.slice(0, i + 1).join('::'))}`
+          });
+        });
+
         this.setDynamicJsonLd({
           "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          "name": pageTitle,
-          "description": pageDesc,
-          "inLanguage": "bn-BD",
-          "isPartOf": {
-            "@type": "WebSite",
-            "name": "বাংলা সাহিত্য সংরক্ষণাগার",
-            "url": this.canonicalUrl
-          }
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              "name": pageTitle,
+              "description": pageDesc,
+              "url": catUrl,
+              "inLanguage": "bn-BD",
+              "isPartOf": { "@type": "WebSite", "name": "বাংলা সাহিত্য সংরক্ষণাগার", "url": this.canonicalUrl }
+            },
+            this.buildBreadcrumbLd(trail)
+          ]
         });
+        this.updateUrl({ cat: catName, path: cleanPath.length ? cleanPath.join('::') : '' });
       },
 
       syncFavourite() {
         const pageTitle = "প্রিয় তালিকা | বাংলা সাহিত্য সংরক্ষণাগার";
+        const favUrl = `${this.canonicalUrl}?view=favourites`;
         document.title = pageTitle;
+        this.setMeta('link[rel="canonical"]', 'href', favUrl);
         this.setMeta('meta[property="og:type"]', 'content', 'article');
         this.setMeta('meta[property="og:title"]', 'content', pageTitle);
+        this.setMeta('meta[property="og:url"]', 'content', favUrl);
         this.setMeta('meta[name="twitter:title"]', 'content', pageTitle);
-        this.setDynamicJsonLd(null);
+        this.setDynamicJsonLd({
+          "@context": "https://schema.org",
+          "@graph": [this.buildBreadcrumbLd([{ name: "প্রিয় তালিকা", url: favUrl }])]
+        });
+        this.updateUrl({ view: 'favourites' });
       },
 
       syncReaderItem(item, displayCategory) {
@@ -16382,38 +16648,26 @@
         this.setMeta('meta[property="og:title"]', 'content', pageTitle);
         this.setMeta('meta[name="twitter:title"]', 'content', pageTitle);
 
+        const isBookType = /(উপন্যাস|বই|গ্রন্থ|কাব্যগ্রন্থ|সংকলন|book|novel)/i.test(`${displayCategory || ''} ${item.title || ''} ${item.tag || ''}`);
         const cw = {
           "@context": "https://schema.org",
-          "@type": "CreativeWork",
+          "@type": isBookType ? "Book" : "CreativeWork",
           "name": shortHeading,
           "inLanguage": "bn",
-          "isPartOf": {
-            "@type": "WebSite",
-            "name": "বাংলা সাহিত্য সংরক্ষণাগার",
-            "url": this.canonicalUrl
-          }
+          "isPartOf": { "@type": "WebSite", "name": "বাংলা সাহিত্য সংরক্ষণাগার", "url": this.canonicalUrl }
         };
         if (displayCategory) cw.genre = displayCategory;
         if (item.author && String(item.author).trim()) {
           cw.author = { "@type": "Person", "name": String(item.author).trim() };
         }
-        if (item.source && String(item.source).trim()) {
-          cw.isBasedOn = String(item.source).trim();
-        }
-        if (item.era && String(item.era).trim()) {
-          cw.temporalCoverage = String(item.era).trim();
-        }
-        if (item.image && isHttpImageUrl(item.image)) {
-          cw.image = String(item.image).trim();
-        }
-        if (cleanText) {
-          cw.text = cleanText.slice(0, 500);
-        }
+        if (item.source && String(item.source).trim()) cw.isBasedOn = String(item.source).trim();
+        if (item.era && String(item.era).trim()) cw.temporalCoverage = String(item.era).trim();
+        if (item.image && isHttpImageUrl(item.image)) cw.image = String(item.image).trim();
+        if (cleanText) cw.text = cleanText.slice(0, 500);
         this.setDynamicJsonLd(cw);
       }
     };
 
-    // Safely wrap navigation & reader transitions without altering original function bodies
     (function attachArchiveSeoHooks() {
       const _origGoHome = goHome;
       goHome = function() {
@@ -16425,7 +16679,16 @@
       const _origOpenCategory = openCategory;
       openCategory = function(catName) {
         const res = _origOpenCategory.apply(this, arguments);
-        ARCHIVE_SEO.syncCategory(catName);
+        ARCHIVE_SEO.syncCategory(catName, currentNodePath);
+        return res;
+      };
+
+      const _origRenderCategorySubView = renderCategorySubView;
+      renderCategorySubView = function() {
+        const res = _origRenderCategorySubView.apply(this, arguments);
+        if (activeView === 'category' && currentCategory) {
+          ARCHIVE_SEO.syncCategory(currentCategory, currentNodePath);
+        }
         return res;
       };
 
@@ -16447,7 +16710,7 @@
       closeReaderModal = function() {
         const res = _origCloseReaderModal.apply(this, arguments);
         if (activeView === 'category' && currentCategory) {
-          ARCHIVE_SEO.syncCategory(currentCategory);
+          ARCHIVE_SEO.syncCategory(currentCategory, currentNodePath);
         } else if (activeView === 'favourite') {
           ARCHIVE_SEO.syncFavourite();
         } else {
@@ -16456,9 +16719,37 @@
         return res;
       };
 
+      // Handle deep-linked URL params (?cat=..., ?path=..., ?view=favourites, ?q=...)
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const qCat = sp.get('cat');
+        const qPath = sp.get('path');
+        const qView = sp.get('view');
+        const qSearch = sp.get('q');
+        if (qView === 'favourites') {
+          openFavouritePage();
+        } else if (qCat && Object.prototype.hasOwnProperty.call(archiveItems, qCat)) {
+          openCategory(qCat);
+          if (qPath && isTopicTreeNode(archiveItems[qCat])) {
+            const parts = qPath.split('::').filter(Boolean);
+            if (parts.length && getNodeAtPath(qCat, parts)) {
+              currentNodePath = parts;
+              syncLegacyPathVars();
+              renderCategorySubView();
+            }
+          }
+          if (qSearch) {
+            const sInp = document.getElementById('searchInput');
+            if (sInp) { sInp.value = qSearch; handleSearchInput(); }
+          }
+        } else if (qSearch) {
+          const csInp = document.getElementById('categorySearchInput');
+          if (csInp) { csInp.value = qSearch; handleCategorySearchInput(); }
+        }
+      } catch (err) {}
+
       ARCHIVE_SEO.setRobotsForPortal();
     })();
-
   </script>
 </body>
-</html>
+</html
