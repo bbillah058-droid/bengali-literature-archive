@@ -3305,6 +3305,9 @@
       border-radius: 999px;
       transition: width 0.2s ease;
     }
+    .ereader-overlay.hide-reading-progress .er-progress-center {
+      display: none !important;
+    }
     .er-nav-step-btn {
       background: var(--er-page-bg);
       color: var(--er-text);
@@ -6321,6 +6324,10 @@
               <span>👁️ পাঠকের কাছে ব্যাকআপ</span>
               <span id="menuBackupVisPill" class="mode-pill">লুকানো</span>
             </button>
+            <button type="button" id="menuReadingProgressToggleBtn" class="dropdown-item" role="menuitem" aria-pressed="true" onclick="toggleReadingProgressVisibility()">
+              <span>📊 Reading Progress</span>
+              <span id="menuReadingProgressVisPill" class="mode-pill on">চালু</span>
+            </button>
             <button type="button" class="dropdown-item" role="menuitem" onclick="closeAllDropdowns(); exportBackupJSON();">
               <span>⬇️ Backup Export</span>
               <span class="mode-pill" style="color: var(--success);">JSON</span>
@@ -6498,6 +6505,10 @@
                   <button type="button" class="dropdown-item" role="menuitem" onclick="toggleCategoryCountVisibility()">
                     <span>🔢 বাটনে সংরক্ষিত সংখ্যা</span>
                     <span id="catMenuCountVisPill" class="mode-pill">লুকানো</span>
+                  </button>
+                  <button type="button" id="catMenuReadingProgressToggleBtn" class="dropdown-item" role="menuitem" aria-pressed="true" onclick="toggleReadingProgressVisibility()">
+                    <span>📊 Reading Progress</span>
+                    <span id="catMenuReadingProgressVisPill" class="mode-pill on">চালু</span>
                   </button>
                   <button type="button" class="dropdown-item" role="menuitem" onclick="toggleCurrentCategoryField('hasTitle')">
                     <span>📌 শিরোনাম ঘর</span>
@@ -7297,6 +7308,12 @@
               <span>💡 ব্যাখ্যা ও উৎস দেখান</span>
               <span id="erNotesTogglePill">চালু</span>
             </button>
+            <div id="erReadingProgressMemberControl" style="display: none;">
+              <button type="button" id="readerProgressVisToggleBtn" class="er-action-list-btn" onclick="toggleReadingProgressVisibility()" aria-pressed="true">
+                <span>📊 Reading Progress দেখান</span>
+                <span id="erProgressVisTogglePill" class="mode-pill on">চালু</span>
+              </button>
+            </div>
             <button type="button" class="er-action-list-btn" onclick="openERNotesPanel('highlights')">
               <span>🖍️ আমার হাইলাইটসমূহ</span>
               <span id="erHighlightCountBadge">০</span>
@@ -7894,6 +7911,7 @@
       readerProseAlign: 'sahityaReaderProseAlign',
       readerToolbarCollapsed: 'sahityaReaderToolbarCollapsed',
       backupVisibleToReader: 'sahityaBackupVisibleToReader',
+      readingProgressVisibleToReader: 'sahityaReadingProgressVisibleToReader',
       readerLineHeight: 'sahityaReaderLineHeightV2',
       readerParaSpacing: 'sahityaReaderParaSpacingV2',
       readerWidth: 'sahityaReaderWidthV2',
@@ -8605,6 +8623,10 @@
       const countVisRes = safeGetStorage(STORAGE_KEYS.showCategoryCounts);
       if (countVisRes.ok && countVisRes.value !== null) showCategoryCounts = countVisRes.value === 'true';
 
+      let readingProgressVisibleToReader = true;
+      const rpVisRes = safeGetStorage(STORAGE_KEYS.readingProgressVisibleToReader);
+      if (rpVisRes.ok && rpVisRes.value !== null) readingProgressVisibleToReader = rpVisRes.value === 'true';
+
       return {
         items: normalized.items,
         config: normalized.config,
@@ -8618,6 +8640,7 @@
         readerToolbarCollapsed,
         backupVisibleToReader,
         showCategoryCounts,
+        readingProgressVisibleToReader,
         hadCorruptData,
         storageUnavailable
       };
@@ -8663,6 +8686,8 @@
     let readerFocusMode = false;
     let backupVisibleToReader = initialState.backupVisibleToReader;
     let showCategoryCounts = initialState.showCategoryCounts;
+    let readingProgressVisibleToReader = initialState.readingProgressVisibleToReader;
+    const SUPABASE_READING_PROGRESS_VIS_KEY = '__reading_progress_visibility__';
 
     let supabaseSession = null;
 
@@ -11673,6 +11698,89 @@
       );
     }
 
+    function applyReadingProgressVisibilityUI() {
+      const overlay = document.getElementById('readerModal');
+      const isVisible = Boolean(readingProgressVisibleToReader);
+
+      if (overlay) {
+        overlay.classList.toggle('hide-reading-progress', !isVisible);
+        const progressCenter = overlay.querySelector('.er-progress-center');
+        if (progressCenter) {
+          progressCenter.setAttribute('aria-hidden', String(!isVisible));
+        }
+      }
+
+      const memberCtrlWrap = document.getElementById('erReadingProgressMemberControl');
+      if (memberCtrlWrap) {
+        memberCtrlWrap.style.display = isMember ? 'block' : 'none';
+      }
+
+      const pillText = isVisible ? 'চালু' : 'বন্ধ';
+      ['menuReadingProgressVisPill', 'catMenuReadingProgressVisPill', 'erProgressVisTogglePill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = pillText;
+          el.classList.toggle('on', isVisible);
+        }
+      });
+
+      ['menuReadingProgressToggleBtn', 'catMenuReadingProgressToggleBtn', 'readerProgressVisToggleBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.setAttribute('aria-pressed', String(isVisible));
+      });
+    }
+
+    function toggleReadingProgressVisibility() {
+      if (!isMember) {
+        showToast("শুধুমাত্র Member এই সেটিংস পরিবর্তন করতে পারবেন।", true);
+        return;
+      }
+      readingProgressVisibleToReader = !readingProgressVisibleToReader;
+      const res = safeSetStorage(STORAGE_KEYS.readingProgressVisibleToReader, String(readingProgressVisibleToReader));
+      applyReadingProgressVisibilityUI();
+      if (typeof syncPdfMetaToSupabase === 'function') {
+        syncPdfMetaToSupabase(SUPABASE_READING_PROGRESS_VIS_KEY, {
+          visible: readingProgressVisibleToReader,
+          updatedAt: new Date().toISOString()
+        });
+      }
+      if (!res.ok) {
+        notifyStorageError(res.errorType);
+        return;
+      }
+      showToast(
+        readingProgressVisibleToReader
+          ? "👁️ Reading Progress (শতকরা হার ও বার) এখন পাঠকের কাছে দৃশ্যমান।"
+          : "🙈 Reading Progress (শতকরা হার ও বার) এখন পাঠকের কাছে লুকানো থাকবে।"
+      );
+    }
+
+    async function loadReadingProgressVisibilityFromSupabaseOnStartup() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient
+          .from(SUPABASE_CATEGORY_TABLE)
+          .select("settings_json")
+          .eq("category_key", SUPABASE_READING_PROGRESS_VIS_KEY)
+          .maybeSingle();
+        if (error || !data || !isPlainObject(data.settings_json)) return;
+        if (typeof data.settings_json.visible === 'boolean') {
+          readingProgressVisibleToReader = data.settings_json.visible;
+          safeSetStorage(STORAGE_KEYS.readingProgressVisibleToReader, String(readingProgressVisibleToReader));
+          applyReadingProgressVisibilityUI();
+        }
+      } catch (err) {
+        // Gracefully keep localStorage value if category_settings table is unavailable
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e && e.key === STORAGE_KEYS.readingProgressVisibleToReader && e.newValue !== null) {
+        readingProgressVisibleToReader = e.newValue === 'true';
+        applyReadingProgressVisibilityUI();
+      }
+    });
+
     function serializeNodeForBackup(val) {
       if (isTopicTreeNode(val)) {
         const cleanChildren = {};
@@ -12361,6 +12469,7 @@
 
       applyCategoryCountVisibilityUI();
       applyBackupVisibilityUI();
+      applyReadingProgressVisibilityUI();
       if (typeof syncPdfStudioStateForAuth === 'function') syncPdfStudioStateForAuth();
       if (typeof applyPdfAccessControlUI === 'function') applyPdfAccessControlUI();
 
@@ -13445,6 +13554,7 @@
       overlay.classList.remove('theme-paper', 'theme-day', 'theme-night', 'theme-sepia');
       overlay.classList.add(`theme-${ereaderPaperTheme}`);
       overlay.classList.toggle('focus-mode', erFocusMode);
+      applyReadingProgressVisibilityUI();
 
       const scaleMap = { small: ['1.06rem', 'ছোট'], medium: ['1.22rem', 'মাঝারি'], large: ['1.38rem', 'বড়'], xlarge: ['1.58rem', 'অনেক বড়'] };
       const canvas = document.getElementById('erTextCanvas');
@@ -16486,6 +16596,7 @@
     syncFromSupabaseOnStartup();
     loadCategorySettingsFromSupabaseOnStartup();
     loadPdfStudioConfigFromSupabaseOnStartup();
+    loadReadingProgressVisibilityFromSupabaseOnStartup();
     subscribeToSupabaseRealtime();
 
     // =========================================================================
@@ -16750,6 +16861,6 @@
 
       ARCHIVE_SEO.setRobotsForPortal();
     })();
-  </script>
+  </script> 
 </body>
-</html
+</html>
